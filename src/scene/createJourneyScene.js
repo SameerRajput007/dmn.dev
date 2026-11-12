@@ -45,14 +45,14 @@ const fragmentShader = `
     float p = progress;
     vec2 uv = vUv;
     float width = aspect < 0.85 ? 1.0 : 0.66;
-    float center = aspect < 0.85 ? 0.5 : mix(0.72, 0.63, smoothstep(0.2, 0.8, p));
+    float center = aspect < 0.85 ? 0.5 : mix(0.72, 0.63, smoothstep(0.6, 0.85, p));
     vec2 sideUv = imageUv(uv, imageAspects.x, center, width);
     vec2 angleUv = imageUv(uv, imageAspects.y, center, width);
     vec2 frontUv = imageUv(uv, imageAspects.z, center, width);
 
     float grain = hash(floor(uv * vec2(190.0, 125.0)));
-    float assemble = smoothstep(0.025, 0.23, p);
-    float disperse = smoothstep(0.77, 0.965, p);
+    float assemble = smoothstep(0.53, 0.75, p);
+    float disperse = smoothstep(0.90, 0.99, p);
     float fragments = (1.0 - assemble) + disperse;
     vec2 drift = pointer * 0.006 + vec2(
       sin(uv.y * 80.0 + grain * 6.28 + time * 0.05),
@@ -60,8 +60,8 @@ const fragmentShader = `
     ) * fragments * 0.12;
 
     vec4 portrait = samplePortrait(sidePhoto, sideUv, drift);
-    portrait = mix(portrait, samplePortrait(threeQuarterPhoto, angleUv, drift), smoothstep(0.27, 0.40, p));
-    portrait = mix(portrait, samplePortrait(frontPhoto, frontUv, drift), smoothstep(0.50, 0.63, p));
+    portrait = mix(portrait, samplePortrait(threeQuarterPhoto, angleUv, drift), smoothstep(0.62, 0.70, p));
+    portrait = mix(portrait, samplePortrait(frontPhoto, frontUv, drift), smoothstep(0.73, 0.81, p));
 
     float reveal = smoothstep(grain - 0.11, grain + 0.11, assemble);
     float dissolve = 1.0 - smoothstep(grain - 0.11, grain + 0.11, disperse);
