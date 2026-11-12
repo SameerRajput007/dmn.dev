@@ -63,7 +63,7 @@ The final chapter should bring the human portrait and contact message together, 
 - Loading and failure states for large assets; the portfolio content must remain available if a 3D asset fails.
 - Dark visual theme as the initial art direction, with strong text contrast.
 - Project links, resume link, and contact actions must use verified destinations.
-- Contact form only if a secure, functioning submission path is configured. Otherwise provide a clear email link and do not imply that a nonfunctional form sends messages.
+- Contact form opens a prefilled message in the visitor's email app via the verified public email. Explain that dmn.dev does not send or store the message.
 - Appropriate page title, description, canonical URL when domain is known, social preview metadata, favicon, sitemap, and robots policy.
 - Useful content in the initial HTML and a coherent experience with JavaScript unavailable where practical.
 
