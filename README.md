@@ -1,6 +1,6 @@
 # dmn.dev
 
-A cinematic, scroll-led portfolio for Sameer Singh Rajput. The experience moves through six chapters—arrival, origin, signal, discoveries, record, and next—with an original Three.js world behind accessible page content.
+A cinematic, scroll-led portfolio for Sameer Singh Rajput. The six-chapter journey travels through a Three.js starfield loop, planet, wireframe ship, project constellation, portrait sequence, and avatar. The page content, navigation, printable resume, and contact flow remain accessible.
 
 ## Run locally
 
@@ -31,7 +31,7 @@ npm run preview
 - Scroll naturally through the chapters, or use the fixed chapter navigation.
 - Use **Skip motion** to hold the 3D scene still while reading.
 - The site respects the device's reduced-motion preference.
-- If WebGL is unavailable, the portfolio content remains in the page over a CSS background.
+- If WebGL is unavailable, the portfolio content remains in the page with a static portrait fallback.\n- The contact form opens a prefilled email draft; the site does not send or store submissions.\n- The Resume chapter opens a printable profile page that can be saved as PDF.
 
 ## Project documents
 
