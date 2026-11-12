@@ -107,7 +107,7 @@ export default function App() {
       if (!visible) return;
       const index = Number(visible.target.dataset.chapterIndex);
       setActive(index);
-    }, { threshold: [0.25, 0.5, 0.75] });
+    }, { rootMargin: "-38% 0px -38% 0px", threshold: 0 });
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
   }, []);
@@ -186,7 +186,7 @@ export default function App() {
               </div>
               <div className="hero-scroll" aria-hidden="true"><span /> SCROLL TO EXPLORE</div>
             </div>
-            <div className="hero-coordinate" aria-hidden="true">28°36' N&nbsp; / &nbsp;77°12' E</div>
+            <div className="hero-coordinate" aria-hidden="true">INDEPENDENT / ALWAYS IN MOTION</div>
           </section>
 
           <section
@@ -272,9 +272,7 @@ export default function App() {
                       {project.stack.map((item) => <li key={item}>{item}</li>)}
                     </ul>
                     {project.number === "01" ? (
-                      <a className="text-link" href="https://github.com/SameerRajput007/dmn.dev" target="_blank" rel="noreferrer">
-                        Follow the build <Arrow diagonal />
-                      </a>
+                      <span className="project-status">IN PROGRESS <span aria-hidden="true">↗</span></span>
                     ) : <span className="project-status">A WORK IN PROGRESS <span aria-hidden="true">↗</span></span>}
                   </article>
                 ))}
