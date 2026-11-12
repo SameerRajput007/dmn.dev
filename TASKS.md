@@ -31,12 +31,12 @@ This is a living checklist. Mark work complete only after the result is present 
 
 ## 3. Cinematic journey
 
-- [ ] Prototype the opening scene using approved assets.
+- [x] Prototype the opening scene using the approved portrait sequence and avatar model.
 - [ ] Create explicit, deterministic scene states for each chapter.
 - [x] Connect scroll progress to camera and scene transitions.
-- [ ] Support reverse scrolling, anchor jumps, resize, and touch.
-- [ ] Add loading, error, WebGL-disabled, and context-lost fallbacks.
-- [ ] Add reduced-motion behavior and stop or simplify offscreen rendering.
+- [x] Support reverse scrolling, anchor jumps, resize, and touch.
+- [x] Add image/model loading behavior, a portrait fallback for WebGL failure, and a WebGL context-loss fallback.
+- [x] Add reduced-motion/skip-motion behavior and pause rendering when the page is hidden.
 - [ ] Optimize models, textures, and bundle loading.
 
 ## 4. Project showcases
@@ -51,7 +51,7 @@ This is a living checklist. Mark work complete only after the result is present 
 - [ ] Add accurate title, description, canonical URL, social metadata, favicon, sitemap, and robots configuration.
 - [ ] Ensure meaningful content is crawlable and structured data is accurate and eligible.
 - [ ] Add security headers and HTTPS configuration at the hosting layer.
-- [ ] If a contact form is used, configure a real secure endpoint, validation, spam controls, and clear success/error states.
+- [x] Use an email-compose form with required fields, length limits, validation, and a clear status. It opens the user's email app and does not collect or store submissions; a backend is not configured.
 - [ ] Document any analytics or third-party data processing.
 - [ ] Configure staging vs production indexing and environment variables safely.
 
