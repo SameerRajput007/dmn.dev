@@ -171,7 +171,7 @@ h2 em { color: rgba(245,242,237,.55); font-style: normal; }
   .chapter-nav ol { gap: 16px; }
   .chapter-content--split { gap: 5vw; }
   .project-grid { grid-template-columns: 1fr 1fr; }
-  .project-card:last-child { display: none; }
+  .project-card:last-child { display: block; grid-column: 1 / -1; }
   .chapter--projects { min-height: auto; padding-top: 130px; padding-bottom: 100px; }
   .project-card > p { min-height: 0; }
 }
