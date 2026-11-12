@@ -175,8 +175,6 @@ export default function App() {
   };
 
   const beat = beats[activeBeat];
-  const sceneHeadlines = useMemo(() => beats.map((item) => item.headline), [beats]);
-  const sceneSignals = useMemo(() => beats.map((item) => item.signal), [beats]);
   const nextBeat = beats[Math.min(beats.length - 1, activeBeat + 1)];
 
   return (
@@ -202,7 +200,7 @@ export default function App() {
 
         <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": beats.length }}>
           <section className="journey-stage" aria-label="dmn.dev portfolio journey">
-            <WorldScene progress={progress} motionOn={motionOn && !reducedPreference} headlines={sceneHeadlines} signals={sceneSignals} />
+            <WorldScene progress={progress} motionOn={motionOn && !reducedPreference} />
             <div className="scene-vignette" aria-hidden="true" />
             <article className="stage-copy" key={beat.id} data-beat-id={beat.id} aria-labelledby={`beat-title-${beat.id}`}>
               <SectionLabel number={beat.number}>{beat.eyebrow}</SectionLabel>

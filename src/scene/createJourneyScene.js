@@ -45,13 +45,13 @@ const fragmentShader = `
     float p = progress;
     vec2 uv = vUv;
     float width = aspect < 0.85 ? 1.0 : 0.70;
-    float center = aspect < 0.85 ? 0.5 : mix(0.52, 0.34, smoothstep(0.78, 0.94, p));
+    float center = aspect < 0.85 ? 0.5 : mix(0.52, 0.34, smoothstep(0.91, 0.985, p));
     vec2 sideUv = imageUv(uv, imageAspects.x, center, width);
     vec2 angleUv = imageUv(uv, imageAspects.y, center, width);
     vec2 frontUv = imageUv(uv, imageAspects.z, center, width);
 
     float grain = hash(floor(uv * vec2(330.0, 270.0)));
-    float assemble = smoothstep(0.79, 0.93, p);
+    float assemble = smoothstep(0.91, 0.985, p);
     float fragments = 1.0 - assemble;
     vec2 drift = pointer * 0.006 + vec2(
       sin(uv.y * 80.0 + grain * 6.28 + time * 0.05),
@@ -74,26 +74,6 @@ const fragmentShader = `
     gl_FragColor = vec4(ink, alpha);
   }
 `;
-
-function makeShip() {
-  const ship = new THREE.Group();
-  const hull = new THREE.Mesh(
-    new THREE.ConeGeometry(0.48, 2.7, 5, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0x9bd7ff, wireframe: true, transparent: true, opacity: 0.9 }),
-  );
-  hull.rotation.x = -Math.PI / 2;
-  ship.add(hull);
-
-  const wings = new THREE.BufferGeometry();
-  wings.setAttribute("position", new THREE.Float32BufferAttribute([
-    0, 0, 0.2, -2.2, 0, 0.9, -0.25, 0, 1.15,
-    0, 0, 0.2, 2.2, 0, 0.9, 0.25, 0, 1.15,
-    -2.2, 0, 0.9, -0.8, 0, -0.1, -0.25, 0, 1.15,
-    2.2, 0, 0.9, 0.8, 0, -0.1, 0.25, 0, 1.15,
-  ], 3));
-  ship.add(new THREE.LineSegments(wings, new THREE.LineBasicMaterial({ color: 0xff694c, transparent: true, opacity: 0.9 })));
-  return ship;
-}
 
 function createStars(count) {
   let seed = 71;
@@ -142,11 +122,11 @@ function makePointCloud(positions, colors, size = 0.035) {
   return new THREE.Points(geometry, material);
 }
 
-function createParticlePlanet(count = 4200) {
+function createParticlePlanet(count = 4200, blueColor = 0x78bfff, emberColor = 0xff6347) {
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
-  const blue = new THREE.Color(0x78bfff);
-  const ember = new THREE.Color(0xff6347);
+  const blue = new THREE.Color(blueColor);
+  const ember = new THREE.Color(emberColor);
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < count; i += 1) {
     const y = 1 - (i / (count - 1)) * 2;
@@ -162,7 +142,45 @@ function createParticlePlanet(count = 4200) {
   return makePointCloud(positions, colors, 0.038);
 }
 
-function createParticleShip(count = 2600) {
+function createTravelPlanet(scale, blueColor, emberColor, ringColor) {
+  const group = new THREE.Group();
+  const particleSurface = createParticlePlanet(3200, blueColor, emberColor);
+  particleSurface.scale.setScalar(scale);
+  group.add(particleSurface);
+
+  const core = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(2.34, 3),
+    new THREE.MeshBasicMaterial({ color: blueColor, wireframe: true, transparent: true, opacity: 0.24 }),
+  );
+  core.scale.setScalar(scale);
+  group.add(core);
+
+  const atmosphere = new THREE.Mesh(
+    new THREE.SphereGeometry(2.30, 40, 40),
+    new THREE.MeshBasicMaterial({ color: blueColor, transparent: true, opacity: 0.12, side: THREE.BackSide }),
+  );
+  atmosphere.scale.setScalar(scale);
+  group.add(atmosphere);
+
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(3.18 * scale, 0.018, 5, 160),
+    new THREE.MeshBasicMaterial({ color: ringColor, transparent: true, opacity: 0.68 }),
+  );
+  ring.rotation.set(0.68, 0.18, -0.16);
+  group.add(ring);
+
+  const outerRing = new THREE.Mesh(
+    new THREE.TorusGeometry(3.48 * scale, 0.008, 4, 160),
+    new THREE.MeshBasicMaterial({ color: blueColor, transparent: true, opacity: 0.25 }),
+  );
+  outerRing.rotation.set(0.68, 0.18, -0.16);
+  group.add(outerRing);
+  return group;
+}
+
+function createParticleShip(count = 3000) {
+  const homes = new Float32Array(count * 3);
+  const scatter = new Float32Array(count * 3);
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const blue = new THREE.Color(0x82c9ff);
@@ -170,52 +188,71 @@ function createParticleShip(count = 2600) {
   let seed = 193;
   const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   for (let i = 0; i < count; i += 1) {
-    const wing = random() > 0.52;
+    const section = random();
     const side = random() > 0.5 ? 1 : -1;
-    const along = random();
-    const spread = wing ? (0.12 + along * 2.05) : (0.08 + along * 0.36);
-    const x = side * spread + (random() - 0.5) * 0.08;
-    const z = wing ? 0.88 - along * 1.2 + (random() - 0.5) * 0.16 : 1.45 - along * 3.0;
-    const y = (random() - 0.5) * (wing ? 0.1 : 0.28);
-    positions.set([x, y, z], i * 3);
-    const color = (random() > 0.82 || (z > 0.85 && random() > 0.28) ? ember : blue).clone();
-    color.multiplyScalar(0.62 + random() * 0.52);
-    colors.set([color.r, color.g, color.b], i * 3);
-  }
-  return makePointCloud(positions, colors, 0.032);
-}
-
-function createOrbitalMarket(count = 3800) {
-  const positions = new Float32Array(count * 3);
-  const colors = new Float32Array(count * 3);
-  const blue = new THREE.Color(0x78bfff);
-  const ember = new THREE.Color(0xff704b);
-  let seed = 521;
-  const random = () => { seed = (seed * 48271) % 2147483647; return (seed - 1) / 2147483646; };
-  for (let i = 0; i < count; i += 1) {
-    const a = random() * Math.PI * 2;
-    const band = random();
     let x; let y; let z;
-    if (band < 0.34) {
-      const r = 2.2 + random() * 1.2;
-      x = Math.cos(a) * r; z = Math.sin(a) * r; y = -0.55 + (random() - 0.5) * 0.08;
-    } else if (band < 0.7) {
-      const tower = Math.floor(random() * 11);
-      const theta = (tower / 11) * Math.PI * 2;
-      const height = 0.35 + random() * (tower % 3 === 0 ? 2.2 : 1.35);
-      x = Math.cos(theta) * (1.2 + random() * 1.2) + (random() - 0.5) * 0.16;
-      z = Math.sin(theta) * (1.2 + random() * 1.2) + (random() - 0.5) * 0.16;
-      y = random() * height - 0.25;
+    if (section < 0.62) {
+      const alongWing = Math.sqrt(random());
+      const acrossWing = random();
+      x = side * (0.16 + alongWing * 2.45);
+      z = 0.42 + alongWing * 0.58 + acrossWing * (1.15 - alongWing * 0.86);
+      y = (random() - 0.5) * (0.12 + alongWing * 0.08);
+    } else if (section < 0.9) {
+      const alongHull = random();
+      const hullWidth = 0.12 + Math.sin(alongHull * Math.PI) * 0.22;
+      x = (random() - 0.5) * hullWidth;
+      y = (random() - 0.5) * 0.22;
+      z = -1.9 + alongHull * 3.45;
     } else {
-      const r = 0.3 + random() * 1.8;
-      x = Math.cos(a) * r; z = Math.sin(a) * r; y = 0.85 + (random() - 0.5) * 0.06;
+      const engine = random() > 0.5 ? 1 : -1;
+      x = engine * (0.32 + random() * 0.24);
+      y = (random() - 0.5) * 0.18;
+      z = 1.15 + random() * 0.42;
     }
-    positions.set([x, y, z], i * 3);
-    const color = (random() > 0.88 || (y > 0.7 && random() > 0.4) ? ember : blue).clone();
-    color.multiplyScalar(0.58 + random() * 0.5);
-    colors.set([color.r, color.g, color.b], i * 3);
+
+    const offset = i * 3;
+    homes.set([x, y, z], offset);
+    const curl = Math.sin((i * 0.19) + z * 2.2) * 0.36;
+    scatter.set([
+      (x * 0.62 + curl + (random() - 0.5) * 1.2) * 1.9,
+      (y * 0.8 + (random() - 0.5) * 1.25) * 1.9,
+      (random() * 1.8 + (z > 0 ? 0.8 : -0.25)),
+    ], offset);
+    positions.set([x + scatter[offset], y + scatter[offset + 1], z + scatter[offset + 2]], offset);
+    const color = (random() > 0.78 || z > 0.95 ? ember : blue).clone();
+    color.multiplyScalar(0.62 + random() * 0.52);
+    colors.set([color.r, color.g, color.b], offset);
   }
-  return makePointCloud(positions, colors, 0.033);
+
+  const group = new THREE.Group();
+  const shipPoints = makePointCloud(positions, colors, 0.044);
+  shipPoints.material.opacity = 0;
+  shipPoints.frustumCulled = false;
+  group.add(shipPoints);
+
+  const wakeCount = 900;
+  const wakePositions = new Float32Array(wakeCount * 3);
+  const wakeColors = new Float32Array(wakeCount * 3);
+  for (let i = 0; i < wakeCount; i += 1) {
+    const t = i / (wakeCount - 1);
+    const angle = t * Math.PI * 18;
+    const radius = 0.08 + t * 0.58;
+    wakePositions.set([
+      Math.cos(angle) * radius,
+      Math.sin(angle) * radius * 0.6,
+      1.5 + t * 4.8,
+    ], i * 3);
+    const color = blue.clone().lerp(ember, Math.pow(t, 1.6) * 0.78);
+    color.multiplyScalar(1 - t * 0.48);
+    wakeColors.set([color.r, color.g, color.b], i * 3);
+  }
+  const wakePoints = makePointCloud(wakePositions, wakeColors, 0.024);
+  wakePoints.material.opacity = 0;
+  wakePoints.frustumCulled = false;
+  wakePoints.renderOrder = 2;
+  group.add(wakePoints);
+
+  return { group, shipPoints, wakePoints, homes, scatter, positions };
 }
 
 function setSceneOpacity(root, amount) {
@@ -278,105 +315,7 @@ function cameraAt(progress) {
   };
 }
 
-function makeProjectConstellation() {
-  const group = new THREE.Group();
-  const colors = [0xff6748, 0x8bcfff, 0xa291ff];
-  colors.forEach((color, index) => {
-    const node = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.42, 1),
-      new THREE.MeshBasicMaterial({ color, wireframe: true, transparent: true, opacity: 0.9 }),
-    );
-    node.position.set((index - 1) * 2.35, index === 1 ? 0.9 : -0.48, 0);
-    group.add(node);
-    const orbit = new THREE.Mesh(
-      new THREE.TorusGeometry(0.72, 0.009, 5, 56),
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.46 }),
-    );
-    orbit.position.copy(node.position);
-    orbit.rotation.x = Math.PI / 2.3;
-    group.add(orbit);
-  });
-  return group;
-}
-
-function createParticleText(value, scale = 1, fontLimit = 112) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1400;
-  canvas.height = 340;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  if (!context) return null;
-
-  const lines = String(value || "").split("\n");
-  let fontSize = fontLimit;
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  context.font = `500 ${fontSize}px Avenir Next, Avenir, Segoe UI, sans-serif`;
-  const widest = Math.max(...lines.map((line) => context.measureText(line).width), 1);
-  fontSize = Math.max(28, Math.min(fontSize, (1240 / widest) * fontSize));
-  context.font = `500 ${fontSize}px Avenir Next, Avenir, Segoe UI, sans-serif`;
-  context.fillStyle = "#172236";
-  const lineHeight = fontSize * 1.08;
-  const firstLine = canvas.height / 2 - ((lines.length - 1) * lineHeight) / 2;
-  lines.forEach((line, index) => context.fillText(line, canvas.width / 2, firstLine + index * lineHeight));
-
-  const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-  let stride = window.innerWidth < 720 ? 8 : 6;
-  const samples = [];
-  for (let y = 0; y < canvas.height; y += stride) {
-    for (let x = 0; x < canvas.width; x += stride) {
-      if (pixels[(y * canvas.width + x) * 4 + 3] > 90) samples.push([x, y]);
-    }
-  }
-  if (samples.length > 5200) {
-    stride += 2;
-    samples.length = 0;
-    for (let y = 0; y < canvas.height; y += stride) {
-      for (let x = 0; x < canvas.width; x += stride) {
-        if (pixels[(y * canvas.width + x) * 4 + 3] > 90) samples.push([x, y]);
-      }
-    }
-  }
-
-  const homes = new Float32Array(samples.length * 3);
-  const scatter = new Float32Array(samples.length * 3);
-  const positions = new Float32Array(samples.length * 3);
-  const colors = new Float32Array(samples.length * 3);
-  const blue = new THREE.Color(0x355b9b);
-  const ember = new THREE.Color(0xd95842);
-  let seed = 157 + samples.length;
-  const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-
-  samples.forEach(([x, y], index) => {
-    const offset = index * 3;
-    homes.set([(x - canvas.width / 2) * 0.0092, (canvas.height / 2 - y) * 0.0092, (random() - 0.5) * 0.08], offset);
-    const side = x < canvas.width / 2 ? -1 : 1;
-    const curl = Math.sin((x + y) * 0.018 + random() * 1.4);
-    scatter.set([side * (1.1 + random() * 2.9), (random() - 0.5) * 2.5 + curl * 0.8, (random() - 0.5) * 2.0 - 0.3], offset);
-    positions.set([homes[offset] + scatter[offset], homes[offset + 1] + scatter[offset + 1], homes[offset + 2] + scatter[offset + 2]], offset);
-    const color = blue.clone().lerp(ember, Math.min(0.7, x / canvas.width * 0.58 + y / canvas.height * 0.12));
-    colors.set([color.r, color.g, color.b], offset);
-  });
-
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-  const material = new THREE.PointsMaterial({
-    size: window.innerWidth < 720 ? 0.064 : 0.052,
-    vertexColors: true,
-    transparent: true,
-    opacity: 0,
-    depthTest: false,
-    depthWrite: false,
-    sizeAttenuation: true,
-  });
-  const points = new THREE.Points(geometry, material);
-  points.scale.setScalar(scale);
-  points.frustumCulled = false;
-  points.renderOrder = 12;
-  return { points, homes, scatter, positions, material };
-}
-
-export function createJourneyScene(canvas, onAssetError = () => {}, headlines = [], signals = []) {
+export function createJourneyScene(canvas, onAssetError = () => {}) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
@@ -392,21 +331,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}, headlines = 
   const camera = new THREE.PerspectiveCamera(49, 1, 0.1, 140);
   camera.position.set(0, 0, 10);
 
-  const textFields = headlines.map((headline, index) => {
-    const title = createParticleText(headline);
-    const signal = signals[index] ? createParticleText(signals[index], 0.42, 72) : null;
-    if (!title) return null;
-    const amount = headlines.length > 1 ? index / (headlines.length - 1) : 0;
-    const pose = cameraAt(amount);
-    title.points.position.set(pose.target.x, pose.target.y + 1.65, pose.target.z + 1.5);
-    scene.add(title.points);
-    if (signal) {
-      signal.points.position.set(pose.target.x + 3.6, pose.target.y - 0.72, pose.target.z + 1.2);
-      signal.points.renderOrder = 13;
-      scene.add(signal.points);
-    }
-    return { title, signal };
-  });
+
 
   scene.add(new THREE.HemisphereLight(0xbddcff, 0x15151c, 2.0));
   const keyLight = new THREE.DirectionalLight(0xffe7d4, 2.1);
@@ -429,49 +354,47 @@ export function createJourneyScene(canvas, onAssetError = () => {}, headlines = 
   }
   scene.add(loopGroup);
 
-  const planetGroup = new THREE.Group();
-  planetGroup.add(createParticlePlanet());
-  const planet = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(2.4, 3),
-    new THREE.MeshBasicMaterial({ color: 0x54657c, wireframe: true, transparent: true, opacity: 0.42 }),
-  );
-  planetGroup.add(planet);
-  planetGroup.add(new THREE.Mesh(
-    new THREE.SphereGeometry(2.32, 40, 40),
-    new THREE.MeshBasicMaterial({ color: 0x18394e, transparent: true, opacity: 0.18, side: THREE.BackSide }),
-  ));
-  const planetRing = new THREE.Mesh(
-    new THREE.TorusGeometry(3.5, 0.016, 5, 160),
-    new THREE.MeshBasicMaterial({ color: 0xff6748, transparent: true, opacity: 0.72 }),
-  );
-  planetRing.rotation.set(0.7, 0.2, 0.15);
-  planetGroup.add(planetRing);
-  planetGroup.position.set(2.7, 0.15, -12.5);
-  scene.add(planetGroup);
+  const worldSpecs = [
+    { x: 2.7, y: 0.15, z: -12.5, size: 1.0, blue: 0x78bfff, ember: 0xff6347, ring: 0xff6748, start: 0.06, end: 0.34 },
+    { x: -2.65, y: 0.35, z: -25.5, size: 0.82, blue: 0x8ad8ff, ember: 0xff8b53, ring: 0x88d7ff, start: 0.27, end: 0.52 },
+    { x: 1.9, y: -0.25, z: -36.7, size: 1.1, blue: 0x728fff, ember: 0xff6848, ring: 0xff7152, start: 0.45, end: 0.70 },
+    { x: -1.95, y: 0.45, z: -47.8, size: 0.76, blue: 0x75d4cc, ember: 0xffb35e, ring: 0x83d7cf, start: 0.62, end: 0.89 },
+    { x: 2.35, y: 0.1, z: -57.8, size: 1.04, blue: 0x9ab7ff, ember: 0xff6848, ring: 0xff7352, start: 0.78, end: 1.04 },
+  ];
+  const worlds = worldSpecs.map((spec, index) => {
+    const group = createTravelPlanet(spec.size, spec.blue, spec.ember, spec.ring);
+    group.position.set(spec.x, spec.y, spec.z);
+    group.rotation.set(0.12 * (index % 2), 0, 0.1 * index);
+    scene.add(group);
+    return { group, spec };
+  });
 
-  const ship = makeShip();
-  ship.add(createParticleShip());
-  ship.position.set(-1, 0.1, -22);
-  ship.rotation.y = Math.PI;
-  scene.add(ship);
+  const travelWindows = [
+    { start: 0.25, end: 0.34, from: 0, to: 1 },
+    { start: 0.43, end: 0.52, from: 1, to: 2 },
+    { start: 0.61, end: 0.70, from: 2, to: 3 },
+    { start: 0.78, end: 0.88, from: 3, to: 4 },
+  ].map((windowSpec, index) => {
+    const from = worldSpecs[windowSpec.from];
+    const to = worldSpecs[windowSpec.to];
+    const side = index % 2 === 0 ? 1 : -1;
+    const start = new THREE.Vector3(from.x - side * 1.7, from.y + 0.35, from.z + 0.45);
+    const end = new THREE.Vector3(to.x + side * 1.55, to.y + 0.25, to.z + 0.5);
+    const midpointZ = (start.z + end.z) / 2;
+    const curve = new THREE.CatmullRomCurve3([
+      start,
+      new THREE.Vector3(start.x + side * 2.8, start.y + 1.8, midpointZ + 2.0),
+      new THREE.Vector3(end.x - side * 2.6, end.y + 1.55, midpointZ - 1.8),
+      end,
+    ]);
+    return { ...windowSpec, curve };
+  });
 
-  const market = new THREE.Group();
-  market.add(createOrbitalMarket());
-  const marketRing = new THREE.Mesh(
-    new THREE.TorusGeometry(4.1, 0.012, 4, 160),
-    new THREE.MeshBasicMaterial({ color: 0x80c7ff, transparent: true, opacity: 0.34 }),
-  );
-  marketRing.rotation.x = Math.PI / 2.4;
-  market.add(marketRing);
-  market.position.set(0, 0, -33);
-  scene.add(market);
-
-  const projects = makeProjectConstellation();
-  projects.position.set(0, 0, -42);
-  scene.add(projects);
+  const ship = createParticleShip();
+  scene.add(ship.group);
 
   const avatarStage = new THREE.Group();
-  avatarStage.position.set(0, -1.8, -49);
+  avatarStage.position.set(0, -1.8, -55.4);
   avatarStage.visible = true;
   scene.add(avatarStage);
 
@@ -575,39 +498,45 @@ export function createJourneyScene(canvas, onAssetError = () => {}, headlines = 
 
     starfield.points.rotation.z = -p * 0.28;
     loopGroup.rotation.z = p * 0.8;
-    planetGroup.rotation.y = p * 0.42 + time * 0.012;
-    planetGroup.position.y = 0.15 + Math.sin(p * Math.PI * 3) * 0.16;
-    ship.rotation.z = Math.sin(p * 6 + time * 0.08) * 0.035;
-    ship.position.y = 0.1 + Math.sin(p * Math.PI * 5 + time * 0.06) * 0.14;
-    market.rotation.y = -p * 0.24 + time * 0.01;
-    projects.rotation.y = p * 0.3 + time * 0.012;
-    avatarStage.rotation.y = -0.12 + Math.sin(p * 4) * 0.1;
-    setSceneOpacity(planetGroup, smoothWindow(p, 0.12, 0.33, 0.065));
-    setSceneOpacity(ship, smoothWindow(p, 0.29, 0.47, 0.065));
-    setSceneOpacity(market, smoothWindow(p, 0.46, 0.66, 0.07));
-    setSceneOpacity(projects, smoothWindow(p, 0.64, 0.83, 0.065));
-    setSceneOpacity(avatarStage, smoothWindow(p, 0.76, 0.92, 0.07));
-    const textInterval = textFields.length > 1 ? 1 / (textFields.length - 1) : 1;
-    textFields.forEach((pair, index) => {
-      if (!pair) return;
-      const start = index === 0 ? -0.06 : index * textInterval - 0.018;
-      const end = index === textFields.length - 1 ? 1.06 : (index + 1) * textInterval + 0.018;
-      const fade = Math.min(0.028, textInterval * 0.23);
-      const assembled = THREE.MathUtils.smoothstep(p, start, start + fade);
-      const dispersed = 1 - THREE.MathUtils.smoothstep(p, end - fade, end);
-      const spread = (1 - assembled) * 0.82 + (1 - dispersed) * 0.78;
-      const visibility = Math.max(0, Math.min(1, assembled * dispersed));
-      [pair.title, pair.signal].filter(Boolean).forEach((field) => {
-        field.material.opacity = visibility * 0.94;
-        for (let point = 0; point < field.homes.length; point += 3) {
-          const tremor = Math.sin(time * 1.4 + point * 0.017) * 0.012;
-          field.positions[point] = field.homes[point] + field.scatter[point] * spread + tremor;
-          field.positions[point + 1] = field.homes[point + 1] + field.scatter[point + 1] * spread + tremor;
-          field.positions[point + 2] = field.homes[point + 2] + field.scatter[point + 2] * spread;
-        }
-        field.points.geometry.attributes.position.needsUpdate = true;
-      });
+    worlds.forEach(({ group, spec }, index) => {
+      group.rotation.y = p * (index % 2 === 0 ? 0.34 : -0.3) + time * 0.012;
+      group.rotation.x = 0.08 * Math.sin(time * 0.12 + index);
+      group.position.y = spec.y + Math.sin(p * Math.PI * 4 + index * 1.3) * 0.12;
+      setSceneOpacity(group, smoothWindow(p, spec.start, spec.end, 0.06));
     });
+
+    const activeLeg = travelWindows.find(({ start, end }) => p >= start && p <= end);
+    if (activeLeg) {
+      const local = THREE.MathUtils.clamp((p - activeLeg.start) / (activeLeg.end - activeLeg.start), 0, 1);
+      const flight = THREE.MathUtils.smoothstep(local, 0.14, 0.86);
+      const formed = THREE.MathUtils.smoothstep(local, 0.02, 0.28);
+      const dissolved = THREE.MathUtils.smoothstep(local, 0.70, 1.0);
+      const fadeIn = THREE.MathUtils.smoothstep(local, 0, 0.055);
+      const fadeOut = 1 - THREE.MathUtils.smoothstep(local, 0.94, 1.0);
+      const visibility = fadeIn * fadeOut;
+      const spread = (1 - formed) * 1.15 + dissolved * 2.25;
+      const pointCount = ship.homes.length / 3;
+      for (let point = 0; point < pointCount; point += 1) {
+        const offset = point * 3;
+        const flutter = Math.sin(time * 2.4 + point * 0.11) * 0.012 * formed * (1 - dissolved);
+        ship.positions[offset] = ship.homes[offset] + ship.scatter[offset] * spread + flutter;
+        ship.positions[offset + 1] = ship.homes[offset + 1] + ship.scatter[offset + 1] * spread + flutter;
+        ship.positions[offset + 2] = ship.homes[offset + 2] + ship.scatter[offset + 2] * spread;
+      }
+      ship.shipPoints.geometry.attributes.position.needsUpdate = true;
+      ship.shipPoints.material.opacity = visibility * 0.95;
+      ship.wakePoints.material.opacity = visibility * formed * (1 - dissolved) * 0.72;
+      ship.group.position.copy(activeLeg.curve.getPoint(flight));
+      const direction = activeLeg.curve.getTangent(flight).normalize();
+      ship.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), direction);
+      ship.group.rotateZ(Math.sin(time * 1.2 + local * Math.PI) * 0.035);
+    } else {
+      ship.shipPoints.material.opacity = 0;
+      ship.wakePoints.material.opacity = 0;
+    }
+
+    avatarStage.rotation.y = -0.12 + Math.sin(p * 4) * 0.1;
+    setSceneOpacity(avatarStage, smoothWindow(p, 0.90, 1.04, 0.05));
     const delta = previousAnimationTime ? Math.min(0.05, Math.max(0, time - previousAnimationTime)) : 0;
     previousAnimationTime = time;
     if (mixer && avatarAction) mixer.update(delta);

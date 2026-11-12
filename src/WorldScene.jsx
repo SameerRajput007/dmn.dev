@@ -1,15 +1,15 @@
 import { useEffect, useRef } from "react";
 
-export default function WorldScene({ progress, motionOn, headlines = [], signals = [] }) {
+export default function WorldScene({ progress, motionOn }) {
   const canvasRef = useRef(null);
   const sceneRef = useRef(null);
-  const stateRef = useRef({ progress, motionOn, headlines, signals });
+  const stateRef = useRef({ progress, motionOn });
   const pointerRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
-    stateRef.current = { progress, motionOn, headlines, signals };
+    stateRef.current = { progress, motionOn };
     sceneRef.current?.draw(progress, motionOn ? pointerRef.current : { x: 0, y: 0 }, motionOn ? performance.now() / 1000 : 0);
-  }, [progress, motionOn, headlines, signals]);
+  }, [progress, motionOn]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -76,7 +76,7 @@ export default function WorldScene({ progress, motionOn, headlines = [], signals
       .then(({ createJourneyScene }) => {
         if (disposed) return;
         try {
-          scene = createJourneyScene(canvas, failToPoster, stateRef.current.headlines, stateRef.current.signals);
+          scene = createJourneyScene(canvas, failToPoster);
           sceneRef.current = scene;
           resize();
           requestRender();
