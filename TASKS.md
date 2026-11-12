@@ -33,7 +33,7 @@ This is a living checklist. Mark work complete only after the result is present 
 ## 3. Cinematic journey
 
 - [x] Prototype the opening scene using the approved portrait sequence and avatar model.
-- [ ] Create explicit, deterministic scene states for each chapter.
+- [x] Create explicit, deterministic scene states for each chapter, with eased camera holds and reversible point-cloud scene transitions.
 - [x] Connect scroll progress to camera and scene transitions.
 - [x] Support reverse scrolling, anchor jumps, resize, and touch.
 - [x] Add image/model loading behavior, a portrait fallback for WebGL failure, and a WebGL context-loss fallback.
@@ -58,9 +58,10 @@ This is a living checklist. Mark work complete only after the result is present 
 
 ## 6. Verification
 
-- [ ] Run lint and typecheck.
+- [x] Run lint (`npm run lint`; passes).
+- [ ] Run typecheck (not configured).
 - [ ] Run unit/component tests.
-- [ ] Run production build.
+- [x] Run production build (`npm run build`; passes with a 586 kB lazy-loaded Three.js scene chunk warning).
 - [ ] Test Chrome, Safari, Firefox, and Edge at desktop sizes.
 - [ ] Test a representative mobile browser and narrow viewport.
 - [ ] Test keyboard-only navigation, screen-reader landmarks, contrast, and focus.

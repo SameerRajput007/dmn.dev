@@ -270,6 +270,21 @@ h2 em { color: rgba(245,242,237,.55); font-style: normal; }
   .task-demo { margin-top: 16px; }
 }
 
+/* Keep the closing portrait and invitation in separate visual fields. */
+.chapter--contact .contact-content {
+  position: relative;
+  max-width: 560px;
+  margin-left: auto;
+  padding-left: 2vw;
+}
+.chapter--contact .contact-content h2,
+.chapter--contact .contact-lead,
+.chapter--contact .contact-form { position: relative; z-index: 1; }
+.chapter--contact .contact-footer { position: relative; z-index: 1; }
+@media (max-width: 620px) {
+  .chapter--contact .contact-content { max-width: none; margin-left: 0; padding-left: 0; }
+}
+
 
 :root[data-theme="light"] {
   color-scheme: light;
