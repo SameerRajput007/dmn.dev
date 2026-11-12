@@ -5,6 +5,7 @@ export const profile = {
   focus: "UI Enthusiast",
   availability: "Available for opportunities",
   github: "https://github.com/SameerRajput007",
+  email: "sameerrajput493@gmail.com",
 };
 
 export const chapters = [
@@ -39,6 +40,8 @@ export const projects = [
     description: "A focused task workspace exploring how small interactions can make everyday planning feel clear and satisfying.",
     stack: ["React", "Hooks", "CSS"],
     className: "project-card--blue",
+    href: "https://github.com/SameerRajput007/dmn.devfolio",
+    linkLabel: "Source repository",
   },
   {
     number: "03",
@@ -47,5 +50,7 @@ export const projects = [
     description: "A growing collection of visual studies, motion tests, and small ideas for the web.",
     stack: ["HTML", "CSS", "JavaScript"],
     className: "project-card--violet",
+    href: "https://github.com/SameerRajput007/dmn.devfolio",
+    linkLabel: "Source repository",
   },
 ];
