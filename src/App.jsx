@@ -48,7 +48,6 @@ export default function App() {
         if (index < 0) index = nodes.length - 1;
         const section = nodes[index];
         const local = Math.min(1, Math.max(0, (readingLine - section.offsetTop) / Math.max(section.offsetHeight, window.innerHeight)));
-        nodes.forEach((node, nodeIndex) => node.classList.toggle("is-current", nodeIndex === index));
         setActive(index);
         setProgress((index + local) / nodes.length);
       });

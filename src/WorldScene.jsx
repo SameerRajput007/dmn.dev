@@ -105,7 +105,7 @@ export default function WorldScene({ progress, motionOn }) {
 
   return (
     <div className="world-scene" aria-hidden="true">
-      <div className="world-scene__fallback" />
+      <img className="world-scene__fallback" src="/images/portrait-front.png" alt="" />
       <canvas ref={canvasRef} />
     </div>
   );
