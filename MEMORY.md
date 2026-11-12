@@ -66,3 +66,5 @@ Existing assets and code may be considered after inspection. Do not assume every
 
 
 - User clarified that the initial pass was too basic and then asked to complete the remaining files and site foundation before refining it together. Current implementation now includes the loop corridor, particle field, portrait sequence, model, printable resume, and mailto contact form. Future creative iteration should build from this complete baseline.
+
+- The project chapter now contains a working Task Manager mini-demo with browser-only persistence. The site also has a persistent dark/light toggle, a printable resume profile, and a mailto contact form.
