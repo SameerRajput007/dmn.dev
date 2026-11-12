@@ -57,11 +57,12 @@ The final chapter should bring the human portrait and contact message together, 
 - Responsive layout across narrow mobile, tablet, and desktop viewports.
 - Semantic HTML, visible keyboard focus, skip link, accessible names, and logical heading order.
 - Chapter navigation with active state and direct anchor destinations.
+- Interactive task-list demo with add, complete, filter, remove, and browser-only persistence.
 - Scroll-linked scene transitions through a looping orbital path: particle corridor, planet, ship, project constellation, and portrait/avatar reveal, with stable section content and no scroll trapping.
 - Visible “Skip motion” or equivalent control; respect `prefers-reduced-motion`.
 - Static or simplified fallback when WebGL is unsupported, context creation fails, or the user requests reduced motion.
 - Loading and failure states for large assets; the portfolio content must remain available if a 3D asset fails.
-- Dark visual theme as the initial art direction, with strong text contrast.
+- Dark visual theme as the initial art direction, with a persistent light/dark toggle and strong text contrast.
 - Project links, resume link, and contact actions must use verified destinations.
 - Contact form opens a prefilled message in the visitor's email app via the verified public email. Explain that dmn.dev does not send or store the message.
 - Appropriate page title, description, canonical URL when domain is known, social preview metadata, favicon, sitemap, and robots policy.
