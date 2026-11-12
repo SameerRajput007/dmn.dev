@@ -1,7 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@300;400;500;600;700&display=swap");
-
 :root {
-  font-family: "Manrope", "Helvetica Neue", sans-serif;
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
   color: #f5f2ed;
   background: #090a0d;
   font-synthesis: none;
@@ -13,7 +11,7 @@
   --faint: #5a5d66;
   --accent: #fb6545;
   --line: rgba(245, 242, 237, 0.16);
-  --mono: "DM Mono", "SFMono-Regular", Consolas, monospace;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
 * { box-sizing: border-box; }
@@ -145,7 +143,7 @@ h2 em { color: rgba(245,242,237,.55); font-style: normal; }
 .button:hover { color: var(--bg); border-color: var(--accent); background: var(--accent); }
 .resume-note { display: block; margin-top: 15px; color: #81828a; font-size: 8px; letter-spacing: .06em; }
 .resume-stamp { display: flex; width: 220px; height: 280px; flex-direction: column; justify-content: space-between; padding: 18px; border: 1px solid rgba(255,255,255,.21); color: #c6c6ca; font: 9px var(--mono); letter-spacing: .12em; transform: rotate(6deg); background: linear-gradient(145deg, rgba(255,255,255,.045), transparent); }
-.resume-stamp strong { align-self: center; color: var(--accent); font: 400 74px "Manrope", sans-serif; letter-spacing: -.13em; }
+.resume-stamp strong { align-self: center; color: var(--accent); font: 400 74px "Avenir Next", Avenir, sans-serif; letter-spacing: -.13em; }
 .resume-stamp span:last-child { align-self: flex-end; color: #898a90; }
 
 .chapter--contact { min-height: 100svh; align-items: flex-start; padding-top: 18vh; padding-bottom: 0; }
