@@ -10,7 +10,7 @@ The initial implementation should favor a small client application with semantic
 
 Confirm versions against the project environment when implementation begins.
 
-- React with TypeScript for UI and scene integration.
+- React with JSX for UI and scene integration. The current application uses JavaScript; keep the implementation consistent with that choice unless a TypeScript migration is separately planned.
 - Vite for local development and production bundling.
 - Three.js for custom 3D rendering, with React Three Fiber only if it simplifies integration and remains maintainable.
 - GSAP ScrollTrigger or an equivalent tested scroll-progress controller for chapter choreography.
@@ -26,41 +26,26 @@ Keep the rendering and scroll libraries behind small adapters so the scene can b
 ```text
 dmn.dev/
 ├── public/
-│   ├── models/
-│   ├── textures/
-│   ├── images/
-│   ├── resume/                 # only after a final resume is supplied
 │   ├── favicon.svg
 │   ├── robots.txt
-│   └── sitemap.xml
+│   ├── images/                 # approved imagery, when supplied
+│   ├── models/                 # optimized 3D assets, when supplied
+│   └── resume/                 # approved resume, when supplied
 ├── src/
-│   ├── app/
-│   │   ├── App.tsx
-│   │   └── routes.ts           # only if routing is needed
 │   ├── components/
-│   │   ├── ChapterNav/
-│   │   ├── MotionControls/
-│   │   ├── SceneFallback/
-│   │   └── SectionHeading/
+│   │   ├── ChapterNav.jsx
+│   │   └── SectionLabel.jsx
 │   ├── content/
-│   │   ├── portfolio.ts
-│   │   └── chapters.ts
-│   ├── scene/
-│   │   ├── PortfolioScene.tsx
-│   │   ├── SceneController.ts
-│   │   ├── sceneStates.ts
-│   │   └── loaders/
-│   ├── sections/
-│   │   ├── HomeSection.tsx
-│   │   ├── AboutSection.tsx
-│   │   ├── SkillsSection.tsx
-│   │   ├── ProjectsSection.tsx
-│   │   ├── ResumeSection.tsx
-│   │   └── ContactSection.tsx
-│   ├── styles/
-│   ├── utils/
-│   └── main.tsx
-├── tests/
+│   │   └── portfolio.js
+│   ├── App.jsx
+│   ├── WorldScene.jsx
+│   ├── main.jsx
+│   └── styles.css
+├── .gitignore
+├── eslint.config.js
+├── index.html
+├── package.json
+├── vite.config.js
 ├── PRD.md
 ├── ARCHITECTURE.md
 ├── RULES.md
