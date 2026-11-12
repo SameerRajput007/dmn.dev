@@ -22,7 +22,6 @@ export default function WorldScene({ progress, motionOn }) {
 
     let scene;
     let frame = 0;
-    let lastFrame = 0;
     let visible = true;
     let disposed = false;
 
@@ -49,7 +48,6 @@ export default function WorldScene({ progress, motionOn }) {
       if (disposed || !visible || document.hidden) return;
       const { progress: target, motionOn: moving } = stateRef.current;
       scene.draw(moving ? target : 0, moving ? pointerRef.current : { x: 0, y: 0 }, now / 1000);
-      lastFrame = now;
       if (moving) frame = requestAnimationFrame(render);
     };
 
