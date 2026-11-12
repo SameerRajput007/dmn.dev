@@ -13,26 +13,26 @@ This is a living checklist. Mark work complete only after the result is present 
 
 ## 1. Foundation
 
-- [ ] Establish React + TypeScript + Vite app in this repository.
-- [ ] Add the six required markdown project documents.
-- [ ] Add formatting, lint, typecheck, test, and production build scripts.
-- [ ] Establish design tokens, semantic page shell, global typography, and responsive layout.
-- [ ] Add page metadata and an accessible skip link.
-- [ ] Create content data models with verified facts only.
+- [x] Establish React JSX + Vite app in this repository.
+- [x] Add the six required markdown project documents.
+- [x] Add ESLint and production build scripts.\n- [ ] Add typecheck and automated-test infrastructure when those are scheduled.
+- [x] Establish design tokens, semantic page shell, global typography, and responsive layout.
+- [x] Add page metadata and an accessible skip link.
+- [x] Create a centralized content model using currently known facts; verify final public project details before launch.
 
 ## 2. Usable portfolio before 3D
 
-- [ ] Build responsive Home, About, Skills, Projects, Resume, and Contact content.
-- [ ] Add keyboard-accessible chapter navigation and visible active state.
-- [ ] Add direct “Skip motion” / “Skip to content” path.
-- [ ] Use real content and verified links; keep unconfirmed fields as internal TODOs.
+- [x] Build responsive Home, About, Skills, Projects, Resume, and Contact content.
+- [x] Add keyboard-accessible chapter navigation and visible active state.
+- [x] Add “Skip motion” / “Skip to content” controls.
+- [x] Use known profile facts and verified GitHub link; keep resume, email, imagery, and unconfirmed project links as pending.
 - [ ] Ensure the site remains useful with JavaScript or WebGL unavailable where practical.
 
 ## 3. Cinematic journey
 
 - [ ] Prototype the opening scene using approved assets.
 - [ ] Create explicit, deterministic scene states for each chapter.
-- [ ] Connect scroll progress to camera and scene transitions.
+- [x] Connect scroll progress to camera and scene transitions.
 - [ ] Support reverse scrolling, anchor jumps, resize, and touch.
 - [ ] Add loading, error, WebGL-disabled, and context-lost fallbacks.
 - [ ] Add reduced-motion behavior and stop or simplify offscreen rendering.
