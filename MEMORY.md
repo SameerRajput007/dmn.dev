@@ -1,0 +1,56 @@
+# dmn.dev — Project Memory
+
+## Project identity
+
+- Exact project name: **dmn.dev**
+- This is a new, independent official portfolio project.
+- It is separate from **dmn.devfolio**. Existing code may be reviewed and selectively reused, but the repositories and releases remain separate.
+- Keep the exact project name in prototypes, iterations, folders, and deliverables. Do not add phase/version suffixes to the project or ZIP filename.
+
+## User intent
+
+Sameer wants a complete portfolio that feels like a journey through an unfamiliar, cinematic world, inspired by the Star Atlas Experience. The experience should include deliberate movement through space, evolving scenes, camera motion, and 3D/blueprint-like project reveals. It should tell a personal story rather than feel like a gallery of unrelated components.
+
+The visual tone should be quietly confident, composed, and precise. “Lovely” is a tone reference associated with Max Verstappen: understated and self-assured, not flowery or boastful.
+
+The user asked for project-wide standards from existing work to carry over, including SEO/GEO, accessibility, performance, security, tests, deployment guidance, creative interactions, and the six required project markdown files.
+
+## Known profile facts
+
+- Name used in the existing portfolio: Sameer Singh Rajput.
+- Role wording used: Junior Web Developer / UI Enthusiast.
+- Availability label used: Open to opportunities.
+- Described interests and focus include frontend, UI development, web development, and learning.
+- Bio direction: enjoys creating clear, engaging web experiences and growing as a developer.
+
+These details should be confirmed before final public launch if they are not already approved in project content.
+
+## Experience references
+
+- Star Atlas Experience: https://experience.staratlas.com/
+- The reference is about pacing, journey structure, progress cues, camera movement, environmental scene changes, and a human-centered ending.
+- Do not copy Star Atlas's proprietary source, assets, exact choreography, branding, or models.
+- The previously discussed technical inspiration includes Three.js, GSAP, Draco-compressed assets, point-cloud visuals, and depth-of-field effects. Treat these as options to evaluate, not fixed implementation decisions.
+
+## Prior portfolio context
+
+The older dmn.devfolio work used React/Vite, Framer Motion, Lucide, dark styling, hero/about/skills/projects, a resume/contact direction, and experiments with a cinematic portrait, 3D avatar, Otis face states, and a 3D globe. The old project also had a TodoList feature, but dmn.dev's portfolio brief does not require a todo feature unless Sameer requests it for this new project.
+
+Existing assets and code may be considered after inspection. Do not assume every prior experiment is stable, approved, or appropriate for the new project.
+
+## Confirm before publication
+
+- Final portrait/avatar and visual assets.
+- Real projects, descriptions, contribution details, and URLs.
+- Resume file.
+- Contact email and social URLs.
+- Domain and hosting platform.
+- Any analytics or contact-form provider.
+
+## Decisions and current status
+
+- Repository: `SameerRajput007/dmn.dev` (created by the user; private).
+- Initial repository contents: empty at creation.
+- Six planning documents are the initial project setup.
+- Application implementation has not yet been added.
+- No project build, tests, or deployment has been run from this documentation-only setup.
