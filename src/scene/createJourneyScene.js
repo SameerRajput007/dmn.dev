@@ -285,7 +285,81 @@ function makeProjectConstellation() {
   return group;
 }
 
-export function createJourneyScene(canvas, onAssetError = () => {}) {
+function createParticleText(value) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1400;
+  canvas.height = 340;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) return null;
+
+  const lines = String(value || "").split("\n");
+  let fontSize = 112;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.font = `500 ${fontSize}px Avenir Next, Avenir, Segoe UI, sans-serif`;
+  const widest = Math.max(...lines.map((line) => context.measureText(line).width), 1);
+  fontSize = Math.max(46, Math.min(fontSize, (1240 / widest) * fontSize));
+  context.font = `500 ${fontSize}px Avenir Next, Avenir, Segoe UI, sans-serif`;
+  context.fillStyle = "#172236";
+  const lineHeight = fontSize * 1.08;
+  const firstLine = canvas.height / 2 - ((lines.length - 1) * lineHeight) / 2;
+  lines.forEach((line, index) => context.fillText(line, canvas.width / 2, firstLine + index * lineHeight));
+
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+  let stride = window.innerWidth < 720 ? 8 : 6;
+  const samples = [];
+  for (let y = 0; y < canvas.height; y += stride) {
+    for (let x = 0; x < canvas.width; x += stride) {
+      if (pixels[(y * canvas.width + x) * 4 + 3] > 90) samples.push([x, y]);
+    }
+  }
+  if (samples.length > 5200) {
+    stride += 2;
+    samples.length = 0;
+    for (let y = 0; y < canvas.height; y += stride) {
+      for (let x = 0; x < canvas.width; x += stride) {
+        if (pixels[(y * canvas.width + x) * 4 + 3] > 90) samples.push([x, y]);
+      }
+    }
+  }
+
+  const homes = new Float32Array(samples.length * 3);
+  const scatter = new Float32Array(samples.length * 3);
+  const positions = new Float32Array(samples.length * 3);
+  const colors = new Float32Array(samples.length * 3);
+  const blue = new THREE.Color(0x355b9b);
+  const ember = new THREE.Color(0xd95842);
+  let seed = 157 + samples.length;
+  const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  samples.forEach(([x, y], index) => {
+    const offset = index * 3;
+    homes.set([(x - canvas.width / 2) * 0.0092, (canvas.height / 2 - y) * 0.0092, (random() - 0.5) * 0.08], offset);
+    scatter.set([(random() - 0.5) * 5.6, (random() - 0.5) * 4.2, (random() - 0.5) * 2.4], offset);
+    positions.set([homes[offset] + scatter[offset], homes[offset + 1] + scatter[offset + 1], homes[offset + 2] + scatter[offset + 2]], offset);
+    const color = blue.clone().lerp(ember, Math.min(0.7, x / canvas.width * 0.58 + y / canvas.height * 0.12));
+    colors.set([color.r, color.g, color.b], offset);
+  });
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+  const material = new THREE.PointsMaterial({
+    size: window.innerWidth < 720 ? 0.064 : 0.052,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0,
+    depthTest: false,
+    depthWrite: false,
+    sizeAttenuation: true,
+  });
+  const points = new THREE.Points(geometry, material);
+  points.frustumCulled = false;
+  points.renderOrder = 12;
+  return { points, homes, scatter, positions, material };
+}
+
+export function createJourneyScene(canvas, onAssetError = () => {}, headlines = []) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
@@ -300,6 +374,16 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
   scene.fog = new THREE.FogExp2(0x07090e, 0.012);
   const camera = new THREE.PerspectiveCamera(49, 1, 0.1, 140);
   camera.position.set(0, 0, 10);
+
+  const textFields = headlines.map((headline, index) => {
+    const field = createParticleText(headline);
+    if (!field) return null;
+    const amount = headlines.length > 1 ? index / (headlines.length - 1) : 0;
+    const pose = cameraAt(amount);
+    field.points.position.set(pose.target.x, pose.target.y + 1.6, pose.target.z + 1.5);
+    scene.add(field.points);
+    return field;
+  });
 
   scene.add(new THREE.HemisphereLight(0xbddcff, 0x15151c, 2.0));
   const keyLight = new THREE.DirectionalLight(0xffe7d4, 2.1);
@@ -478,6 +562,24 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     setSceneOpacity(market, smoothWindow(p, 0.46, 0.66, 0.07));
     setSceneOpacity(projects, smoothWindow(p, 0.64, 0.83, 0.065));
     setSceneOpacity(avatarStage, smoothWindow(p, 0.76, 0.92, 0.07));
+    const textInterval = textFields.length > 1 ? 1 / (textFields.length - 1) : 1;
+    textFields.forEach((field, index) => {
+      if (!field) return;
+      const start = index === 0 ? -0.06 : index * textInterval - 0.018;
+      const end = index === textFields.length - 1 ? 1.06 : (index + 1) * textInterval + 0.018;
+      const fade = Math.min(0.028, textInterval * 0.23);
+      const assembled = THREE.MathUtils.smoothstep(p, start, start + fade);
+      const dispersed = 1 - THREE.MathUtils.smoothstep(p, end - fade, end);
+      const spread = (1 - assembled) * 0.82 + (1 - dispersed) * 0.78;
+      field.material.opacity = Math.max(0, Math.min(1, assembled * dispersed)) * 0.94;
+      for (let point = 0; point < field.homes.length; point += 3) {
+        const tremor = Math.sin(time * 1.4 + point * 0.017) * 0.012;
+        field.positions[point] = field.homes[point] + field.scatter[point] * spread + tremor;
+        field.positions[point + 1] = field.homes[point + 1] + field.scatter[point + 1] * spread + tremor;
+        field.positions[point + 2] = field.homes[point + 2] + field.scatter[point + 2] * spread;
+      }
+      field.points.geometry.attributes.position.needsUpdate = true;
+    });
     const delta = previousAnimationTime ? Math.min(0.05, Math.max(0, time - previousAnimationTime)) : 0;
     previousAnimationTime = time;
     if (mixer && avatarAction) mixer.update(delta);

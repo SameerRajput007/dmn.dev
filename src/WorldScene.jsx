@@ -1,19 +1,15 @@
 import { useEffect, useRef } from "react";
 
-export default function WorldScene({ progress, motionOn }) {
+export default function WorldScene({ progress, motionOn, headlines = [] }) {
   const canvasRef = useRef(null);
   const sceneRef = useRef(null);
-  const stateRef = useRef({ progress, motionOn });
+  const stateRef = useRef({ progress, motionOn, headlines });
   const pointerRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
-    stateRef.current = { progress, motionOn };
-    if (motionOn) {
-      sceneRef.current?.draw(progress, pointerRef.current, performance.now() / 1000);
-    } else {
-      sceneRef.current?.draw(0, { x: 0, y: 0 }, 0);
-    }
-  }, [progress, motionOn]);
+    stateRef.current = { progress, motionOn, headlines };
+    sceneRef.current?.draw(progress, motionOn ? pointerRef.current : { x: 0, y: 0 }, motionOn ? performance.now() / 1000 : 0);
+  }, [progress, motionOn, headlines]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -31,14 +27,14 @@ export default function WorldScene({ progress, motionOn }) {
     const resize = () => {
       if (!scene || !canvas.parentElement) return;
       scene.resize(window.innerWidth, window.innerHeight);
-      scene.draw(stateRef.current.motionOn ? stateRef.current.progress : 0, pointerRef.current, performance.now() / 1000);
+      scene.draw(stateRef.current.progress, stateRef.current.motionOn ? pointerRef.current : { x: 0, y: 0 }, stateRef.current.motionOn ? performance.now() / 1000 : 0);
     };
 
     const render = (now) => {
       frame = 0;
       if (disposed || !visible || document.hidden || !scene) return;
       const { progress: target, motionOn: moving } = stateRef.current;
-      scene.draw(moving ? target : 0, moving ? pointerRef.current : { x: 0, y: 0 }, now / 1000);
+      scene.draw(target, moving ? pointerRef.current : { x: 0, y: 0 }, moving ? now / 1000 : 0);
       if (moving) frame = requestAnimationFrame(render);
     };
 
@@ -80,7 +76,7 @@ export default function WorldScene({ progress, motionOn }) {
       .then(({ createJourneyScene }) => {
         if (disposed) return;
         try {
-          scene = createJourneyScene(canvas, failToPoster);
+          scene = createJourneyScene(canvas, failToPoster, stateRef.current.headlines);
           sceneRef.current = scene;
           resize();
           requestRender();

@@ -10,7 +10,7 @@ export default function ChapterNav({ chapters, active, onSelect }) {
               aria-label={`Chapter ${chapter.number}: ${chapter.name}`}
               aria-current={active === index ? "step" : undefined}
               className={active === index ? "is-active" : ""}
-              onClick={() => onSelect(index)}
+              onClick={(event) => { event.preventDefault(); onSelect(index); }}
             >
               <span className="chapter-nav__dot" />
               <span className="chapter-nav__label">{chapter.name}</span>
