@@ -5,6 +5,7 @@ import SectionLabel from "./components/SectionLabel.jsx";
 import ContactForm from "./components/ContactForm.jsx";
 import TaskManagerDemo from "./components/TaskManagerDemo.jsx";
 import VisualLab from "./components/VisualLab.jsx";
+import OtisPortrait from "./components/otis/OtisPortrait.jsx";
 import { chapters, faqs, profile, projects, services, skills } from "./content/portfolio.js";
 
 function Arrow({ diagonal = false }) {
@@ -146,6 +147,7 @@ export default function App() {
                 <p className="lead">I’m Sameer—a junior web developer who enjoys turning a good idea into a clear, engaging experience.</p>
                 <p>I enjoy good-looking, intuitive websites that work across devices. I’m focused on strengthening my frontend skills and building projects that solve real problems. I learn by making, welcome feedback, and keep the person using the interface in mind.</p>
                 <p>My approach is design minded and code driven: try a direction, understand how it works, then refine the details until the whole thing feels right.</p>
+                <OtisPortrait />
                 <div className="about-signoff"><span className="about-signoff__rule" /> <span>DESIGN MINDED / CODE DRIVEN</span></div>
               </div>
             </div>
