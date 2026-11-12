@@ -178,81 +178,147 @@ function createTravelPlanet(scale, blueColor, emberColor, ringColor) {
   return group;
 }
 
-function createParticleShip(count = 3000) {
+function createParticleShip(count = 4200) {
   const homes = new Float32Array(count * 3);
   const scatter = new Float32Array(count * 3);
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
-  const blue = new THREE.Color(0x82c9ff);
-  const ember = new THREE.Color(0xff6848);
+  const blue = new THREE.Color(0x93d9ff);
+  const ember = new THREE.Color(0xff6748);
   let seed = 193;
   const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  const wingTriangles = [
+    [[-0.28, 0, -0.72], [-2.3, 0, 0.82], [-0.36, 0, 1.18]],
+    [[0.28, 0, -0.72], [2.3, 0, 0.82], [0.36, 0, 1.18]],
+  ];
+  const sampleTriangle = (triangle) => {
+    const root = Math.sqrt(random());
+    const across = random();
+    return triangle[0].map((_, axis) => (
+      (1 - root) * triangle[0][axis]
+      + root * (1 - across) * triangle[1][axis]
+      + root * across * triangle[2][axis]
+    ));
+  };
+
   for (let i = 0; i < count; i += 1) {
     const section = random();
-    const side = random() > 0.5 ? 1 : -1;
     let x; let y; let z;
-    if (section < 0.62) {
-      const alongWing = Math.sqrt(random());
-      const acrossWing = random();
-      x = side * (0.16 + alongWing * 2.45);
-      z = 0.42 + alongWing * 0.58 + acrossWing * (1.15 - alongWing * 0.86);
-      y = (random() - 0.5) * (0.12 + alongWing * 0.08);
-    } else if (section < 0.9) {
+    if (section < 0.56) {
       const alongHull = random();
-      const hullWidth = 0.12 + Math.sin(alongHull * Math.PI) * 0.22;
-      x = (random() - 0.5) * hullWidth;
-      y = (random() - 0.5) * 0.22;
-      z = -1.9 + alongHull * 3.45;
-    } else {
-      const engine = random() > 0.5 ? 1 : -1;
-      x = engine * (0.32 + random() * 0.24);
+      const hullWidth = 0.055 + Math.sin(alongHull * Math.PI) * 0.24;
+      const angle = random() * Math.PI * 2;
+      x = Math.cos(angle) * hullWidth;
+      y = Math.sin(angle) * hullWidth * 0.54;
+      z = -1.75 + alongHull * 3.1;
+    } else if (section < 0.86) {
+      [x, y, z] = sampleTriangle(wingTriangles[Math.floor(random() * wingTriangles.length)]);
+      y += (random() - 0.5) * 0.11;
+    } else if (section < 0.95) {
+      const side = random() > 0.5 ? 1 : -1;
+      const alongEngine = random();
+      x = side * (0.34 + (random() - 0.5) * 0.18);
       y = (random() - 0.5) * 0.18;
-      z = 1.15 + random() * 0.42;
+      z = 0.72 + alongEngine * 0.92;
+    } else {
+      const side = random() > 0.5 ? 1 : -1;
+      const alongFin = Math.sqrt(random());
+      x = side * (0.22 + alongFin * 0.58);
+      y = 0.08 + random() * 0.38;
+      z = 0.76 + alongFin * 0.22;
     }
 
     const offset = i * 3;
     homes.set([x, y, z], offset);
-    const curl = Math.sin((i * 0.19) + z * 2.2) * 0.36;
+    const curl = Math.sin(i * 0.19 + z * 2.2) * 0.24;
     scatter.set([
-      (x * 0.62 + curl + (random() - 0.5) * 1.2) * 1.9,
-      (y * 0.8 + (random() - 0.5) * 1.25) * 1.9,
-      (random() * 1.8 + (z > 0 ? 0.8 : -0.25)),
+      (x * 0.7 + curl + (random() - 0.5) * 0.7) * 1.9,
+      (y * 0.8 + (random() - 0.5) * 0.85) * 1.9,
+      random() * 1.5 + (z > 0 ? 0.65 : -0.2),
     ], offset);
     positions.set([x + scatter[offset], y + scatter[offset + 1], z + scatter[offset + 2]], offset);
-    const color = (random() > 0.78 || z > 0.95 ? ember : blue).clone();
-    color.multiplyScalar(0.62 + random() * 0.52);
+    const color = (z > 0.8 && random() > 0.25 ? ember : blue).clone();
+    color.multiplyScalar(0.7 + random() * 0.55);
     colors.set([color.r, color.g, color.b], offset);
   }
 
   const group = new THREE.Group();
-  const shipPoints = makePointCloud(positions, colors, 0.044);
+  const frame = new THREE.Group();
+  const hull = new THREE.Mesh(
+    new THREE.ConeGeometry(0.34, 3.4, 7, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x9bdcff, wireframe: true, transparent: true, opacity: 0.58 }),
+  );
+  hull.rotation.x = -Math.PI / 2;
+  frame.add(hull);
+
+  const wingsGeometry = new THREE.BufferGeometry();
+  wingsGeometry.setAttribute("position", new THREE.Float32BufferAttribute(wingTriangles.flat(2), 3));
+  const wings = new THREE.Mesh(
+    wingsGeometry,
+    new THREE.MeshBasicMaterial({ color: 0x72c9ff, side: THREE.DoubleSide, transparent: true, opacity: 0.13 }),
+  );
+  frame.add(wings);
+
+  const wingLines = new THREE.BufferGeometry();
+  wingLines.setAttribute("position", new THREE.Float32BufferAttribute([
+    -0.28, 0, -0.72, -2.3, 0, 0.82, -2.3, 0, 0.82, -0.36, 0, 1.18, -0.36, 0, 1.18, -0.28, 0, -0.72,
+    0.28, 0, -0.72, 2.3, 0, 0.82, 2.3, 0, 0.82, 0.36, 0, 1.18, 0.36, 0, 1.18, 0.28, 0, -0.72,
+  ], 3));
+  frame.add(new THREE.LineSegments(wingLines, new THREE.LineBasicMaterial({ color: 0xff795c, transparent: true, opacity: 0.95 })));
+
+  const canopy = new THREE.Mesh(
+    new THREE.SphereGeometry(0.24, 12, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffa27f, wireframe: true, transparent: true, opacity: 0.9 }),
+  );
+  canopy.scale.set(0.76, 0.56, 1.8);
+  canopy.position.set(0, 0.13, -0.55);
+  frame.add(canopy);
+
+  [-1, 1].forEach((side) => {
+    const engine = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.17, 0.85, 7, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xff6848, wireframe: true, transparent: true, opacity: 0.8 }),
+    );
+    engine.rotation.x = -Math.PI / 2;
+    engine.position.set(side * 0.39, 0, 1.14);
+    frame.add(engine);
+  });
+  group.add(frame);
+  group.scale.setScalar(0.78);
+
+  const shipPoints = makePointCloud(positions, colors, 0.046);
   shipPoints.material.opacity = 0;
+  shipPoints.material.blending = THREE.AdditiveBlending;
+  shipPoints.material.depthWrite = false;
   shipPoints.frustumCulled = false;
   group.add(shipPoints);
 
-  const wakeCount = 900;
+  const wakeCount = 1200;
   const wakePositions = new Float32Array(wakeCount * 3);
   const wakeColors = new Float32Array(wakeCount * 3);
   for (let i = 0; i < wakeCount; i += 1) {
-    const t = i / (wakeCount - 1);
-    const angle = t * Math.PI * 18;
-    const radius = 0.08 + t * 0.58;
+    const engineSide = i % 2 === 0 ? -1 : 1;
+    const t = Math.floor(i / 2) / (wakeCount / 2 - 1);
+    const angle = t * Math.PI * 22;
+    const radius = 0.025 + t * 0.16;
     wakePositions.set([
-      Math.cos(angle) * radius,
-      Math.sin(angle) * radius * 0.6,
-      1.5 + t * 4.8,
+      engineSide * 0.39 + Math.cos(angle) * radius,
+      Math.sin(angle) * radius * 0.62,
+      1.5 + t * 4.55,
     ], i * 3);
-    const color = blue.clone().lerp(ember, Math.pow(t, 1.6) * 0.78);
-    color.multiplyScalar(1 - t * 0.48);
+    const color = blue.clone().lerp(ember, Math.pow(t, 1.5) * 0.84);
+    color.multiplyScalar(1 - t * 0.52);
     wakeColors.set([color.r, color.g, color.b], i * 3);
   }
-  const wakePoints = makePointCloud(wakePositions, wakeColors, 0.024);
+  const wakePoints = makePointCloud(wakePositions, wakeColors, 0.026);
   wakePoints.material.opacity = 0;
+  wakePoints.material.blending = THREE.AdditiveBlending;
   wakePoints.frustumCulled = false;
   wakePoints.renderOrder = 2;
   group.add(wakePoints);
 
-  return { group, shipPoints, wakePoints, homes, scatter, positions };
+  return { group, frame, shipPoints, wakePoints, homes, scatter, positions };
 }
 
 function setSceneOpacity(root, amount) {
@@ -526,6 +592,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       ship.shipPoints.geometry.attributes.position.needsUpdate = true;
       ship.shipPoints.material.opacity = visibility * 0.95;
       ship.wakePoints.material.opacity = visibility * formed * (1 - dissolved) * 0.72;
+      setSceneOpacity(ship.frame, visibility * (0.32 + formed * 0.68) * (1 - dissolved * 0.92));
       ship.group.position.copy(activeLeg.curve.getPoint(flight));
       const direction = activeLeg.curve.getTangent(flight).normalize();
       ship.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), direction);
@@ -533,6 +600,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     } else {
       ship.shipPoints.material.opacity = 0;
       ship.wakePoints.material.opacity = 0;
+      setSceneOpacity(ship.frame, 0);
     }
 
     avatarStage.rotation.y = -0.12 + Math.sin(p * 4) * 0.1;
