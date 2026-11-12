@@ -4,7 +4,8 @@ import ChapterNav from "./components/ChapterNav.jsx";
 import SectionLabel from "./components/SectionLabel.jsx";
 import ContactForm from "./components/ContactForm.jsx";
 import TaskManagerDemo from "./components/TaskManagerDemo.jsx";
-import { chapters, profile, projects, skills } from "./content/portfolio.js";
+import VisualLab from "./components/VisualLab.jsx";
+import { chapters, faqs, profile, projects, services, skills } from "./content/portfolio.js";
 
 function Arrow({ diagonal = false }) {
   return <span aria-hidden="true" className="arrow">{diagonal ? "↗" : "↓"}</span>;
@@ -143,9 +144,15 @@ export default function App() {
               </div>
               <div className="about-copy">
                 <p className="lead">I’m Sameer—a junior web developer who enjoys turning a good idea into a clear, engaging experience.</p>
-                <p>I’m building my craft across React, JavaScript, accessible interfaces, and thoughtful motion. I like trying a new direction, understanding how it works, then refining the details until the whole thing feels right.</p>
-                <div className="about-signoff"><span className="about-signoff__rule" /> <span>IN PROGRESS, BY DESIGN</span></div>
+                <p>I enjoy good-looking, intuitive websites that work across devices. I’m focused on strengthening my frontend skills and building projects that solve real problems. I learn by making, welcome feedback, and keep the person using the interface in mind.</p>
+                <p>My approach is design minded and code driven: try a direction, understand how it works, then refine the details until the whole thing feels right.</p>
+                <div className="about-signoff"><span className="about-signoff__rule" /> <span>DESIGN MINDED / CODE DRIVEN</span></div>
               </div>
+            </div>
+            <div className="service-block">
+              <div className="service-block__heading"><span className="section-label"><span>WHAT I CAN HELP WITH</span><span className="section-label__line" /></span><p className="service-block__tagline">Building with purpose.</p></div>
+              <div className="service-grid">{services.map((service) => <article className="service-card" key={service.number}><span>{service.number}</span><h3>{service.title}</h3><p>{service.text}</p></article>)}</div>
+              <p className="service-block__aside">React is my current focus. I bring a UI/UX mindset and a habit of always learning.</p>
             </div>
             <div className="orbit-caption" aria-hidden="true"><span>HUMAN / DIGITAL</span><span>01 — 06</span></div>
           </section>
@@ -164,7 +171,7 @@ export default function App() {
                   <p className="eyebrow">What I work with</p>
                   <h2 id="skills-title">Learn it.<br /><em>Build it. Improve it.</em></h2>
                 </div>
-                <p className="skills-intro">A practical toolkit, growing with every project.</p>
+                <p className="skills-intro">A practical toolkit, growing with every project. Levels are my own current estimates.</p>
               </div>
               <div className="skills-list">
                 {skills.map((skill) => (
@@ -204,7 +211,7 @@ export default function App() {
                       <span className="project-art__core">{project.number}</span>
                       <span className="project-art__cross">+</span>
                     </div>
-                    <div className="project-meta"><span>{project.type}</span><span>{project.number} / 03</span></div>
+                    <div className="project-meta"><span>{project.type}</span><span>{project.number} / {String(projects.length).padStart(2, "0")}</span></div>
                     <h3>{project.title}</h3>
                     <p>{project.description}</p>
                     <ul className="tag-list" aria-label={`Technologies for ${project.title}`}>
@@ -219,6 +226,13 @@ export default function App() {
                   </article>
                 ))}
               </div>
+              <div className="lab-block">
+                <div className="lab-block__heading">
+                  <div><SectionLabel number="05">INTERACTION LAB</SectionLabel><p className="eyebrow">A little less ordinary</p><h2>A portrait.<br /><em>Different possibilities.</em></h2></div>
+                  <p>Built with Canvas, CSS &amp; curiosity. A hands-on collection of visual experiments.</p>
+                </div>
+                <VisualLab />
+              </div>
             </div>
           </section>
 
@@ -231,7 +245,7 @@ export default function App() {
           >
             <div className="chapter-content resume-content">
               <div className="resume-copy">
-                <SectionLabel number="05">RECORD</SectionLabel>
+                <SectionLabel number="06">RECORD</SectionLabel>
                 <p className="eyebrow">The short version</p>
                 <h2 id="resume-title">A foundation<br /><em>in the making.</em></h2>
                 <p className="lead">{profile.role} · {profile.focus}</p>
@@ -259,14 +273,19 @@ export default function App() {
             aria-labelledby="contact-title"
           >
             <div className="contact-content">
-              <SectionLabel number="06">NEXT</SectionLabel>
+              <SectionLabel number="07">NEXT</SectionLabel>
               <p className="eyebrow">The next chapter is open</p>
               <h2 id="contact-title">Have a good<br /><em>one in mind?</em></h2>
               <p className="contact-lead">I’m open to opportunities, thoughtful collaborations, and conversations about making for the web.</p>
               <ContactForm />
+              <div className="faq-block">
+                <SectionLabel number="08">A FEW NOTES</SectionLabel>
+                <p className="eyebrow">Questions, answered</p>
+                <div className="faq-list">{faqs.map((faq) => <details key={faq.question}><summary>{faq.question}<span aria-hidden="true">＋</span></summary><p>{faq.answer}</p></details>)}</div>
+              </div>
               <div className="contact-footer">
                 <a className="wordmark" href="#arrival"><span className="wordmark__mark">d<span>.</span></span><span className="wordmark__name">dmn.dev</span></a>
-                <span>MADE WITH CURIOSITY · 2026</span>
+                <span>DESIGNED &amp; BUILT BY SAMEER · {new Date().getFullYear()}</span>
                 <a href="#arrival" className="back-top">BACK TO BEGINNING ↑</a>
               </div>
             </div>

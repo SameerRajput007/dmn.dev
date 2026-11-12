@@ -18,10 +18,14 @@ export const chapters = [
 ];
 
 export const skills = [
-  { name: "HTML & CSS", note: "Responsive, considered interfaces", level: "01" },
-  { name: "JavaScript", note: "Interaction with purpose", level: "02" },
-  { name: "React", note: "Components, state, and hooks", level: "03" },
-  { name: "Git & GitHub", note: "A steady build and review workflow", level: "04" },
+  { name: "HTML5", note: "Semantic structure and accessible markup", level: "ADVANCED" },
+  { name: "CSS3", note: "Responsive layouts and visual styling", level: "ADVANCED" },
+  { name: "JavaScript", note: "Interaction with purpose", level: "INTERMEDIATE" },
+  { name: "React", note: "Components, state, and hooks", level: "INTERMEDIATE" },
+  { name: "Responsive Design", note: "Interfaces for phones, tablets, and desktops", level: "INTERMEDIATE" },
+  { name: "Git & GitHub", note: "A steady build and review workflow", level: "LEARNING" },
+  { name: "Bootstrap 5", note: "Reusable responsive UI patterns", level: "LEARNING" },
+  { name: "PHP", note: "Growing backend fundamentals", level: "LEARNING" },
 ];
 
 export const projects = [
@@ -29,7 +33,7 @@ export const projects = [
     number: "01",
     title: "dmn.dev",
     type: "PERSONAL PORTFOLIO · IN PROGRESS",
-    description: "A new portfolio shaped as one continuous journey: a personal introduction, evolving scenes, and a clear path to the work.",
+    description: "A portfolio shaped as one continuous journey, bringing together the story, projects, and experiments from my earlier portfolio.",
     stack: ["React", "Three.js", "Scroll narrative"],
     className: "project-card--orange",
   },
@@ -46,12 +50,35 @@ export const projects = [
   },
   {
     number: "03",
-    title: "UI Experiments",
+    title: "Interaction Lab",
     type: "INTERFACE DESIGN · ONGOING",
-    description: "A visual lab with portrait effects, layered views, motion tests, and small interface studies.",
+    description: "A hands-on portrait study with particles, visual treatments, layered views, and small interface experiments.",
     stack: ["HTML", "CSS", "JavaScript"],
     className: "project-card--violet",
     href: "https://github.com/SameerRajput007/dmn.devfolio",
     linkLabel: "Source repository",
   },
+  {
+    number: "04",
+    title: "Portfolio Website",
+    type: "ARCHIVE · FIRST PORTFOLIO",
+    description: "The original responsive React portfolio that introduced my work, skills, and first experiments.",
+    stack: ["React", "CSS", "JavaScript"],
+    className: "project-card--orange",
+    href: "https://github.com/SameerRajput007/dmn.devfolio",
+    linkLabel: "View original portfolio",
+  },
+];
+
+export const services = [
+  { number: "01", title: "Web development", text: "Responsive websites built with clean, maintainable, reusable code." },
+  { number: "02", title: "UI implementation", text: "Design ideas turned into polished interfaces with thoughtful visual details." },
+  { number: "03", title: "Responsive design", text: "Experiences that work smoothly on phones, tablets, and desktops." },
+];
+
+export const faqs = [
+  { question: "What does Sameer build?", answer: "Responsive web experiences using React, JavaScript, HTML, and CSS, with a focus on clear layouts and useful interactions." },
+  { question: "Can I try the projects?", answer: "The task manager below is interactive and saves tasks in this browser. The Interaction Lab includes portrait effects and layered visual studies." },
+  { question: "How can I get in touch?", answer: "Use the contact form to prepare an email in your mail app, or write directly to sameerrajput493@gmail.com. The site does not send or store form entries." },
+  { question: "What is Sameer learning now?", answer: "Strengthening frontend fundamentals, building React projects, and improving through feedback and iteration." },
 ];
