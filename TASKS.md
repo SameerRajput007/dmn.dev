@@ -15,7 +15,8 @@ This is a living checklist. Mark work complete only after the result is present 
 
 - [x] Establish React JSX + Vite app in this repository.
 - [x] Add the six required markdown project documents.
-- [x] Add ESLint and production build scripts.\n- [ ] Add typecheck and automated-test infrastructure when those are scheduled.
+- [x] Add ESLint and production build scripts.
+- [ ] Add typecheck and automated-test infrastructure when those are scheduled.
 - [x] Establish design tokens, semantic page shell, global typography, and responsive layout.
 - [x] Add page metadata and an accessible skip link.
 - [x] Create a centralized content model using currently known facts; verify final public project details before launch.
