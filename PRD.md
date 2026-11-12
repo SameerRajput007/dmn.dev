@@ -1,0 +1,98 @@
+# dmn.dev — Product Requirements
+
+## Product summary
+
+**dmn.dev** is Sameer Singh Rajput's independent developer portfolio: a complete, cinematic journey through his work and interests. It takes inspiration from the feeling of exploration in the Star Atlas Experience—an evolving scene, deliberate camera movement, and chapter-based pacing—while using original visuals, copy, and motion.
+
+This is a new project, separate from **dmn.devfolio**. Existing code and assets may be reviewed and selectively reused when useful, but this repository is the source of truth for dmn.dev.
+
+## Product goals
+
+1. Make a memorable first impression through a short, polished opening scene.
+2. Guide visitors through a clear story: introduction, about, capabilities, selected work, resume, and contact.
+3. Make the experience feel exploratory and composed, with scroll-led scene changes rather than an unrelated collection of effects.
+4. Keep the portfolio understandable and usable without 3D, animation, sound, or a pointer device.
+5. Present only verified personal details and genuine project information.
+
+## Audience and primary tasks
+
+Visitors include recruiters, collaborators, clients, and other developers. They should be able to:
+
+- Understand who Sameer is and what he is learning or building.
+- Inspect selected projects, their role, technologies, and working links.
+- Find the resume and contact channels quickly.
+- Skip or reduce motion and navigate directly to any chapter.
+- Use the site on mobile, keyboard, and assistive technology.
+
+## Identity and content constraints
+
+Use the established identity where relevant:
+
+- Name: **Sameer Singh Rajput**
+- Current role wording: **Junior Web Developer / UI Enthusiast**
+- Availability wording: **Open to opportunities**
+- Bio direction: curious, actively learning, and building clear web experiences.
+
+Do not invent employers, clients, awards, years of professional experience, metrics, project outcomes, credentials, or social URLs. Treat project descriptions and links as pending until confirmed from real sources. Avoid presenting placeholder projects as completed work.
+
+## Experience concept
+
+The site is a guided expedition with a fixed cinematic viewport and a scrollable chapter narrative. A persistent chapter indicator communicates position and lets visitors jump between sections. A skip-motion control provides a direct route to the standard portfolio content.
+
+The reference's visual principles are: a calm interface surrounding a full-scene visual, precise camera choreography, transitions that reveal a new environment, and a final human-centered composition. The implementation must be original; do not copy proprietary Star Atlas models, textures, source, branding, or exact choreography.
+
+### Chapter outline
+
+1. **Arrival / Home** — A restrained opening, Sameer's name, role, concise introduction, and clear “Explore” and “Skip to content” actions.
+2. **About / Orientation** — Portrait or avatar in a grounded scene; a short personal introduction and current focus.
+3. **Skills / Equipment** — Skills presented as readable labels or markers connected to the scene, with real skill descriptions.
+4. **Projects / Discoveries** — Selected work shown as project chapters. Use original blueprint, scan, or spatial presentation only where it helps visitors inspect the actual work.
+5. **Resume / Record** — A readable summary and a download/open resume link when the final resume file is supplied.
+6. **Contact / Departure** — A concise invitation, verified contact methods, and social links.
+
+The final chapter should bring the human portrait and contact message together, then offer direct links. Exact chapter count can change during implementation if usability or content requires it.
+
+## Functional requirements
+
+- Responsive layout across narrow mobile, tablet, and desktop viewports.
+- Semantic HTML, visible keyboard focus, skip link, accessible names, and logical heading order.
+- Chapter navigation with active state and direct anchor destinations.
+- Scroll-linked scene transitions with stable section content and no scroll trapping.
+- Visible “Skip motion” or equivalent control; respect `prefers-reduced-motion`.
+- Static or simplified fallback when WebGL is unsupported, context creation fails, or the user requests reduced motion.
+- Loading and failure states for large assets; the portfolio content must remain available if a 3D asset fails.
+- Dark visual theme as the initial art direction, with strong text contrast.
+- Project links, resume link, and contact actions must use verified destinations.
+- Contact form only if a secure, functioning submission path is configured. Otherwise provide a clear email link and do not imply that a nonfunctional form sends messages.
+- Appropriate page title, description, canonical URL when domain is known, social preview metadata, favicon, sitemap, and robots policy.
+- Useful content in the initial HTML and a coherent experience with JavaScript unavailable where practical.
+
+## Quality requirements
+
+- Performance: load the first view quickly; defer nonessential scenes and models; compress textures and 3D assets; avoid blocking the main thread; prevent layout shifts.
+- Accessibility: target WCAG 2.2 AA for the interface; offer non-motion alternatives; do not use color as the only status cue.
+- Security: no secrets in client code; validate and sanitize any server-bound input; use HTTPS in deployment; document third-party services.
+- SEO and GEO: meaningful headings and text, descriptive metadata, crawlable project content, accurate structured data only where eligible, and clear canonical/social metadata. GEO work must strengthen factual, indexable content and must not promise AI-result placement.
+- Browser support: test the current stable versions of Chrome, Safari, Firefox, and Edge, plus a representative mobile browser.
+- Visual quality: no generic template styling; use a coherent visual system, measured typography, intentional whitespace, and motion tied to the story.
+
+## Success criteria
+
+- A first-time visitor can identify Sameer and reach projects, resume, or contact without completing the motion journey.
+- Each chapter has a clear content purpose and a distinct, stable scene state.
+- Camera and visual changes follow chapter progress predictably and work in both forward and reverse scrolling.
+- Reduced-motion and WebGL fallback modes preserve the full information architecture.
+- No unverified biography, project claim, contact detail, or social URL is published.
+- Performance, accessibility, security, SEO/GEO, and deployment checks are documented in the project workflow.
+
+## Out of scope for the initial release
+
+- Reproducing Star Atlas's proprietary assets or source.
+- Requiring a 3D-capable device to read the portfolio.
+- Autoplay audio.
+- A backend or message database unless a real contact-form requirement and provider are selected.
+- Unverified testimonials, client logos, or performance claims.
+
+## Open inputs
+
+Before final content launch, confirm the real project list and URLs, resume file, contact email, social profiles, final portrait/avatar assets, domain, and hosting target.
