@@ -39,4 +39,4 @@ Read [PRD.md](./PRD.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [RULES.md](./RULE
 
 ## Content still to confirm
 
-The approved resume file, contact email, social links beyond GitHub, final portrait/avatar, and final project destinations have not yet been supplied. The site avoids inventing those details.
+The site now uses the existing approved portrait set and avatar model, links to the existing public project repository, includes a printable resume profile, and opens a prefilled email draft for contact. The registered domain and hosting target still need to be selected.
