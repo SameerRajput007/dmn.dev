@@ -30,6 +30,8 @@ npm run preview
 
 - Scroll naturally through the chapters, or use the fixed chapter navigation.
 - Use **Skip motion** to hold the 3D scene still while reading.
+- Use the persistent theme control to switch between dark and light palettes.
+- Try the Task Manager project demo; its tasks stay in this browser.
 - The site respects the device's reduced-motion preference.
 - If WebGL is unavailable, the portfolio content remains in the page with a static portrait fallback.
 - The contact form opens a prefilled email draft; the site does not send or store submissions.
