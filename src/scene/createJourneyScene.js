@@ -243,7 +243,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       }
     },
     undefined,
-    onAssetError,
+    () => {},
   );
 
   const uniforms = {
