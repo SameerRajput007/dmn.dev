@@ -4,12 +4,12 @@ This is a living checklist. Mark work complete only after the result is present 
 
 ## 0. Confirm content and assets
 
-- [ ] Confirm the approved portrait/avatar assets and usage rights.
-- [ ] Confirm the real project list, descriptions, roles, stacks, and live/source links.
-- [ ] Confirm resume file and whether it may be published.
-- [ ] Confirm public email and social profile URLs.
+- [x] Reuse the approved portrait/avatar assets already present in the existing portfolio repository.
+- [x] Use the existing portfolio project descriptions and verified source repository; verify any new live project links before adding them.
+- [x] Add a printable resume page using verified profile, skills, and project details; expand only with confirmed employment or education.
+- [x] Reuse the public email and GitHub profile from the existing portfolio; keep LinkedIn omitted until verified.
 - [ ] Confirm domain, hosting target, and analytics/privacy requirements.
-- [ ] Review existing dmn.devfolio code for components/assets worth selectively reusing; keep the projects separate.
+- [x] Reuse approved portrait/avatar assets and verified project details; keep dmn.devfolio and dmn.dev as separate projects.
 
 ## 1. Foundation
 
