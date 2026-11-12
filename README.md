@@ -31,7 +31,9 @@ npm run preview
 - Scroll naturally through the chapters, or use the fixed chapter navigation.
 - Use **Skip motion** to hold the 3D scene still while reading.
 - The site respects the device's reduced-motion preference.
-- If WebGL is unavailable, the portfolio content remains in the page with a static portrait fallback.\n- The contact form opens a prefilled email draft; the site does not send or store submissions.\n- The Resume chapter opens a printable profile page that can be saved as PDF.
+- If WebGL is unavailable, the portfolio content remains in the page with a static portrait fallback.
+- The contact form opens a prefilled email draft; the site does not send or store submissions.
+- The Resume chapter opens a printable profile page that can be saved as PDF.
 
 ## Project documents
 
