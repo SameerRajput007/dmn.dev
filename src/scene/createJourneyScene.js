@@ -63,8 +63,8 @@ const fragmentShader = `
     portrait = mix(portrait, samplePortrait(frontPhoto, frontUv, drift), smoothstep(0.73, 0.81, p));
 
     float reveal = smoothstep(grain - 0.11, grain + 0.11, assemble);
-    float leftFade = aspect < 0.85 ? 1.0 : smoothstep(0.26, 0.55, uv.x);
-    float vertical = smoothstep(0.0, 0.13, uv.y);
+    float leftFade = aspect < 0.85 ? 1.0 : smoothstep(0.04, 0.18, uv.x) * (1.0 - smoothstep(0.52, 0.74, uv.x));
+    float vertical = smoothstep(0.04, 0.15, uv.y) * (1.0 - smoothstep(0.94, 1.0, uv.y));
     vec2 stippleUv = floor(uv * vec2(360.0, 360.0));
     float stipple = step(hash(stippleUv), mix(0.58, 0.94, 1.0 - dot(portrait.rgb, vec3(0.299, 0.587, 0.114))));
     float tone = dot(portrait.rgb, vec3(0.299, 0.587, 0.114));
