@@ -247,16 +247,23 @@ function createParticleShip(count = 4200) {
   const frame = new THREE.Group();
   const hull = new THREE.Mesh(
     new THREE.ConeGeometry(0.34, 3.4, 7, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0x9bdcff, wireframe: true, transparent: true, opacity: 0.58 }),
+    new THREE.MeshBasicMaterial({ color: 0x347fac, transparent: true, opacity: 0.92, side: THREE.DoubleSide }),
   );
   hull.rotation.x = -Math.PI / 2;
   frame.add(hull);
+
+  const hullOutline = new THREE.LineSegments(
+    new THREE.EdgesGeometry(hull.geometry, 18),
+    new THREE.LineBasicMaterial({ color: 0x92dcff, transparent: true, opacity: 0.72 }),
+  );
+  hullOutline.rotation.copy(hull.rotation);
+  frame.add(hullOutline);
 
   const wingsGeometry = new THREE.BufferGeometry();
   wingsGeometry.setAttribute("position", new THREE.Float32BufferAttribute(wingTriangles.flat(2), 3));
   const wings = new THREE.Mesh(
     wingsGeometry,
-    new THREE.MeshBasicMaterial({ color: 0x72c9ff, side: THREE.DoubleSide, transparent: true, opacity: 0.13 }),
+    new THREE.MeshBasicMaterial({ color: 0x28638f, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }),
   );
   frame.add(wings);
 
@@ -269,25 +276,39 @@ function createParticleShip(count = 4200) {
 
   const canopy = new THREE.Mesh(
     new THREE.SphereGeometry(0.24, 12, 8),
-    new THREE.MeshBasicMaterial({ color: 0xffa27f, wireframe: true, transparent: true, opacity: 0.9 }),
+    new THREE.MeshBasicMaterial({ color: 0x9be5ff, transparent: true, opacity: 0.96 }),
   );
   canopy.scale.set(0.76, 0.56, 1.8);
   canopy.position.set(0, 0.13, -0.55);
   frame.add(canopy);
+  const canopyRim = new THREE.Mesh(
+    new THREE.SphereGeometry(0.247, 12, 8),
+    new THREE.MeshBasicMaterial({ color: 0xff795c, wireframe: true, transparent: true, opacity: 0.86 }),
+  );
+  canopyRim.scale.copy(canopy.scale);
+  canopyRim.position.copy(canopy.position);
+  frame.add(canopyRim);
 
   [-1, 1].forEach((side) => {
     const engine = new THREE.Mesh(
       new THREE.CylinderGeometry(0.12, 0.17, 0.85, 7, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xff6848, wireframe: true, transparent: true, opacity: 0.8 }),
+      new THREE.MeshBasicMaterial({ color: 0x25445d, transparent: true, opacity: 0.98, side: THREE.DoubleSide }),
     );
     engine.rotation.x = -Math.PI / 2;
     engine.position.set(side * 0.39, 0, 1.14);
     frame.add(engine);
+
+    const exhaustRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.14, 0.035, 5, 14),
+      new THREE.MeshBasicMaterial({ color: 0xff6848, transparent: true, opacity: 0.98 }),
+    );
+    exhaustRing.position.set(side * 0.39, 0, 1.58);
+    frame.add(exhaustRing);
   });
   group.add(frame);
-  group.scale.setScalar(0.78);
+  group.scale.setScalar(0.64);
 
-  const shipPoints = makePointCloud(positions, colors, 0.046);
+  const shipPoints = makePointCloud(positions, colors, 0.039);
   shipPoints.material.opacity = 0;
   shipPoints.material.blending = THREE.AdditiveBlending;
   shipPoints.material.depthWrite = false;
