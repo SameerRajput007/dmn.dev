@@ -12,14 +12,13 @@
   "dependencies": {
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "three": "latest"
+    "three": "^0.170.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "latest",
-    "vite": "latest",
-    "@eslint/js": "latest",
-    "eslint": "latest",
-    "eslint-plugin-react": "latest",
-    "globals": "latest"
+    "@vitejs/plugin-react": "^6.1.1",
+    "vite": "^8.3.6",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.10.0",
+    "globals": "^17.12.0"
   }
 }
