@@ -46,7 +46,7 @@ The reference's visual principles are: a calm interface surrounding a full-scene
 1. **Arrival / Home** — A restrained opening, Sameer's name, role, concise introduction, and clear “Explore” and “Skip to content” actions.
 2. **About / Orientation** — Portrait or avatar in a grounded scene; a short personal introduction and current focus.
 3. **Skills / Equipment** — Skills presented as readable labels or markers connected to the scene, with real skill descriptions.
-4. **Projects / Discoveries** — Selected work shown as project chapters. Use original blueprint, scan, or spatial presentation only where it helps visitors inspect the actual work.
+4. **Projects / Discoveries** — Selected work shown as project chapters, preceded by a project constellation. Use original blueprint, scan, or spatial presentation only where it helps visitors inspect the actual work.
 5. **Resume / Record** — A readable summary and a download/open resume link when the final resume file is supplied.
 6. **Contact / Departure** — A concise invitation, verified contact methods, and social links.
 
@@ -57,7 +57,7 @@ The final chapter should bring the human portrait and contact message together, 
 - Responsive layout across narrow mobile, tablet, and desktop viewports.
 - Semantic HTML, visible keyboard focus, skip link, accessible names, and logical heading order.
 - Chapter navigation with active state and direct anchor destinations.
-- Scroll-linked scene transitions with stable section content and no scroll trapping.
+- Scroll-linked scene transitions through a looping orbital path: particle corridor, planet, ship, project constellation, and portrait/avatar reveal, with stable section content and no scroll trapping.
 - Visible “Skip motion” or equivalent control; respect `prefers-reduced-motion`.
 - Static or simplified fallback when WebGL is unsupported, context creation fails, or the user requests reduced motion.
 - Loading and failure states for large assets; the portfolio content must remain available if a 3D asset fails.
