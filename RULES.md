@@ -1,0 +1,73 @@
+# dmn.dev — Project Rules
+
+These rules apply to every implementation, prototype, review, and release in this repository.
+
+## Project identity and scope
+
+- The project name is exactly **dmn.dev**. Use that name in project-facing titles, docs, prototypes, folders, and deliverables. Do not append phase or version labels to the project name or ZIP filename.
+- dmn.dev is a new independent portfolio. Do not merge it into, rename, or overwrite dmn.devfolio.
+- Existing code may be inspected and selectively reused, but keep the new app self-contained and document reused assets or components.
+- Preserve the six project documents: `PRD.md`, `ARCHITECTURE.md`, `RULES.md`, `DESIGN.md`, `TASKS.md`, and `MEMORY.md`. Update them as decisions change.
+
+## Truth and content
+
+- Use only facts Sameer has supplied or that are verified in the project.
+- Do not invent credentials, employment, clients, awards, project performance, testimonials, or contact/social links.
+- Label unconfirmed content as a TODO in internal docs; never ship it as visitor-facing copy.
+- Keep project descriptions specific, accurate, and respectful of third-party intellectual property.
+- Use original models, visuals, copy, and choreography. A reference is for learning interaction principles, not copying proprietary work.
+
+## Implementation
+
+- Keep the DOM as the accessible source of content. The 3D scene is an enhancement.
+- Every feature must have a usable fallback for mobile constraints, unsupported WebGL, asset errors, and reduced motion.
+- Keep scroll natural. Do not trap wheel/touch input or make the visitor wait through an unskippable sequence.
+- Make animations reversible and deterministic as the visitor scrolls backward or jumps to a chapter.
+- Use semantic HTML, correct heading order, explicit form labels, accessible names, and visible focus.
+- Keep components focused and data-driven when that improves maintainability.
+- Avoid unnecessary dependencies and avoid duplicating content or URLs.
+- Do not add sound or autoplay audio.
+
+## Accessibility and motion
+
+- Meet WCAG 2.2 AA targets for the interface.
+- Respect `prefers-reduced-motion` and provide a visible way to skip or simplify the motion journey.
+- Keep navigation, chapter state, and controls available to keyboard and screen-reader users.
+- Do not communicate active state or meaning using color alone.
+- Avoid flashing content, rapid camera movement, disorienting zooms, and motion that blocks reading.
+- Ensure the experience remains complete when animation is disabled.
+
+## Performance
+
+- Set a performance budget before final visual asset production.
+- Compress and lazy-load models, textures, and noncritical imagery.
+- Minimize main-thread work and avoid repeated layout reads in animation loops.
+- Pause or reduce rendering when the scene is hidden, the page is backgrounded, or motion is disabled.
+- Reserve image/scene dimensions to prevent layout shift.
+- Review bundle and asset sizes before production release.
+
+## Security and privacy
+
+- Never commit secrets, credentials, private keys, or production tokens.
+- Do not put secrets in `VITE_*` client variables.
+- Validate and safely handle user input on the server for any contact endpoint.
+- Use HTTPS, least-privilege integrations, dependency review, and appropriate security headers.
+- Minimize personal data collection and document third-party services.
+- Do not expose private repository data in public builds.
+
+## SEO and GEO
+
+- Provide accurate page title, description, social metadata, canonical URL, sitemap, and robots policy for the real deployment domain.
+- Keep useful project and biography content crawlable as text.
+- Use structured data only for accurate, eligible facts.
+- Avoid hidden keyword stuffing and unsupported claims.
+- GEO means making accurate, well-structured information easier for search and answer systems to interpret. It does not guarantee inclusion or ranking.
+
+## Verification and release
+
+- Before release, run the documented lint, typecheck, test, build, accessibility, responsive, and browser checks.
+- Verify important flows with keyboard and reduced-motion settings.
+- Check both the WebGL experience and its fallback.
+- Review links, form behavior, metadata, and production asset paths.
+- Keep a record of findings and fixes in `TASKS.md` or the relevant project doc.
+- Do not claim a check passed unless it was actually run and its result recorded.
