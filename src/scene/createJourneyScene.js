@@ -236,32 +236,46 @@ function smoothWindow(progress, start, end, fade = 0.05) {
 }
 
 const cameraStops = [
-  { p: 0.00, x: 0, y: 0, z: 10, tx: 0, ty: 0, tz: -6, roll: 0 },
-  { p: 0.09, x: 0, y: 0, z: 10, tx: 0, ty: 0, tz: -6, roll: 0 },
-  { p: 0.17, x: -1.1, y: 0.5, z: 2, tx: 2.7, ty: 0.1, tz: -12, roll: -0.014 },
-  { p: 0.25, x: -1.1, y: 0.5, z: 2, tx: 2.7, ty: 0.1, tz: -12, roll: -0.014 },
-  { p: 0.34, x: 1.1, y: -0.3, z: -8, tx: -1.0, ty: 0, tz: -22, roll: 0.012 },
-  { p: 0.43, x: 1.1, y: -0.3, z: -8, tx: -1.0, ty: 0, tz: -22, roll: 0.012 },
-  { p: 0.52, x: -0.8, y: 0.5, z: -20, tx: 0, ty: 0.4, tz: -33, roll: -0.018 },
-  { p: 0.61, x: -0.8, y: 0.5, z: -20, tx: 0, ty: 0.4, tz: -33, roll: -0.018 },
-  { p: 0.70, x: 0.7, y: 0.2, z: -31, tx: 0, ty: 0, tz: -42, roll: 0.012 },
-  { p: 0.78, x: 0.7, y: 0.2, z: -31, tx: 0, ty: 0, tz: -42, roll: 0.012 },
-  { p: 0.88, x: 0, y: 0.1, z: -42, tx: 0, ty: 0, tz: -51, roll: 0 },
-  { p: 1.00, x: 0, y: 0.1, z: -42, tx: 0, ty: 0, tz: -51, roll: 0 },
+  { p: 0.00, x: 0, y: 0, z: 10, tx: 0, ty: 0, tz: -6, roll: 0, fov: 50 },
+  { p: 0.09, x: 0, y: 0, z: 10, tx: 0, ty: 0, tz: -6, roll: 0, fov: 50 },
+  { p: 0.17, x: -1.1, y: 0.5, z: 2, tx: 2.7, ty: 0.1, tz: -12, roll: -0.014, fov: 43 },
+  { p: 0.25, x: -1.1, y: 0.5, z: 2, tx: 2.7, ty: 0.1, tz: -12, roll: -0.014, fov: 43 },
+  { p: 0.34, x: 1.1, y: -0.3, z: -8, tx: -1.0, ty: 0, tz: -22, roll: 0.012, fov: 51 },
+  { p: 0.43, x: 1.1, y: -0.3, z: -8, tx: -1.0, ty: 0, tz: -22, roll: 0.012, fov: 51 },
+  { p: 0.52, x: -0.8, y: 0.5, z: -20, tx: 0, ty: 0.4, tz: -33, roll: -0.018, fov: 44 },
+  { p: 0.61, x: -0.8, y: 0.5, z: -20, tx: 0, ty: 0.4, tz: -33, roll: -0.018, fov: 44 },
+  { p: 0.70, x: 0.7, y: 0.2, z: -31, tx: 0, ty: 0, tz: -42, roll: 0.012, fov: 51 },
+  { p: 0.78, x: 0.7, y: 0.2, z: -31, tx: 0, ty: 0, tz: -42, roll: 0.012, fov: 51 },
+  { p: 0.88, x: 0, y: 0.1, z: -42, tx: 0, ty: 0, tz: -51, roll: 0, fov: 45 },
+  { p: 1.00, x: 0, y: 0.1, z: -42, tx: 0, ty: 0, tz: -51, roll: 0, fov: 45 },
 ];
+
+function catmullRom(a, b, c, d, t) {
+  const t2 = t * t;
+  const t3 = t2 * t;
+  return 0.5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+}
 
 function cameraAt(progress) {
   let index = 0;
   while (index < cameraStops.length - 1 && progress > cameraStops[index + 1].p) index += 1;
   if (index === cameraStops.length - 1) {
     const last = cameraStops[index];
-    return { position: new THREE.Vector3(last.x, last.y, last.z), target: new THREE.Vector3(last.tx, last.ty, last.tz), roll: last.roll };
+    return { position: new THREE.Vector3(last.x, last.y, last.z), target: new THREE.Vector3(last.tx, last.ty, last.tz), roll: last.roll, fov: last.fov };
   }
   const a = cameraStops[index];
   const b = cameraStops[index + 1];
-  const t = THREE.MathUtils.smoothstep(progress, a.p, b.p);
-  const mix = (key) => THREE.MathUtils.lerp(a[key], b[key], t);
-  return { position: new THREE.Vector3(mix("x"), mix("y"), mix("z")), target: new THREE.Vector3(mix("tx"), mix("ty"), mix("tz")), roll: mix("roll") };
+  const linear = THREE.MathUtils.clamp((progress - a.p) / Math.max(b.p - a.p, 0.0001), 0, 1);
+  const t = THREE.MathUtils.smoothstep(linear, 0, 1);
+  const before = cameraStops[Math.max(0, index - 1)];
+  const after = cameraStops[Math.min(cameraStops.length - 1, index + 2)];
+  const mix = (key) => Math.abs(b[key] - a[key]) < 0.0001 ? a[key] : catmullRom(before[key], a[key], b[key], after[key], t);
+  return {
+    position: new THREE.Vector3(mix("x"), mix("y"), mix("z")),
+    target: new THREE.Vector3(mix("tx"), mix("ty"), mix("tz")),
+    roll: THREE.MathUtils.clamp(mix("roll"), -0.035, 0.035),
+    fov: THREE.MathUtils.clamp(mix("fov"), 42, 52),
+  };
 }
 
 function makeProjectConstellation() {
@@ -285,7 +299,7 @@ function makeProjectConstellation() {
   return group;
 }
 
-function createParticleText(value) {
+function createParticleText(value, scale = 1, fontLimit = 112) {
   const canvas = document.createElement("canvas");
   canvas.width = 1400;
   canvas.height = 340;
@@ -293,12 +307,12 @@ function createParticleText(value) {
   if (!context) return null;
 
   const lines = String(value || "").split("\n");
-  let fontSize = 112;
+  let fontSize = fontLimit;
   context.textAlign = "center";
   context.textBaseline = "middle";
   context.font = `500 ${fontSize}px Avenir Next, Avenir, Segoe UI, sans-serif`;
   const widest = Math.max(...lines.map((line) => context.measureText(line).width), 1);
-  fontSize = Math.max(46, Math.min(fontSize, (1240 / widest) * fontSize));
+  fontSize = Math.max(28, Math.min(fontSize, (1240 / widest) * fontSize));
   context.font = `500 ${fontSize}px Avenir Next, Avenir, Segoe UI, sans-serif`;
   context.fillStyle = "#172236";
   const lineHeight = fontSize * 1.08;
@@ -335,7 +349,9 @@ function createParticleText(value) {
   samples.forEach(([x, y], index) => {
     const offset = index * 3;
     homes.set([(x - canvas.width / 2) * 0.0092, (canvas.height / 2 - y) * 0.0092, (random() - 0.5) * 0.08], offset);
-    scatter.set([(random() - 0.5) * 5.6, (random() - 0.5) * 4.2, (random() - 0.5) * 2.4], offset);
+    const side = x < canvas.width / 2 ? -1 : 1;
+    const curl = Math.sin((x + y) * 0.018 + random() * 1.4);
+    scatter.set([side * (1.1 + random() * 2.9), (random() - 0.5) * 2.5 + curl * 0.8, (random() - 0.5) * 2.0 - 0.3], offset);
     positions.set([homes[offset] + scatter[offset], homes[offset + 1] + scatter[offset + 1], homes[offset + 2] + scatter[offset + 2]], offset);
     const color = blue.clone().lerp(ember, Math.min(0.7, x / canvas.width * 0.58 + y / canvas.height * 0.12));
     colors.set([color.r, color.g, color.b], offset);
@@ -354,12 +370,13 @@ function createParticleText(value) {
     sizeAttenuation: true,
   });
   const points = new THREE.Points(geometry, material);
+  points.scale.setScalar(scale);
   points.frustumCulled = false;
   points.renderOrder = 12;
   return { points, homes, scatter, positions, material };
 }
 
-export function createJourneyScene(canvas, onAssetError = () => {}, headlines = []) {
+export function createJourneyScene(canvas, onAssetError = () => {}, headlines = [], signals = []) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
@@ -376,13 +393,19 @@ export function createJourneyScene(canvas, onAssetError = () => {}, headlines = 
   camera.position.set(0, 0, 10);
 
   const textFields = headlines.map((headline, index) => {
-    const field = createParticleText(headline);
-    if (!field) return null;
+    const title = createParticleText(headline);
+    const signal = signals[index] ? createParticleText(signals[index], 0.42, 72) : null;
+    if (!title) return null;
     const amount = headlines.length > 1 ? index / (headlines.length - 1) : 0;
     const pose = cameraAt(amount);
-    field.points.position.set(pose.target.x, pose.target.y + 1.6, pose.target.z + 1.5);
-    scene.add(field.points);
-    return field;
+    title.points.position.set(pose.target.x, pose.target.y + 1.65, pose.target.z + 1.5);
+    scene.add(title.points);
+    if (signal) {
+      signal.points.position.set(pose.target.x + 3.6, pose.target.y - 0.72, pose.target.z + 1.2);
+      signal.points.renderOrder = 13;
+      scene.add(signal.points);
+    }
+    return { title, signal };
   });
 
   scene.add(new THREE.HemisphereLight(0xbddcff, 0x15151c, 2.0));
@@ -545,6 +568,8 @@ export function createJourneyScene(canvas, onAssetError = () => {}, headlines = 
     camera.position.copy(pose.position);
     camera.position.x += pointer.x * 0.18;
     camera.position.y += pointer.y * 0.12;
+    camera.fov = pose.fov;
+    camera.updateProjectionMatrix();
     camera.lookAt(pose.target);
     camera.rotateZ(pose.roll + pointer.x * 0.003);
 
@@ -563,22 +588,25 @@ export function createJourneyScene(canvas, onAssetError = () => {}, headlines = 
     setSceneOpacity(projects, smoothWindow(p, 0.64, 0.83, 0.065));
     setSceneOpacity(avatarStage, smoothWindow(p, 0.76, 0.92, 0.07));
     const textInterval = textFields.length > 1 ? 1 / (textFields.length - 1) : 1;
-    textFields.forEach((field, index) => {
-      if (!field) return;
+    textFields.forEach((pair, index) => {
+      if (!pair) return;
       const start = index === 0 ? -0.06 : index * textInterval - 0.018;
       const end = index === textFields.length - 1 ? 1.06 : (index + 1) * textInterval + 0.018;
       const fade = Math.min(0.028, textInterval * 0.23);
       const assembled = THREE.MathUtils.smoothstep(p, start, start + fade);
       const dispersed = 1 - THREE.MathUtils.smoothstep(p, end - fade, end);
       const spread = (1 - assembled) * 0.82 + (1 - dispersed) * 0.78;
-      field.material.opacity = Math.max(0, Math.min(1, assembled * dispersed)) * 0.94;
-      for (let point = 0; point < field.homes.length; point += 3) {
-        const tremor = Math.sin(time * 1.4 + point * 0.017) * 0.012;
-        field.positions[point] = field.homes[point] + field.scatter[point] * spread + tremor;
-        field.positions[point + 1] = field.homes[point + 1] + field.scatter[point + 1] * spread + tremor;
-        field.positions[point + 2] = field.homes[point + 2] + field.scatter[point + 2] * spread;
-      }
-      field.points.geometry.attributes.position.needsUpdate = true;
+      const visibility = Math.max(0, Math.min(1, assembled * dispersed));
+      [pair.title, pair.signal].filter(Boolean).forEach((field) => {
+        field.material.opacity = visibility * 0.94;
+        for (let point = 0; point < field.homes.length; point += 3) {
+          const tremor = Math.sin(time * 1.4 + point * 0.017) * 0.012;
+          field.positions[point] = field.homes[point] + field.scatter[point] * spread + tremor;
+          field.positions[point + 1] = field.homes[point + 1] + field.scatter[point + 1] * spread + tremor;
+          field.positions[point + 2] = field.homes[point + 2] + field.scatter[point + 2] * spread;
+        }
+        field.points.geometry.attributes.position.needsUpdate = true;
+      });
     });
     const delta = previousAnimationTime ? Math.min(0.05, Math.max(0, time - previousAnimationTime)) : 0;
     previousAnimationTime = time;

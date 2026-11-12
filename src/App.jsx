@@ -34,6 +34,7 @@ function makeBeats() {
     number: `0${index + 5}`,
     eyebrow: project.type,
     headline: project.title,
+    signal: project.stack.join("  ·  "),
     content: <ProjectDetails project={project} />,
   }));
 
@@ -41,11 +42,13 @@ function makeBeats() {
     {
       id: "arrival", nav: 0, number: "01", eyebrow: "A curious maker, finding his way through the web.",
       headline: profile.name,
+      signal: `${profile.role}  ·  ${profile.focus}`,
       content: <><p className="stage-lead">{profile.role} <span>·</span> {profile.focus}</p><p className="stage-note">CURIOUS BY NATURE / BUILDING FOR THE WEB</p></>,
     },
     {
       id: "about", nav: 1, number: "02", eyebrow: "ORIENTATION / A LITTLE ABOUT ME",
       headline: "Still learning.\nAlways making.",
+      signal: "Design minded  ·  code driven",
       content: <>
         <p className="stage-lead">I’m Sameer—a junior web developer who enjoys turning a good idea into a clear, engaging experience.</p>
         <p>I enjoy intuitive websites that work across devices. I’m focused on strengthening my frontend skills and building projects that solve real problems. I learn by making, welcome feedback, and keep the person using the interface in mind.</p>
@@ -56,6 +59,7 @@ function makeBeats() {
     {
       id: "services", nav: 1, number: "03", eyebrow: "WHAT I CAN HELP WITH",
       headline: "Building with\npurpose.",
+      signal: "Web development  ·  UI implementation  ·  responsive design",
       content: <>
         <p className="stage-lead">A thoughtful interface, built to work wherever it is used.</p>
         <div className="stage-service-list">{services.map((service) => <article key={service.number}><span>{service.number}</span><div><h3>{service.title}</h3><p>{service.text}</p></div></article>)}</div>
@@ -64,6 +68,7 @@ function makeBeats() {
     {
       id: "skills", nav: 2, number: "04", eyebrow: "SIGNAL / WHAT I WORK WITH",
       headline: "Learn it. Build it.\nImprove it.",
+      signal: "HTML5  ·  CSS3  ·  JavaScript  ·  React\nResponsive design  ·  Git & GitHub  ·  Bootstrap 5  ·  PHP",
       content: <>
         <p className="stage-lead">A practical toolkit, growing with every project.</p>
         <div className="stage-skill-list">{skills.map((skill, index) => <div className="stage-skill" key={skill.name}><span>{String(index + 1).padStart(2, "0")}</span><strong>{skill.name}</strong><small>{skill.note}</small></div>)}</div>
@@ -74,11 +79,13 @@ function makeBeats() {
     {
       id: "interaction-lab", nav: 3, number: "09", eyebrow: "INTERACTION LAB / A LITTLE LESS ORDINARY",
       headline: "A portrait.\nDifferent possibilities.",
+      signal: "Particles  ·  visual treatments  ·  interface experiments",
       content: <><p className="stage-lead">A hands-on portrait study with particles, visual treatments, and small interface experiments.</p><VisualLab /></>,
     },
     {
       id: "resume", nav: 4, number: "10", eyebrow: "RECORD / THE SHORT VERSION",
       headline: "A foundation\nin the making.",
+      signal: "React  ·  JavaScript  ·  HTML  ·  CSS",
       content: <>
         <p className="stage-lead">{profile.role} · {profile.focus}</p>
         <p>Focused on building responsive interfaces with HTML, CSS, JavaScript, and React. Currently learning by making, exploring, and improving with each iteration.</p>
@@ -88,11 +95,13 @@ function makeBeats() {
     {
       id: "contact", nav: 5, number: "11", eyebrow: "NEXT / THE NEXT CHAPTER IS OPEN",
       headline: "Have a good one\nin mind?",
+      signal: `${profile.availability}  ·  ${profile.email}`,
       content: <><p className="stage-lead">I’m open to opportunities, thoughtful collaborations, and conversations about making for the web.</p><ContactForm /></>,
     },
     {
       id: "notes", nav: 5, number: "12", eyebrow: "A FEW NOTES / QUESTIONS, ANSWERED",
       headline: "Keep the signal\nclear.",
+      signal: "Questions  ·  answers  ·  ways to connect",
       content: <>
         <div className="stage-faq-list">{faqs.map((faq) => <details key={faq.question}><summary>{faq.question}<span aria-hidden="true">＋</span></summary><p>{faq.answer}</p></details>)}</div>
         <div className="stage-footer"><a className="wordmark" href="#arrival"><span className="wordmark__mark">d<span>.</span></span><span className="wordmark__name">dmn.dev</span></a><a className="text-link" href={`mailto:${profile.email}`}>{profile.email} <Arrow diagonal /></a></div>
@@ -167,6 +176,7 @@ export default function App() {
 
   const beat = beats[activeBeat];
   const sceneHeadlines = useMemo(() => beats.map((item) => item.headline), [beats]);
+  const sceneSignals = useMemo(() => beats.map((item) => item.signal), [beats]);
   const nextBeat = beats[Math.min(beats.length - 1, activeBeat + 1)];
 
   return (
@@ -192,7 +202,7 @@ export default function App() {
 
         <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": beats.length }}>
           <section className="journey-stage" aria-label="dmn.dev portfolio journey">
-            <WorldScene progress={progress} motionOn={motionOn && !reducedPreference} headlines={sceneHeadlines} />
+            <WorldScene progress={progress} motionOn={motionOn && !reducedPreference} headlines={sceneHeadlines} signals={sceneSignals} />
             <div className="scene-vignette" aria-hidden="true" />
             <article className="stage-copy" key={beat.id} data-beat-id={beat.id} aria-labelledby={`beat-title-${beat.id}`}>
               <SectionLabel number={beat.number}>{beat.eyebrow}</SectionLabel>
