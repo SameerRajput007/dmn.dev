@@ -1,86 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import WorldScene from "./WorldScene.jsx";
-
-const chapters = [
-  { id: "arrival", number: "01", name: "Arrival", eyebrow: "A curious maker" },
-  { id: "about", number: "02", name: "Origin", eyebrow: "A little about me" },
-  { id: "skills", number: "03", name: "Signal", eyebrow: "What I work with" },
-  { id: "projects", number: "04", name: "Discoveries", eyebrow: "Selected work" },
-  { id: "resume", number: "05", name: "Record", eyebrow: "The short version" },
-  { id: "contact", number: "06", name: "Next", eyebrow: "Stay in touch" },
-];
-
-const skills = [
-  { name: "HTML & CSS", note: "Responsive, considered interfaces", level: "01" },
-  { name: "JavaScript", note: "Interaction with purpose", level: "02" },
-  { name: "React", note: "Components, state, and hooks", level: "03" },
-  { name: "Git & GitHub", note: "A steady build and review workflow", level: "04" },
-];
-
-const projects = [
-  {
-    number: "01",
-    title: "dmn.dev",
-    type: "PERSONAL PORTFOLIO · IN PROGRESS",
-    description: "A new portfolio shaped as one continuous journey: a personal introduction, evolving scenes, and a clear path to the work.",
-    stack: ["React", "Three.js", "Scroll narrative"],
-    className: "project-card--orange",
-  },
-  {
-    number: "02",
-    title: "Task Manager",
-    type: "PRODUCTIVITY · INTERFACE STUDY",
-    description: "A focused task workspace exploring how small interactions can make everyday planning feel clear and satisfying.",
-    stack: ["React", "Hooks", "CSS"],
-    className: "project-card--blue",
-  },
-  {
-    number: "03",
-    title: "UI Experiments",
-    type: "INTERFACE DESIGN · ONGOING",
-    description: "A growing collection of visual studies, motion tests, and small ideas for the web.",
-    stack: ["HTML", "CSS", "JavaScript"],
-    className: "project-card--violet",
-  },
-];
+import ChapterNav from "./components/ChapterNav.jsx";
+import SectionLabel from "./components/SectionLabel.jsx";
+import { chapters, profile, projects, skills } from "./content/portfolio.js";
 
 function Arrow({ diagonal = false }) {
   return <span aria-hidden="true" className="arrow">{diagonal ? "↗" : "↓"}</span>;
-}
-
-function ChapterNav({ active, onSelect }) {
-  return (
-    <nav className="chapter-nav" aria-label="Journey chapters">
-      <span className="chapter-nav__caption">JOURNEY</span>
-      <ol>
-        {chapters.map((chapter, index) => (
-          <li key={chapter.id}>
-            <a
-              href={`#${chapter.id}`}
-              aria-label={`Chapter ${chapter.number}: ${chapter.name}`}
-              aria-current={active === index ? "step" : undefined}
-              className={active === index ? "is-active" : ""}
-              onClick={() => onSelect(index)}
-            >
-              <span className="chapter-nav__dot" />
-              <span className="chapter-nav__label">{chapter.name}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-      <span className="chapter-nav__count">{String(active + 1).padStart(2, "0")} <i>/</i> 06</span>
-    </nav>
-  );
-}
-
-function SectionLabel({ number, children }) {
-  return (
-    <div className="section-label">
-      <span>{number}</span>
-      <span className="section-label__line" />
-      <span>{children}</span>
-    </div>
-  );
 }
 
 export default function App() {
@@ -147,7 +72,7 @@ export default function App() {
             <span className="wordmark__name">dmn.dev</span>
           </a>
           <div className="topbar__right">
-            <span className="topbar__status"><span /> AVAILABLE FOR OPPORTUNITIES</span>
+            <span className="topbar__status"><span /> {profile.availability.toUpperCase()}</span>
             <button
               className="motion-toggle"
               type="button"
@@ -163,7 +88,7 @@ export default function App() {
         <WorldScene progress={progress} motionOn={motionOn && !reducedPreference} />
         <div className="scene-vignette" aria-hidden="true" />
 
-        <ChapterNav active={active} onSelect={setActive} />
+        <ChapterNav chapters={chapters} active={active} onSelect={setActive} />
 
         <main id="main" className="story">
           <section
@@ -176,9 +101,9 @@ export default function App() {
             <div className="hero-copy">
               <SectionLabel number="01">PORTFOLIO — 2026</SectionLabel>
               <p className="eyebrow hero-eyebrow">A curious maker, finding his way through the web.</p>
-              <h1 id="hero-title">Sameer<br /><span>Singh Rajput</span><b>.</b></h1>
+              <h1 id="hero-title">{profile.nameParts[0]}<br /><span>{profile.nameParts[1]}</span><b>.</b></h1>
               <div className="hero-bottom">
-                <p>Junior web developer<br />UI enthusiast</p>
+                <p>{profile.role}<br />{profile.focus}</p>
                 <button className="circle-link" type="button" onClick={() => goTo("about")} aria-label="Begin the journey">
                   <Arrow />
                 </button>
@@ -292,9 +217,9 @@ export default function App() {
                 <SectionLabel number="05">RECORD</SectionLabel>
                 <p className="eyebrow">The short version</p>
                 <h2 id="resume-title">A foundation<br /><em>in the making.</em></h2>
-                <p className="lead">Junior Web Developer · UI Enthusiast</p>
+                <p className="lead">{profile.role} · {profile.focus}</p>
                 <p>Focused on building responsive interfaces with HTML, CSS, JavaScript, and React. Currently learning by making, exploring, and improving with each iteration.</p>
-                <a className="button button--outline" href="https://github.com/SameerRajput007" target="_blank" rel="noreferrer">
+                <a className="button button--outline" href={profile.github} target="_blank" rel="noreferrer">
                   View my profile <Arrow diagonal />
                 </a>
                 <span className="resume-note">A downloadable resume will be added when the approved file is ready.</span>
