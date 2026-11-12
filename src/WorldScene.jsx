@@ -42,17 +42,36 @@ function makeShip() {
 
 function makeAvatar() {
   const group = new THREE.Group();
-  const material = new THREE.MeshBasicMaterial({ color: 0xff6b4a, wireframe: true, transparent: true, opacity: 0.68 });
-  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 2), material);
+  const dots = new THREE.PointsMaterial({
+    color: 0xff7355,
+    size: 0.035,
+    transparent: true,
+    opacity: 0.88,
+    sizeAttenuation: true,
+  });
+  const head = new THREE.Points(new THREE.IcosahedronGeometry(0.55, 3), dots);
   head.position.y = 1.6;
   group.add(head);
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.53, 1.5, 5, 10), material);
+
+  const torso = new THREE.Points(new THREE.CapsuleGeometry(0.53, 1.5, 7, 16), dots);
   torso.position.y = 0.05;
   group.add(torso);
-  const shoulders = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.018, 4, 80), new THREE.MeshBasicMaterial({ color: 0x8bc9ff, transparent: true, opacity: 0.45 }));
-  shoulders.position.y = 0.85;
-  shoulders.rotation.x = Math.PI / 2.5;
-  group.add(shoulders);
+
+  const shoulderFrame = new THREE.Mesh(
+    new THREE.TorusGeometry(0.85, 0.012, 5, 96),
+    new THREE.MeshBasicMaterial({ color: 0x8bc9ff, transparent: true, opacity: 0.52 }),
+  );
+  shoulderFrame.position.y = 0.85;
+  shoulderFrame.rotation.x = Math.PI / 2.5;
+  group.add(shoulderFrame);
+
+  const halo = new THREE.Points(
+    new THREE.TorusGeometry(1.15, 0.006, 3, 96),
+    new THREE.PointsMaterial({ color: 0xff7355, size: 0.028, transparent: true, opacity: 0.62 }),
+  );
+  halo.position.y = 0.75;
+  halo.rotation.x = Math.PI / 2.2;
+  group.add(halo);
   return group;
 }
 
