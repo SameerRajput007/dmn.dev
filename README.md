@@ -13,7 +13,7 @@ npm run dev
 
 Vite prints a local URL, usually `http://localhost:5173/`. Open it in your browser.
 
-To make a production bundle:
+To lint the current JavaScript/JSX files, run:\n\n\`\`\`bash\nnpm run lint\n\`\`\`\n\nTo make a production bundle:
 
 ```bash
 npm run build
