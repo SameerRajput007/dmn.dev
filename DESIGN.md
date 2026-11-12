@@ -20,7 +20,7 @@ Create an original visual language. Do not reproduce Star Atlas artwork, models,
 
 ## Visual system
 
-- **Palette:** default to a deep charcoal/near-black foundation, warm white typography, and a controlled red/orange accent drawn from Sameer's established portfolio direction. Include a persistent light palette for visitors who prefer it; use cool blue only as a secondary scene-lighting accent.
+- **Palette:** default to a pale mineral/ivory canvas with dark readable typography, a restrained burnt-orange accent, and cool blue point-cloud forms. Keep a persistent dark palette for visitors who prefer it.
 - **Typography:** use an expressive display face for short chapter titles and a highly legible sans-serif for body copy and controls. Keep long text at comfortable line lengths.
 - **Composition:** one primary focal point per chapter; maintain generous negative space for typography and scene movement.
 - **Interface:** quiet, precise controls; persistent chapter progress; visible skip-motion control; strong focus states; consistent spacing and button behavior.

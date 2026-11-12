@@ -15,15 +15,15 @@ export default function App() {
   const [progress, setProgress] = useState(0);
   const [motionOn, setMotionOn] = useState(true);
   const [theme, setTheme] = useState(() => {
-    try { return localStorage.getItem("dmn-theme") === "light" ? "light" : "dark"; }
-    catch { return "dark"; }
+    try { return localStorage.getItem("dmn-scroll-theme") === "dark" ? "dark" : "light"; }
+    catch { return "light"; }
   });
   const [reducedPreference, setReducedPreference] = useState(false);
   const sectionsRef = useRef([]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem("dmn-theme", theme); } catch { /* Keep the theme for this visit. */ }
+    try { localStorage.setItem("dmn-scroll-theme", theme); } catch { /* Keep the theme for this visit. */ }
   }, [theme]);
 
   useEffect(() => {

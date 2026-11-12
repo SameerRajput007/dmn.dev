@@ -1,6 +1,6 @@
 # dmn.dev
 
-A cinematic, scroll-led portfolio for Sameer Singh Rajput. Its six chapters guide a fixed Three.js view through an orbital corridor, point-cloud planet, scanned ship, orbital settlement, project constellation, and a portrait that assembles into the closing composition. Camera poses and scene fades follow the active chapter and reverse cleanly with scrolling. Portfolio content, navigation, printable resume, and contact flow remain accessible in the DOM.
+A cinematic, scroll-led portfolio for Sameer Singh Rajput. Its pale orbital canvas and six chapters guide a fixed Three.js view through an orbital corridor, point-cloud planet, scanned ship, orbital settlement, project constellation, and a portrait that assembles into the closing composition. Camera poses and scene fades follow the active chapter and reverse cleanly with scrolling. Portfolio content, navigation, printable resume, and contact flow remain accessible in the DOM.
 
 ## Run locally
 
@@ -31,7 +31,7 @@ npm run preview
 - Scroll naturally through the chapters, or use the fixed chapter navigation.
 - Each chapter has a camera approach and short hold; planet, ship, settlement, and portrait forms use original point-cloud effects.
 - Use **Skip motion** to hold the 3D scene still while reading.
-- Use the persistent theme control to switch between dark and light palettes.
+- The light orbital palette is the default; use the persistent theme control to switch to dark.
 - Try the Task Manager project demo; its tasks stay in this browser.
 - The site respects the device's reduced-motion preference.
 - If WebGL is unavailable, the portfolio content remains in the page with a static portrait fallback.

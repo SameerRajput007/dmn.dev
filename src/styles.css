@@ -344,10 +344,56 @@ h2 em { color: rgba(245,242,237,.55); font-style: normal; }
 :root[data-theme="light"] .contact-footer > span,
 :root[data-theme="light"] .back-top { color: #55575e; }
 :root[data-theme="light"] .scene-vignette { background: linear-gradient(90deg, rgba(239,238,233,.56), transparent 58%, rgba(239,238,233,.05)), linear-gradient(0deg, rgba(239,238,233,.75) 0%, transparent 26%, transparent 78%, rgba(239,238,233,.38)); }
-:root[data-theme="light"] .world-scene { background: radial-gradient(ellipse at 70% 43%, rgba(55,91,115,.22), transparent 48%), #c9c9c5; }
+:root[data-theme="light"] .world-scene { background: radial-gradient(ellipse at 70% 43%, rgba(55,91,115,.17), transparent 48%), radial-gradient(ellipse at 30% 70%, rgba(255,122,86,.09), transparent 42%), #efeee9; }
 :root[data-theme="light"] .world-scene canvas { opacity: .9; }
 :root[data-theme="light"] .progress-line { background: rgba(20,21,25,.14); }
 :root[data-theme="light"] .chapter-nav a.is-active .chapter-nav__dot { box-shadow: 0 0 9px rgba(217,77,50,.35); }
+
+/* Opening composition: quiet orbital rings and a centered title like a mission plate. */
+.chapter--hero {
+  justify-content: center;
+  padding-right: 10vw;
+  padding-left: 10vw;
+}
+.chapter--hero::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(68vw, 780px);
+  aspect-ratio: 1;
+  border: 1px dotted rgba(104, 112, 123, .23);
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 69px, rgba(104,112,123,.09) 70px 71px, transparent 72px 112px);
+  content: "";
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.hero-copy { z-index: 1; width: min(850px, 82vw); text-align: center; }
+.hero-copy .section-label { justify-content: center; }
+.hero-eyebrow { max-width: 440px; margin-right: auto; margin-left: auto; }
+.hero-bottom { margin-right: auto; margin-left: auto; text-align: left; }
+.hero-scroll { left: 50%; transform: translateX(-50%); white-space: nowrap; }
+@keyframes mission-arrival {
+  from { opacity: 0; filter: blur(7px); transform: translateY(18px); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+.hero-copy .section-label { animation: mission-arrival .75s .05s both; }
+.hero-copy .hero-eyebrow { animation: mission-arrival .85s .16s both; }
+.hero-copy h1 { animation: mission-arrival 1s .26s both; }
+.hero-copy .hero-bottom { animation: mission-arrival .9s .42s both; }
+.hero-copy .hero-scroll { animation: mission-arrival .8s .62s both; }
+:root[data-theme="light"] .chapter--hero::before { border-color: rgba(77,85,98,.24); }
+@media (max-width: 620px) {
+  .chapter--hero { padding-right: 24px; padding-left: 24px; }
+  .chapter--hero::before { width: 108vw; opacity: .76; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy .section-label,
+  .hero-copy .hero-eyebrow,
+  .hero-copy h1,
+  .hero-copy .hero-bottom,
+  .hero-copy .hero-scroll { animation: none; }
+}
 @media (max-width: 620px) {
   .theme-toggle__label { display: none; }
   .topbar__right { gap: 16px; }
