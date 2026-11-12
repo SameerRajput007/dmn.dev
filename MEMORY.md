@@ -63,3 +63,6 @@ Existing assets and code may be considered after inspection. Do not assume every
 - The user reviewed the initial pass and wants a more complete journey: a looping route through space, traveling among particles and portfolio visuals. The new scene now follows a long space loop with a particle corridor, portrait assembly/dispersion, and the existing avatar model, while future refinement remains open.
 - Existing approved portrait images, the public avatar model, the public contact address, and the existing project repository are now reused. The custom domain and hosting target remain unconfirmed. The printable resume is limited to verified profile, skills, and project information; add formal employment or education details only when supplied.
 - No tests or production build have been run.
+
+
+- User clarified that the initial pass was too basic and then asked to complete the remaining files and site foundation before refining it together. Current implementation now includes the loop corridor, particle field, portrait sequence, model, printable resume, and mailto contact form. Future creative iteration should build from this complete baseline.
