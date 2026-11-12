@@ -249,9 +249,7 @@ export default function App() {
               <p className="eyebrow">The next chapter is open</p>
               <h2 id="contact-title">Have a good<br /><em>one in mind?</em></h2>
               <p className="contact-lead">I’m open to opportunities, thoughtful collaborations, and conversations about making for the web.</p>
-              <a className="button button--bright" href="https://github.com/SameerRajput007" target="_blank" rel="noreferrer">
-                Find me on GitHub <Arrow diagonal />
-              </a>
+              <ContactForm />
               <div className="contact-footer">
                 <a className="wordmark" href="#arrival"><span className="wordmark__mark">d<span>.</span></span><span className="wordmark__name">dmn.dev</span></a>
                 <span>MADE WITH CURIOSITY · 2026</span>
