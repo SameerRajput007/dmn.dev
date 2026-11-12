@@ -60,6 +60,6 @@ Existing assets and code may be considered after inspection. Do not assume every
 
 - The repository now includes the React/Vite application, a procedural Three.js scene, six portfolio chapters, responsive styles, shared chapter/section components, and a centralized JavaScript content model.
 - Added local setup instructions, ignore rules, ESLint configuration, and a basic crawler policy. The six required project documents remain present.
-- The user reviewed the first visual pass and described the intended experience more specifically: a looping route through space, traveling among particles and portfolio visuals. Treat the current scene as a foundation; the next visual iteration should make that looping passage and particle field much more prominent.
-- The approved portrait/avatar, real resume, public contact email, final project links, custom domain, and hosting target remain unconfirmed.
+- The user reviewed the initial pass and wants a more complete journey: a looping route through space, traveling among particles and portfolio visuals. The new scene now follows a long space loop with a particle corridor, portrait assembly/dispersion, and the existing avatar model, while future refinement remains open.
+- Existing approved portrait images, the public avatar model, the public contact address, and the existing project repository are now reused. The custom domain and hosting target remain unconfirmed. The printable resume is limited to verified profile, skills, and project information; add formal employment or education details only when supplied.
 - No tests or production build have been run.
