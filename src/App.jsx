@@ -22,6 +22,11 @@ export default function App() {
   const sectionsRef = useRef([]);
 
   useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem("dmn-theme", theme); } catch { /* Keep the theme for this visit. */ }
+  }, [theme]);
+
+  useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReducedPreference(media.matches);
     update();
@@ -87,6 +92,16 @@ export default function App() {
             >
               <span className="motion-toggle__icon" aria-hidden="true">{motionOn ? "Ⅱ" : "▶"}</span>
               {motionOn ? "Skip motion" : "Motion off"}
+            </button>
+            <button
+              className="theme-toggle"
+              type="button"
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              aria-pressed={theme === "light"}
+              onClick={() => setTheme((value) => value === "dark" ? "light" : "dark")}
+            >
+              <span aria-hidden="true">{theme === "dark" ? "☼" : "◐"}</span>
+              <span className="theme-toggle__label">{theme === "dark" ? "Light theme" : "Dark theme"}</span>
             </button>
           </div>
         </header>
