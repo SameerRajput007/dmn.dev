@@ -100,7 +100,7 @@ Keep contact destinations and social links in one source file. Do not duplicate 
 ## Security and privacy
 
 - Keep API keys and provider secrets server-side; never place secrets in Vite client environment variables.
-- If a contact endpoint is added, use provider-side validation, rate limiting, spam protection, and safe error handling.
+- The current contact form uses a mailto draft and does not collect or store data. If a server endpoint is added later, use provider-side validation, rate limiting, spam protection, and safe error handling.
 - Avoid collecting analytics or personal data without a documented purpose and appropriate notice.
 - Pin and review dependencies; remove unused packages.
 - Serve through HTTPS and apply hosting security headers where supported.
