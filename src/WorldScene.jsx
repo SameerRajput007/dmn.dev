@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { createJourneyScene } from "./scene/createJourneyScene.js";
 
 export default function WorldScene({ progress, motionOn }) {
   const canvasRef = useRef(null);
@@ -29,23 +28,15 @@ export default function WorldScene({ progress, motionOn }) {
       canvas.parentElement?.classList.add("scene-failed");
     };
 
-    try {
-      scene = createJourneyScene(canvas, failToPoster);
-      sceneRef.current = scene;
-    } catch {
-      failToPoster();
-      return undefined;
-    }
-
     const resize = () => {
-      if (!canvas.parentElement) return;
+      if (!scene || !canvas.parentElement) return;
       scene.resize(window.innerWidth, window.innerHeight);
       scene.draw(stateRef.current.motionOn ? stateRef.current.progress : 0, pointerRef.current, performance.now() / 1000);
     };
 
     const render = (now) => {
       frame = 0;
-      if (disposed || !visible || document.hidden) return;
+      if (disposed || !visible || document.hidden || !scene) return;
       const { progress: target, motionOn: moving } = stateRef.current;
       scene.draw(moving ? target : 0, moving ? pointerRef.current : { x: 0, y: 0 }, now / 1000);
       if (moving) frame = requestAnimationFrame(render);
@@ -85,8 +76,19 @@ export default function WorldScene({ progress, motionOn }) {
     window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", requestRender);
 
-    resize();
-    requestRender();
+    import("./scene/createJourneyScene.js")
+      .then(({ createJourneyScene }) => {
+        if (disposed) return;
+        try {
+          scene = createJourneyScene(canvas, failToPoster);
+          sceneRef.current = scene;
+          resize();
+          requestRender();
+        } catch {
+          failToPoster();
+        }
+      })
+      .catch(failToPoster);
 
     return () => {
       disposed = true;
@@ -96,7 +98,7 @@ export default function WorldScene({ progress, motionOn }) {
       canvas.parentElement?.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", requestRender);
-      scene.dispose();
+      scene?.dispose();
       sceneRef.current = null;
     };
   }, []);

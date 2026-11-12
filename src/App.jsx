@@ -35,26 +35,19 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const nodes = sectionsRef.current.filter(Boolean);
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (!visible) return;
-      const index = Number(visible.target.dataset.chapterIndex);
-      setActive(index);
-    }, { rootMargin: "-38% 0px -38% 0px", threshold: 0 });
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
     let frame = 0;
     const update = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        setProgress(max > 0 ? window.scrollY / max : 0);
+        const nodes = sectionsRef.current.filter(Boolean);
+        if (!nodes.length) return;
+        const readingLine = window.scrollY + window.innerHeight * 0.5;
+        let index = nodes.findIndex((node) => readingLine < node.offsetTop + node.offsetHeight);
+        if (index < 0) index = nodes.length - 1;
+        const section = nodes[index];
+        const local = Math.min(1, Math.max(0, (readingLine - section.offsetTop) / Math.max(section.offsetHeight, window.innerHeight)));
+        setActive(index);
+        setProgress((index + local) / nodes.length);
       });
     };
     update();
