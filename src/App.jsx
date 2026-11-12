@@ -3,6 +3,7 @@ import WorldScene from "./WorldScene.jsx";
 import ChapterNav from "./components/ChapterNav.jsx";
 import SectionLabel from "./components/SectionLabel.jsx";
 import ContactForm from "./components/ContactForm.jsx";
+import TaskManagerDemo from "./components/TaskManagerDemo.jsx";
 import { chapters, profile, projects, skills } from "./content/portfolio.js";
 
 function Arrow({ diagonal = false }) {
@@ -197,7 +198,7 @@ export default function App() {
                     <ul className="tag-list" aria-label={`Technologies for ${project.title}`}>
                       {project.stack.map((item) => <li key={item}>{item}</li>)}
                     </ul>
-                    {project.href ? (
+                    {project.demo === "task-manager" && <TaskManagerDemo />}\n                    {project.href ? (
                       <a className="text-link" href={project.href} target="_blank" rel="noreferrer">
                         {project.linkLabel} <Arrow diagonal />
                       </a>
