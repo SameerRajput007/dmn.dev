@@ -23,7 +23,8 @@ This is a living checklist. Mark work complete only after the result is present 
 
 ## 2. Usable portfolio before 3D
 
-- [x] Build responsive Home, About, Skills, Projects, Resume, and Contact content.
+- [x] Build responsive Home, About, Skills, Projects, Resume, and Contact content, including the printable profile and email-compose contact flow.
+- [x] Add a persistent dark/light theme toggle and an interactive task-list project demo.
 - [x] Add keyboard-accessible chapter navigation and visible active state.
 - [x] Add “Skip motion” / “Skip to content” controls.
 - [x] Use known profile facts and verified GitHub link; keep resume, email, imagery, and unconfirmed project links as pending.
