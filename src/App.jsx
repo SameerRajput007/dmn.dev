@@ -13,7 +13,11 @@ function Arrow({ diagonal = false }) {
 export default function App() {
   const [active, setActive] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [motionOn, setMotionOn] = useState(true);\n  const [theme, setTheme] = useState(() => {\n    try { return localStorage.getItem("dmn-theme") === "light" ? "light" : "dark"; }\n    catch { return "dark"; }\n  });
+  const [motionOn, setMotionOn] = useState(true);
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem("dmn-theme") === "light" ? "light" : "dark"; }
+    catch { return "dark"; }
+  });
   const [reducedPreference, setReducedPreference] = useState(false);
   const sectionsRef = useRef([]);
 
