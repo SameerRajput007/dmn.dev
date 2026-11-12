@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import WorldScene from "./WorldScene.jsx";
 import ChapterNav from "./components/ChapterNav.jsx";
 import SectionLabel from "./components/SectionLabel.jsx";
+import ContactForm from "./components/ContactForm.jsx";
 import { chapters, profile, projects, skills } from "./content/portfolio.js";
 
 function Arrow({ diagonal = false }) {
@@ -196,9 +197,11 @@ export default function App() {
                     <ul className="tag-list" aria-label={`Technologies for ${project.title}`}>
                       {project.stack.map((item) => <li key={item}>{item}</li>)}
                     </ul>
-                    {project.number === "01" ? (
-                      <span className="project-status">IN PROGRESS <span aria-hidden="true">↗</span></span>
-                    ) : <span className="project-status">A WORK IN PROGRESS <span aria-hidden="true">↗</span></span>}
+                    {project.href ? (
+                      <a className="text-link" href={project.href} target="_blank" rel="noreferrer">
+                        {project.linkLabel} <Arrow diagonal />
+                      </a>
+                    ) : <span className="project-status">IN PROGRESS</span>}
                   </article>
                 ))}
               </div>
@@ -219,10 +222,12 @@ export default function App() {
                 <h2 id="resume-title">A foundation<br /><em>in the making.</em></h2>
                 <p className="lead">{profile.role} · {profile.focus}</p>
                 <p>Focused on building responsive interfaces with HTML, CSS, JavaScript, and React. Currently learning by making, exploring, and improving with each iteration.</p>
-                <a className="button button--outline" href={profile.github} target="_blank" rel="noreferrer">
-                  View my profile <Arrow diagonal />
+                <a className="button button--outline" href="/resume/">
+                  Open / print resume <Arrow diagonal />
                 </a>
-                <span className="resume-note">A downloadable resume will be added when the approved file is ready.</span>
+                <a className="resume-profile-link" href={profile.github} target="_blank" rel="noreferrer">
+                  View GitHub profile <Arrow diagonal />
+                </a>
               </div>
               <div className="resume-stamp" aria-hidden="true">
                 <span>FIELD<br />RECORD</span>
