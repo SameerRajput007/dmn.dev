@@ -219,6 +219,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
   const gltfLoader = new GLTFLoader();
   let mixer = null;
   let avatarAction = null;
+  let previousAnimationTime = 0;
   gltfLoader.load(
     "/models/avatar_walking_final.glb",
     (gltf) => {
@@ -313,7 +314,9 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     ship.position.y = 0.4 + Math.sin(p * Math.PI * 4 + time * 0.12) * 0.3;
     projects.rotation.y = p * 0.7 + time * 0.025;
     avatarStage.rotation.y = -0.18 + Math.sin(p * 6) * 0.22;
-    if (mixer && avatarAction) mixer.update(Math.min(0.035, 1 / 30));
+    const delta = previousAnimationTime ? Math.min(0.05, Math.max(0, time - previousAnimationTime)) : 0;
+    previousAnimationTime = time;
+    if (mixer && avatarAction) mixer.update(delta);
     renderer.render(scene, camera);
   };
 
