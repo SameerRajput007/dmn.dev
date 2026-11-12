@@ -42,6 +42,7 @@ export const projects = [
     className: "project-card--blue",
     href: "https://github.com/SameerRajput007/dmn.devfolio",
     linkLabel: "Source repository",
+    demo: "task-manager",
   },
   {
     number: "03",
