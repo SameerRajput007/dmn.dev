@@ -198,7 +198,8 @@ export default function App() {
                     <ul className="tag-list" aria-label={`Technologies for ${project.title}`}>
                       {project.stack.map((item) => <li key={item}>{item}</li>)}
                     </ul>
-                    {project.demo === "task-manager" && <TaskManagerDemo />}\n                    {project.href ? (
+                    {project.demo === "task-manager" && <TaskManagerDemo />}
+                    {project.href ? (
                       <a className="text-link" href={project.href} target="_blank" rel="noreferrer">
                         {project.linkLabel} <Arrow diagonal />
                       </a>
