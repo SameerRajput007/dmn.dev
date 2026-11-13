@@ -181,6 +181,7 @@ function createTravelPlanet(scale, blueColor, emberColor, ringColor) {
 function createParticleShip(count = 7600) {
   const homes = new Float32Array(count * 3);
   const scatter = new Float32Array(count * 3);
+  const streak = new Float32Array(count * 3);
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const ice = new THREE.Color(0x9bdfff);
@@ -254,6 +255,8 @@ function createParticleShip(count = 7600) {
       (y * 0.8 + (random() - 0.5) * 0.78) * 1.85,
       random() * 1.45 + (z > 0.55 ? 0.7 : -0.18),
     ], offset);
+    // During breakup, particles stream behind the ship with a narrow cross-section.
+    streak.set([(random() - 0.5) * 1.35, (random() - 0.5) * 0.58, 3.2 + random() * 5.2], offset);
     positions.set([x + scatter[offset], y + scatter[offset + 1], z + scatter[offset + 2]], offset);
     const engineGlow = z > 0.9 && Math.abs(x) > 0.4;
     const color = (engineGlow && random() > 0.26 ? ember : (random() > 0.48 ? ice : steel)).clone();
@@ -378,7 +381,7 @@ function createParticleShip(count = 7600) {
   wakePoints.renderOrder = 2;
   group.add(wakePoints);
 
-  return { group, frame, shipPoints, wakePoints, homes, scatter, positions };
+  return { group, frame, shipPoints, wakePoints, homes, scatter, streak, positions };
 }
 function setSceneOpacity(root, amount) {
   root.traverse((item) => {
@@ -494,26 +497,13 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     return { group, spec };
   });
 
+  // Four short, scroll-scrubbed appearances keep the ship in the active camera view.
   const travelWindows = [
-    { start: 0.25, end: 0.34, from: 0, to: 1 },
-    { start: 0.43, end: 0.52, from: 1, to: 2 },
-    { start: 0.61, end: 0.70, from: 2, to: 3 },
-    { start: 0.78, end: 0.88, from: 3, to: 4 },
-  ].map((windowSpec, index) => {
-    const from = worldSpecs[windowSpec.from];
-    const to = worldSpecs[windowSpec.to];
-    const side = index % 2 === 0 ? 1 : -1;
-    const start = new THREE.Vector3(from.x - side * 1.7, from.y + 0.35, from.z + 0.45);
-    const end = new THREE.Vector3(to.x + side * 1.55, to.y + 0.25, to.z + 0.5);
-    const midpointZ = (start.z + end.z) / 2;
-    const curve = new THREE.CatmullRomCurve3([
-      start,
-      new THREE.Vector3(start.x + side * 2.8, start.y + 1.8, midpointZ + 2.0),
-      new THREE.Vector3(end.x - side * 2.6, end.y + 1.55, midpointZ - 1.8),
-      end,
-    ]);
-    return { ...windowSpec, curve };
-  });
+    { start: 0.25, end: 0.34 },
+    { start: 0.43, end: 0.52 },
+    { start: 0.61, end: 0.70 },
+    { start: 0.78, end: 0.88 },
+  ];
 
   const ship = createParticleShip();
   scene.add(ship.group);
@@ -633,29 +623,54 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     const activeLeg = travelWindows.find(({ start, end }) => p >= start && p <= end);
     if (activeLeg) {
       const local = THREE.MathUtils.clamp((p - activeLeg.start) / (activeLeg.end - activeLeg.start), 0, 1);
-      const flight = THREE.MathUtils.smoothstep(local, 0.14, 0.86);
-      const formed = THREE.MathUtils.smoothstep(local, 0.02, 0.28);
-      const dissolved = THREE.MathUtils.smoothstep(local, 0.70, 1.0);
-      const fadeIn = THREE.MathUtils.smoothstep(local, 0, 0.055);
-      const fadeOut = 1 - THREE.MathUtils.smoothstep(local, 0.94, 1.0);
-      const visibility = fadeIn * fadeOut;
-      const spread = (1 - formed) * 1.15 + dissolved * 2.25;
+      const formed = THREE.MathUtils.smoothstep(local, 0.04, 0.30);
+      const turn = THREE.MathUtils.smoothstep(local, 0.30, 0.58);
+      const pass = THREE.MathUtils.smoothstep(local, 0.52, 0.78);
+      const dissolved = THREE.MathUtils.smoothstep(local, 0.70, 0.96);
+      const fadeIn = THREE.MathUtils.smoothstep(local, 0.0, 0.07);
+      const visibility = fadeIn * (1 - THREE.MathUtils.smoothstep(local, 0.94, 1.0));
+      const scatterAmount = (1 - formed) * 0.52 + dissolved * 0.76;
+
       const pointCount = ship.homes.length / 3;
       for (let point = 0; point < pointCount; point += 1) {
         const offset = point * 3;
         const flutter = Math.sin(time * 2.4 + point * 0.11) * 0.012 * formed * (1 - dissolved);
-        ship.positions[offset] = ship.homes[offset] + ship.scatter[offset] * spread + flutter;
-        ship.positions[offset + 1] = ship.homes[offset + 1] + ship.scatter[offset + 1] * spread + flutter;
-        ship.positions[offset + 2] = ship.homes[offset + 2] + ship.scatter[offset + 2] * spread;
+        const trail = Math.pow(dissolved, 1.25);
+        ship.positions[offset] = ship.homes[offset] + ship.scatter[offset] * scatterAmount + ship.streak[offset] * trail + flutter;
+        ship.positions[offset + 1] = ship.homes[offset + 1] + ship.scatter[offset + 1] * scatterAmount + ship.streak[offset + 1] * trail + flutter;
+        ship.positions[offset + 2] = ship.homes[offset + 2] + ship.scatter[offset + 2] * scatterAmount + ship.streak[offset + 2] * trail;
       }
       ship.shipPoints.geometry.attributes.position.needsUpdate = true;
-      ship.shipPoints.material.opacity = visibility * 0.95;
+      ship.shipPoints.material.opacity = visibility * (1 - dissolved) * 0.96;
       ship.wakePoints.material.opacity = visibility * formed * (1 - dissolved) * 0.72;
-      setSceneOpacity(ship.frame, visibility * (0.32 + formed * 0.68) * (1 - dissolved * 0.92));
-      ship.group.position.copy(activeLeg.curve.getPoint(flight));
-      const direction = activeLeg.curve.getTangent(flight).normalize();
-      ship.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), direction);
-      ship.group.rotateZ(Math.sin(time * 1.2 + local * Math.PI) * 0.035);
+      setSceneOpacity(ship.frame, visibility * (0.22 + formed * 0.78) * (1 - dissolved));
+
+      // Keep the ship in front of the camera: it assembles at distance, approaches,
+      // turns toward a diagonal fly-by, then recedes as the particle trail disperses.
+      camera.updateMatrixWorld(true);
+      const forward = camera.getWorldDirection(new THREE.Vector3()).normalize();
+      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+      const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+      const approach = THREE.MathUtils.smoothstep(local, 0.02, 0.58);
+      const recede = THREE.MathUtils.smoothstep(local, 0.58, 0.92);
+      const distance = THREE.MathUtils.lerp(18, 3.6, approach) + recede * 7.5;
+      const lateral = THREE.MathUtils.lerp(-1.35, 2.35, THREE.MathUtils.smoothstep(local, 0.12, 0.88));
+      const vertical = THREE.MathUtils.lerp(-0.85, 1.4, THREE.MathUtils.smoothstep(local, 0.14, 0.86));
+      ship.group.position.copy(camera.position)
+        .addScaledVector(forward, distance)
+        .addScaledVector(right, lateral)
+        .addScaledVector(up, vertical);
+
+      const passHeading = new THREE.Vector3()
+        .addScaledVector(right, 0.40)
+        .addScaledVector(up, 0.25)
+        .addScaledVector(forward, -0.88)
+        .normalize();
+      const heading = forward.clone().negate().lerp(passHeading, turn).normalize();
+      ship.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), heading);
+      ship.group.rotateZ(-0.28 * Math.sin(pass * Math.PI));
+      const size = THREE.MathUtils.lerp(0.62, 1.2, approach) * (1 - recede * 0.28);
+      ship.group.scale.setScalar(0.64 * size);
     } else {
       ship.shipPoints.material.opacity = 0;
       ship.wakePoints.material.opacity = 0;
