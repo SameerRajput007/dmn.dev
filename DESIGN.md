@@ -77,8 +77,8 @@ The composition and chapter count may be revised after asset review and responsi
 The supplied seven-second screen recording is the visual target for the spacecraft:
 a fine, translucent surface point cloud, a broad curved hull with articulated rails
 and short fins, blue-to-red/gold coloring, distant formation, a growing three-quarter
-approach, and dispersion. The previous opaque triangular-wing model and prominent
-orbit/planet overlays are removed. The new procedural hull is original geometry;
+approach, and dispersion. Only the previous opaque triangular-wing spacecraft is replaced. The original
+starfield, orbit rings, particle planets, wireframes and background colors remain. The new procedural hull is original geometry;
 it is not the source model from Star Atlas, and pixel-identical parity is not claimed.
 The ship holds beside the content, crosses above it at a smaller scale before the
 right-aligned chapters, and disperses before the closing portrait. On narrow screens

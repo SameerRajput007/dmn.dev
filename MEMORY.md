@@ -75,10 +75,18 @@ Existing assets and code may be considered after inspection. Do not assume every
   explicitly asked to change `SameerRajput007/dmn.dev` to match the reference's ship
   formation, shape, appearance and movement throughout the portfolio.
 - Replaced solid cone/flat-wing ship plus loose particle cloud with an original
-  curved surface-sampled spacecraft. Removed oversized rings and wireframe worlds.
+  curved surface-sampled spacecraft. The original rings and wireframe worlds are preserved.
 - Added continuous formation/approach/banking/dispersion, a mobile composition,
-  fixed reduced-motion pose and on-demand rendering outside the closing avatar.
+  fixed reduced-motion ship pose while preserving the original background animation.
 - This is a reference-driven reconstruction; the exact source model is not present
   in the repository. No third-party model, source, branding or artwork was imported.
 - Implementation is on `codex/particle-spacecraft`; production publishing remains
   separate from this review branch.
+
+## Scope correction — 2026-11-13
+
+The user explicitly rejected background changes: only change the spacecraft. Restored
+the original stars (count, size, opacity), planets, wireframes, atmospheres, orbital
+rings, background CSS, camera motion and background animation from commit 946b458.
+The new particle spacecraft is retained. Preserve all surrounding visuals in future
+spacecraft refinements unless explicitly requested otherwise.

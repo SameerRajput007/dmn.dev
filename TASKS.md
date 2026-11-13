@@ -80,9 +80,9 @@ This is a living checklist. Mark work complete only after the result is present 
 ## Spacecraft revision verification — 2026-11-13
 
 - [x] Replace solid polygonal ship with a seeded, surface-sampled particle hull.
-- [x] Remove oversized orbit/planet overlays; stage the ship beside readable copy.
+- [x] Restore original orbit/planet overlays and background; change only the spacecraft.
 - [x] Add continuous scroll formation/approach/banking/dispersion and mobile framing.
-- [x] Add fixed reduced-motion pose and avoid idle rendering for scroll-only scenes.
+- [x] Add fixed reduced-motion spacecraft pose; preserve the background animation loop.
 - [x] `npm run lint`, `npm test` (3 tests), and `npm run build` pass.
 - [x] Chromium checks: forward/reverse scroll, 1440×1000 desktop, 390×844 mobile,
   dark theme, no horizontal overflow, keyboard motion toggle, OS reduced motion,
@@ -90,5 +90,9 @@ This is a living checklist. Mark work complete only after the result is present 
 - [ ] Safari/Firefox and physical mobile GPU performance remain unverified.
 - [ ] Visual approval against the supplied reference; this is an original procedural
   reconstruction, not the unavailable Star Atlas source model.
-- Build retains the existing Three.js chunk warning (about 580 kB / 148 kB gzip).
+- Build retains the existing Three.js chunk warning (about 587 kB / 151 kB gzip).
   No model or texture downloads were added by this change.
+
+Background restoration verified with lint, all 3 unit tests, production build, and
+the Chromium browser review suite. Screenshot previews now show the original
+background with the new spacecraft.

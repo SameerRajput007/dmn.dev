@@ -117,6 +117,5 @@ scroll-to-pose function, and the GPU dispersion/round-point shaders. Desktop sam
 requires no downloaded model or texture. Geometry is allocated once; formation and
 dispersion update shader uniforms instead of rewriting particle buffers each frame.
 The camera-relative ship keeps a bounded screen footprint through resize. WorldScene
-renders the scroll-scrubbed ship on demand; only the closing animated avatar needs
-an idle requestAnimationFrame loop. All GPU geometry and materials are disposed by
+retains its original animation loop for background planet motion and the avatar. All GPU geometry and materials are disposed by
 the existing scene lifecycle. The context-loss poster and semantic DOM remain.

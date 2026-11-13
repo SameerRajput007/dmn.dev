@@ -107,3 +107,6 @@ ship present through the main journey, preserve readable portfolio content, and
 support reverse scroll, narrow screens, reduced motion, and WebGL fallback. The
 implementation uses an original procedural hull; source-model parity needs visual
 review against the recording rather than an assertion of exact duplication.
+
+Scope clarification: only the spacecraft changes. Preserve the original starfield,
+planets, orbit rings, wireframes, atmospheres, colors and background choreography.

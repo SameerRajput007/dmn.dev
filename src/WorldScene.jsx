@@ -37,8 +37,8 @@ export default function WorldScene({ progress, motionOn }) {
       if (disposed || !visible || document.hidden || !scene) return;
       const { progress: target, motionOn: moving } = stateRef.current;
       scene.draw(target, moving ? pointerRef.current : { x: 0, y: 0 }, moving ? now / 1000 : 0, !moving);
-      // The ship is scroll-scrubbed; only the closing avatar needs an idle loop.
-      if (moving && target > 0.9) frame = requestAnimationFrame(render);
+      // Keep the original background planets animated whenever motion is enabled.
+      if (moving) frame = requestAnimationFrame(render);
     };
 
     const requestRender = () => {

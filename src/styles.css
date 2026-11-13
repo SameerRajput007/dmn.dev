@@ -641,8 +641,3 @@ h2 em { color: rgba(245,242,237,.55); font-style: normal; }
 :root:not([data-theme="light"]) .stage-footer .wordmark__mark { color: #f1efeb; }
 :root[data-theme="dark"] .stage-footer .wordmark__name,
 :root:not([data-theme="light"]) .stage-footer .wordmark__name { color: #a1a2aa; }
-
-/* Keep the particle hull on a quiet field, as in the supplied motion reference. */
-:root[data-theme="light"] .world-scene {
-  background: radial-gradient(ellipse at 70% 42%, rgba(100, 116, 135, .035), transparent 55%), #efeee9;
-}
