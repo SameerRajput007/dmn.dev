@@ -76,3 +76,19 @@ This is a living checklist. Mark work complete only after the result is present 
 - [ ] Configure production domain, redirects, caching, security headers, and rollback.
 - [ ] Confirm search indexing and sitemap availability after launch.
 - [ ] Record deployment URL and release notes in project memory.
+
+## Spacecraft revision verification — 2026-11-13
+
+- [x] Replace solid polygonal ship with a seeded, surface-sampled particle hull.
+- [x] Remove oversized orbit/planet overlays; stage the ship beside readable copy.
+- [x] Add continuous scroll formation/approach/banking/dispersion and mobile framing.
+- [x] Add fixed reduced-motion pose and avoid idle rendering for scroll-only scenes.
+- [x] `npm run lint`, `npm test` (3 tests), and `npm run build` pass.
+- [x] Chromium checks: forward/reverse scroll, 1440×1000 desktop, 390×844 mobile,
+  dark theme, no horizontal overflow, keyboard motion toggle, OS reduced motion,
+  and WebGL context-loss poster with readable content. No browser errors observed.
+- [ ] Safari/Firefox and physical mobile GPU performance remain unverified.
+- [ ] Visual approval against the supplied reference; this is an original procedural
+  reconstruction, not the unavailable Star Atlas source model.
+- Build retains the existing Three.js chunk warning (about 580 kB / 148 kB gzip).
+  No model or texture downloads were added by this change.

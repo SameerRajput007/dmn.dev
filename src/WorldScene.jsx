@@ -3,12 +3,14 @@ import { useEffect, useRef } from "react";
 export default function WorldScene({ progress, motionOn }) {
   const canvasRef = useRef(null);
   const sceneRef = useRef(null);
+  const renderRef = useRef(null);
   const stateRef = useRef({ progress, motionOn });
   const pointerRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     stateRef.current = { progress, motionOn };
-    sceneRef.current?.draw(progress, motionOn ? pointerRef.current : { x: 0, y: 0 }, motionOn ? performance.now() / 1000 : 0);
+    if (motionOn) renderRef.current?.();
+    sceneRef.current?.draw(progress, motionOn ? pointerRef.current : { x: 0, y: 0 }, motionOn ? performance.now() / 1000 : 0, !motionOn);
   }, [progress, motionOn]);
 
   useEffect(() => {
@@ -27,20 +29,23 @@ export default function WorldScene({ progress, motionOn }) {
     const resize = () => {
       if (!scene || !canvas.parentElement) return;
       scene.resize(window.innerWidth, window.innerHeight);
-      scene.draw(stateRef.current.progress, stateRef.current.motionOn ? pointerRef.current : { x: 0, y: 0 }, stateRef.current.motionOn ? performance.now() / 1000 : 0);
+      scene.draw(stateRef.current.progress, stateRef.current.motionOn ? pointerRef.current : { x: 0, y: 0 }, stateRef.current.motionOn ? performance.now() / 1000 : 0, !stateRef.current.motionOn);
     };
 
     const render = (now) => {
       frame = 0;
       if (disposed || !visible || document.hidden || !scene) return;
       const { progress: target, motionOn: moving } = stateRef.current;
-      scene.draw(target, moving ? pointerRef.current : { x: 0, y: 0 }, moving ? now / 1000 : 0);
-      if (moving) frame = requestAnimationFrame(render);
+      scene.draw(target, moving ? pointerRef.current : { x: 0, y: 0 }, moving ? now / 1000 : 0, !moving);
+      // The ship is scroll-scrubbed; only the closing avatar needs an idle loop.
+      if (moving && target > 0.9) frame = requestAnimationFrame(render);
     };
 
     const requestRender = () => {
       if (!frame && !disposed && visible && !document.hidden) frame = requestAnimationFrame(render);
     };
+
+    renderRef.current = requestRender;
 
     const handlePointerMove = (event) => {
       if (event.pointerType === "touch" || !stateRef.current.motionOn) return;
@@ -88,6 +93,7 @@ export default function WorldScene({ progress, motionOn }) {
 
     return () => {
       disposed = true;
+      renderRef.current = null;
       cancelAnimationFrame(frame);
       observer.disconnect();
       canvas.removeEventListener("webglcontextlost", handleContextLost);

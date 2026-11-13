@@ -71,3 +71,15 @@ The composition and chapter count may be revised after asset review and responsi
 - Can a visitor skip the journey and still reach every key item?
 - Does the mobile layout preserve the story without forcing a large 3D workload?
 - Are all visual assets original, approved, or properly licensed?
+
+## Spacecraft refinement — 2026-11-13
+
+The supplied seven-second screen recording is the visual target for the spacecraft:
+a fine, translucent surface point cloud, a broad curved hull with articulated rails
+and short fins, blue-to-red/gold coloring, distant formation, a growing three-quarter
+approach, and dispersion. The previous opaque triangular-wing model and prominent
+orbit/planet overlays are removed. The new procedural hull is original geometry;
+it is not the source model from Star Atlas, and pixel-identical parity is not claimed.
+The ship holds beside the content, crosses above it at a smaller scale before the
+right-aligned chapters, and disperses before the closing portrait. On narrow screens
+it occupies the lower visual area. Reduced motion uses a fixed formed pose.

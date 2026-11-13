@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { createParticleSpacecraft, spacecraftPose } from "./particleSpacecraft.js";
 
 const vertexShader = `
   varying vec2 vUv;
@@ -96,10 +97,10 @@ function createStars(count) {
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
   const material = new THREE.PointsMaterial({
-    size: 0.04,
+    size: 0.012,
     vertexColors: true,
     transparent: true,
-    opacity: 0.9,
+    opacity: 0.24,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     sizeAttenuation: true,
@@ -107,282 +108,6 @@ function createStars(count) {
   return { points: new THREE.Points(geometry, material), geometry, material };
 }
 
-function makePointCloud(positions, colors, size = 0.035) {
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-  const material = new THREE.PointsMaterial({
-    size,
-    vertexColors: true,
-    transparent: true,
-    opacity: 0.82,
-    depthWrite: false,
-    sizeAttenuation: true,
-  });
-  return new THREE.Points(geometry, material);
-}
-
-function createParticlePlanet(count = 4200, blueColor = 0x78bfff, emberColor = 0xff6347) {
-  const positions = new Float32Array(count * 3);
-  const colors = new Float32Array(count * 3);
-  const blue = new THREE.Color(blueColor);
-  const ember = new THREE.Color(emberColor);
-  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < count; i += 1) {
-    const y = 1 - (i / (count - 1)) * 2;
-    const radius = Math.sqrt(1 - y * y);
-    const angle = goldenAngle * i;
-    const wave = Math.sin(angle * 3.2 + y * 19) * Math.cos(angle * 1.8 - y * 8);
-    const roughness = 2.35 + wave * 0.045;
-    positions.set([Math.cos(angle) * radius * roughness, y * roughness, Math.sin(angle) * radius * roughness], i * 3);
-    const color = (wave > 0.68 || (y > 0.42 && Math.sin(angle * 5) > 0.15) ? ember : blue).clone();
-    color.multiplyScalar(0.55 + (i % 97) / 194);
-    colors.set([color.r, color.g, color.b], i * 3);
-  }
-  return makePointCloud(positions, colors, 0.038);
-}
-
-function createTravelPlanet(scale, blueColor, emberColor, ringColor) {
-  const group = new THREE.Group();
-  const particleSurface = createParticlePlanet(3200, blueColor, emberColor);
-  particleSurface.scale.setScalar(scale);
-  group.add(particleSurface);
-
-  const core = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(2.34, 3),
-    new THREE.MeshBasicMaterial({ color: blueColor, wireframe: true, transparent: true, opacity: 0.24 }),
-  );
-  core.scale.setScalar(scale);
-  group.add(core);
-
-  const atmosphere = new THREE.Mesh(
-    new THREE.SphereGeometry(2.30, 40, 40),
-    new THREE.MeshBasicMaterial({ color: blueColor, transparent: true, opacity: 0.12, side: THREE.BackSide }),
-  );
-  atmosphere.scale.setScalar(scale);
-  group.add(atmosphere);
-
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(3.18 * scale, 0.018, 5, 160),
-    new THREE.MeshBasicMaterial({ color: ringColor, transparent: true, opacity: 0.68 }),
-  );
-  ring.rotation.set(0.68, 0.18, -0.16);
-  group.add(ring);
-
-  const outerRing = new THREE.Mesh(
-    new THREE.TorusGeometry(3.48 * scale, 0.008, 4, 160),
-    new THREE.MeshBasicMaterial({ color: blueColor, transparent: true, opacity: 0.25 }),
-  );
-  outerRing.rotation.set(0.68, 0.18, -0.16);
-  group.add(outerRing);
-  return group;
-}
-
-function createParticleShip(count = 7600) {
-  const homes = new Float32Array(count * 3);
-  const scatter = new Float32Array(count * 3);
-  const streak = new Float32Array(count * 3);
-  const positions = new Float32Array(count * 3);
-  const colors = new Float32Array(count * 3);
-  const ice = new THREE.Color(0x9bdfff);
-  const steel = new THREE.Color(0x477fb5);
-  const ember = new THREE.Color(0xff6748);
-  let seed = 193;
-  const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-
-  // The ship faces -Z: a long cockpit nose, broad swept shoulders, and twin rear nacelles.
-  const wingPanels = [
-    [[-0.28, 0.02, -0.78], [-2.25, 0.04, 0.02], [-1.92, 0.02, 0.88], [-0.48, 0.03, 0.54]],
-    [[0.28, 0.02, -0.78], [2.25, 0.04, 0.02], [1.92, 0.02, 0.88], [0.48, 0.03, 0.54]],
-    [[-0.46, 0.03, 0.44], [-1.92, 0.02, 0.88], [-1.35, 0.03, 1.22], [-0.38, 0.04, 0.88]],
-    [[0.46, 0.03, 0.44], [1.92, 0.02, 0.88], [1.35, 0.03, 1.22], [0.38, 0.04, 0.88]],
-  ];
-  const sampleTriangle = (a, b, c) => {
-    const root = Math.sqrt(random());
-    const across = random();
-    return a.map((_, axis) => (
-      (1 - root) * a[axis] + root * (1 - across) * b[axis] + root * across * c[axis]
-    ));
-  };
-  const samplePanel = (panel) => random() < 0.5
-    ? sampleTriangle(panel[0], panel[1], panel[2])
-    : sampleTriangle(panel[0], panel[2], panel[3]);
-
-  for (let i = 0; i < count; i += 1) {
-    const section = random();
-    let x; let y; let z;
-    if (section < 0.42) {
-      // Tapered central fuselage with a pointed nose and a heavy rear engine deck.
-      const along = random();
-      const radius = 0.08 + Math.sin(along * Math.PI) * 0.31 + along * 0.08;
-      const angle = random() * Math.PI * 2;
-      x = Math.cos(angle) * radius;
-      y = Math.sin(angle) * radius * 0.56;
-      z = -1.92 + along * 3.18;
-    } else if (section < 0.73) {
-      [x, y, z] = samplePanel(wingPanels[Math.floor(random() * wingPanels.length)]);
-      y += (random() - 0.5) * 0.1;
-    } else if (section < 0.87) {
-      // Distinct twin engine pods and their armored housings.
-      const side = random() < 0.5 ? -1 : 1;
-      const along = random();
-      const angle = random() * Math.PI * 2;
-      const radius = 0.20 + (random() - 0.5) * 0.05;
-      x = side * (0.68 + Math.cos(angle) * radius);
-      y = Math.sin(angle) * radius;
-      z = 0.16 + along * 1.3;
-    } else if (section < 0.94) {
-      // Raised canopy and forward cockpit frame.
-      const along = random();
-      const angle = random() * Math.PI * 2;
-      x = Math.cos(angle) * (0.17 + along * 0.04);
-      y = 0.16 + Math.sin(angle) * 0.12;
-      z = -1.12 + along * 0.78;
-    } else {
-      // Vertical stabilizers and small outer armor fins.
-      const side = random() < 0.5 ? -1 : 1;
-      const along = Math.sqrt(random());
-      x = side * (0.43 + along * 0.56);
-      y = 0.06 + along * 0.42;
-      z = 0.48 + along * 0.42;
-    }
-
-    const offset = i * 3;
-    homes.set([x, y, z], offset);
-    const curl = Math.sin(i * 0.19 + z * 2.2) * 0.2;
-    scatter.set([
-      (x * 0.7 + curl + (random() - 0.5) * 0.68) * 1.85,
-      (y * 0.8 + (random() - 0.5) * 0.78) * 1.85,
-      random() * 1.45 + (z > 0.55 ? 0.7 : -0.18),
-    ], offset);
-    // During breakup, particles stream behind the ship with a narrow cross-section.
-    streak.set([(random() - 0.5) * 1.35, (random() - 0.5) * 0.58, 3.2 + random() * 5.2], offset);
-    positions.set([x + scatter[offset], y + scatter[offset + 1], z + scatter[offset + 2]], offset);
-    const engineGlow = z > 0.9 && Math.abs(x) > 0.4;
-    const color = (engineGlow && random() > 0.26 ? ember : (random() > 0.48 ? ice : steel)).clone();
-    color.multiplyScalar(0.78 + random() * 0.48);
-    colors.set([color.r, color.g, color.b], offset);
-  }
-
-  const group = new THREE.Group();
-  const frame = new THREE.Group();
-  const hullMaterial = new THREE.MeshBasicMaterial({ color: 0x376f9d, transparent: true, opacity: 0.86, side: THREE.DoubleSide });
-  const hullOutlineMaterial = new THREE.LineBasicMaterial({ color: 0x9bdfff, transparent: true, opacity: 0.78 });
-  const hull = new THREE.Mesh(
-    new THREE.ConeGeometry(0.42, 3.75, 9, 1, true),
-    hullMaterial,
-  );
-  hull.rotation.x = -Math.PI / 2;
-  frame.add(hull);
-  const hullOutline = new THREE.LineSegments(new THREE.EdgesGeometry(hull.geometry, 14), hullOutlineMaterial);
-  hullOutline.rotation.copy(hull.rotation);
-  frame.add(hullOutline);
-
-  const wingGeometry = new THREE.BufferGeometry();
-  wingGeometry.setAttribute("position", new THREE.Float32BufferAttribute(wingPanels.flat(2), 3));
-  wingGeometry.setIndex([
-    0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7,
-    8, 9, 10, 8, 10, 11, 12, 13, 14, 12, 14, 15,
-  ]);
-  wingGeometry.computeVertexNormals();
-  frame.add(new THREE.Mesh(wingGeometry, new THREE.MeshBasicMaterial({
-    color: 0x28577d, side: THREE.DoubleSide, transparent: true, opacity: 0.88,
-  })));
-
-  const wingEdgePositions = [];
-  wingPanels.forEach((panel) => {
-    for (let edge = 0; edge < panel.length; edge += 1) {
-      wingEdgePositions.push(...panel[edge], ...panel[(edge + 1) % panel.length]);
-    }
-  });
-  const wingEdges = new THREE.BufferGeometry();
-  wingEdges.setAttribute("position", new THREE.Float32BufferAttribute(wingEdgePositions, 3));
-  frame.add(new THREE.LineSegments(wingEdges, new THREE.LineBasicMaterial({
-    color: 0xff795c, transparent: true, opacity: 0.9,
-  })));
-
-  const canopy = new THREE.Mesh(
-    new THREE.SphereGeometry(0.23, 16, 10),
-    new THREE.MeshBasicMaterial({ color: 0x9be5ff, transparent: true, opacity: 0.98 }),
-  );
-  canopy.scale.set(0.76, 0.5, 1.7);
-  canopy.position.set(0, 0.19, -0.76);
-  frame.add(canopy);
-  const canopyRim = new THREE.Mesh(
-    new THREE.SphereGeometry(0.24, 12, 8),
-    new THREE.MeshBasicMaterial({ color: 0xff795c, wireframe: true, transparent: true, opacity: 0.9 }),
-  );
-  canopyRim.scale.copy(canopy.scale);
-  canopyRim.position.copy(canopy.position);
-  frame.add(canopyRim);
-
-  [-1, 1].forEach((side) => {
-    const nacelle = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.2, 0.25, 1.3, 9, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0x24445f, transparent: true, opacity: 0.98, side: THREE.DoubleSide }),
-    );
-    nacelle.rotation.x = -Math.PI / 2;
-    nacelle.position.set(side * 0.68, 0, 0.78);
-    frame.add(nacelle);
-
-    const intake = new THREE.Mesh(
-      new THREE.TorusGeometry(0.2, 0.045, 6, 16),
-      new THREE.MeshBasicMaterial({ color: 0x9bdfff, transparent: true, opacity: 0.95 }),
-    );
-    intake.position.set(side * 0.68, 0, 0.12);
-    frame.add(intake);
-
-    const exhaust = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.12, 0.2, 0.18, 8, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xff6748, transparent: true, opacity: 0.98, side: THREE.DoubleSide }),
-    );
-    exhaust.rotation.x = -Math.PI / 2;
-    exhaust.position.set(side * 0.68, 0, 1.5);
-    frame.add(exhaust);
-  });
-
-  const dorsalSpine = new THREE.Mesh(
-    new THREE.BoxGeometry(0.16, 0.16, 1.6),
-    new THREE.MeshBasicMaterial({ color: 0xff795c, transparent: true, opacity: 0.86 }),
-  );
-  dorsalSpine.position.set(0, 0.14, 0.02);
-  frame.add(dorsalSpine);
-  group.add(frame);
-  group.scale.setScalar(0.64);
-
-  const shipPoints = makePointCloud(positions, colors, 0.033);
-  shipPoints.material.opacity = 0;
-  shipPoints.material.blending = THREE.AdditiveBlending;
-  shipPoints.material.depthWrite = false;
-  shipPoints.frustumCulled = false;
-  group.add(shipPoints);
-
-  const wakeCount = 1200;
-  const wakePositions = new Float32Array(wakeCount * 3);
-  const wakeColors = new Float32Array(wakeCount * 3);
-  for (let i = 0; i < wakeCount; i += 1) {
-    const engineSide = i % 2 === 0 ? -1 : 1;
-    const t = Math.floor(i / 2) / (wakeCount / 2 - 1);
-    const angle = t * Math.PI * 22;
-    const radius = 0.025 + t * 0.16;
-    wakePositions.set([
-      engineSide * 0.68 + Math.cos(angle) * radius,
-      Math.sin(angle) * radius * 0.62,
-      1.52 + t * 4.55,
-    ], i * 3);
-    const color = ice.clone().lerp(ember, Math.pow(t, 1.5) * 0.84);
-    color.multiplyScalar(1 - t * 0.52);
-    wakeColors.set([color.r, color.g, color.b], i * 3);
-  }
-  const wakePoints = makePointCloud(wakePositions, wakeColors, 0.026);
-  wakePoints.material.opacity = 0;
-  wakePoints.material.blending = THREE.AdditiveBlending;
-  wakePoints.frustumCulled = false;
-  wakePoints.renderOrder = 2;
-  group.add(wakePoints);
-
-  return { group, frame, shipPoints, wakePoints, homes, scatter, streak, positions };
-}
 function setSceneOpacity(root, amount) {
   root.traverse((item) => {
     if (!item.material) return;
@@ -466,47 +191,13 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
   keyLight.position.set(-3, 5, 6);
   scene.add(keyLight);
 
-  const starfield = createStars(window.innerWidth < 720 ? 1500 : 3000);
+  const starfield = createStars(window.innerWidth < 720 ? 350 : 750);
   scene.add(starfield.points);
 
-  const loopGroup = new THREE.Group();
-  const loopGeometry = new THREE.TorusGeometry(4.5, 0.012, 4, 120);
-  const loopMaterial = new THREE.MeshBasicMaterial({ color: 0xff5034, transparent: true, opacity: 0.38 });
-  for (let i = 0; i < 12; i += 1) {
-    const ring = new THREE.Mesh(loopGeometry, loopMaterial);
-    const angle = i * 0.72;
-    ring.position.set(Math.sin(angle) * 1.2, Math.cos(angle * 0.7) * 0.7, -i * 5.5);
-    ring.rotation.set(angle * 0.18, angle * 0.12, angle);
-    ring.scale.setScalar(0.8 + (i % 3) * 0.16);
-    loopGroup.add(ring);
-  }
-  scene.add(loopGroup);
-
-  const worldSpecs = [
-    { x: 2.7, y: 0.15, z: -12.5, size: 1.0, blue: 0x78bfff, ember: 0xff6347, ring: 0xff6748, start: 0.06, end: 0.34 },
-    { x: -2.65, y: 0.35, z: -25.5, size: 0.82, blue: 0x8ad8ff, ember: 0xff8b53, ring: 0x88d7ff, start: 0.27, end: 0.52 },
-    { x: 1.9, y: -0.25, z: -36.7, size: 1.1, blue: 0x728fff, ember: 0xff6848, ring: 0xff7152, start: 0.45, end: 0.70 },
-    { x: -1.95, y: 0.45, z: -47.8, size: 0.76, blue: 0x75d4cc, ember: 0xffb35e, ring: 0x83d7cf, start: 0.62, end: 0.89 },
-    { x: 2.35, y: 0.1, z: -57.8, size: 1.04, blue: 0x9ab7ff, ember: 0xff6848, ring: 0xff7352, start: 0.78, end: 1.04 },
-  ];
-  const worlds = worldSpecs.map((spec, index) => {
-    const group = createTravelPlanet(spec.size, spec.blue, spec.ember, spec.ring);
-    group.position.set(spec.x, spec.y, spec.z);
-    group.rotation.set(0.12 * (index % 2), 0, 0.1 * index);
-    scene.add(group);
-    return { group, spec };
-  });
-
-  // Four short, scroll-scrubbed appearances keep the ship in the active camera view.
-  const travelWindows = [
-    { start: 0.25, end: 0.34 },
-    { start: 0.43, end: 0.52 },
-    { start: 0.61, end: 0.70 },
-    { start: 0.78, end: 0.88 },
-  ];
-
-  const ship = createParticleShip();
-  scene.add(ship.group);
+  const ship = createParticleSpacecraft(window.innerWidth < 720);
+  // Camera-relative staging preserves a readable silhouette at every viewport.
+  camera.add(ship.points);
+  scene.add(camera);
 
   const avatarStage = new THREE.Group();
   avatarStage.position.set(0, -1.8, -55.4);
@@ -596,13 +287,13 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     uniforms.aspect.value = width / Math.max(height, 1);
   };
 
-  const draw = (progress, pointer = { x: 0, y: 0 }, time = 0) => {
+  const draw = (progress, pointer = { x: 0, y: 0 }, time = 0, reducedMotion = false) => {
     const p = THREE.MathUtils.clamp(progress, 0, 1);
     uniforms.progress.value = p;
     uniforms.pointer.value.set(pointer.x, pointer.y);
     uniforms.time.value = time;
 
-    const pose = cameraAt(p);
+    const pose = cameraAt(reducedMotion ? 0 : p);
     camera.position.copy(pose.position);
     camera.position.x += pointer.x * 0.18;
     camera.position.y += pointer.y * 0.12;
@@ -612,74 +303,23 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     camera.rotateZ(pose.roll + pointer.x * 0.003);
 
     starfield.points.rotation.z = -p * 0.28;
-    loopGroup.rotation.z = p * 0.8;
-    worlds.forEach(({ group, spec }, index) => {
-      group.rotation.y = p * (index % 2 === 0 ? 0.34 : -0.3) + time * 0.012;
-      group.rotation.x = 0.08 * Math.sin(time * 0.12 + index);
-      group.position.y = spec.y + Math.sin(p * Math.PI * 4 + index * 1.3) * 0.12;
-      setSceneOpacity(group, smoothWindow(p, spec.start, spec.end, 0.06));
-    });
+    const compact = camera.aspect < 1;
+    const shipPose = spacecraftPose(p, compact, reducedMotion);
+    const distance = 10;
+    const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * distance;
+    const halfWidth = halfHeight * camera.aspect;
+    ship.points.position.set(shipPose.x * halfWidth, shipPose.y * halfHeight, -distance);
+    ship.points.rotation.set(shipPose.pitch, shipPose.yaw, shipPose.roll, "YXZ");
+    // Size is a fraction of the available half-width; cap portrait height too.
+    const scale = Math.min(halfWidth * shipPose.size / 2.5, halfHeight * 0.55);
+    ship.points.scale.setScalar(scale);
+    ship.material.uniforms.dispersion.value = shipPose.scatter;
+    ship.material.uniforms.opacity.value = shipPose.opacity * 0.82;
+    ship.material.uniforms.pointSize.value = renderer.getPixelRatio() * (compact ? 1.15 : 1.35);
+    ship.points.visible = shipPose.opacity > 0;
 
-    const activeLeg = travelWindows.find(({ start, end }) => p >= start && p <= end);
-    if (activeLeg) {
-      const local = THREE.MathUtils.clamp((p - activeLeg.start) / (activeLeg.end - activeLeg.start), 0, 1);
-      const formed = THREE.MathUtils.smoothstep(local, 0.04, 0.30);
-      const turn = THREE.MathUtils.smoothstep(local, 0.30, 0.58);
-      const pass = THREE.MathUtils.smoothstep(local, 0.52, 0.78);
-      const dissolved = THREE.MathUtils.smoothstep(local, 0.70, 0.96);
-      const fadeIn = THREE.MathUtils.smoothstep(local, 0.0, 0.07);
-      const visibility = fadeIn * (1 - THREE.MathUtils.smoothstep(local, 0.94, 1.0));
-      const scatterAmount = (1 - formed) * 0.52 + dissolved * 0.76;
-
-      const pointCount = ship.homes.length / 3;
-      for (let point = 0; point < pointCount; point += 1) {
-        const offset = point * 3;
-        const flutter = Math.sin(time * 2.4 + point * 0.11) * 0.012 * formed * (1 - dissolved);
-        const trail = Math.pow(dissolved, 1.25);
-        ship.positions[offset] = ship.homes[offset] + ship.scatter[offset] * scatterAmount + ship.streak[offset] * trail + flutter;
-        ship.positions[offset + 1] = ship.homes[offset + 1] + ship.scatter[offset + 1] * scatterAmount + ship.streak[offset + 1] * trail + flutter;
-        ship.positions[offset + 2] = ship.homes[offset + 2] + ship.scatter[offset + 2] * scatterAmount + ship.streak[offset + 2] * trail;
-      }
-      ship.shipPoints.geometry.attributes.position.needsUpdate = true;
-      ship.shipPoints.material.opacity = visibility * (1 - dissolved) * 0.96;
-      ship.wakePoints.material.opacity = visibility * formed * (1 - dissolved) * 0.72;
-      setSceneOpacity(ship.frame, visibility * (0.22 + formed * 0.78) * (1 - dissolved));
-
-      // Keep the ship in front of the camera: it assembles at distance, approaches,
-      // turns toward a diagonal fly-by, then recedes as the particle trail disperses.
-      camera.updateMatrixWorld(true);
-      const forward = camera.getWorldDirection(new THREE.Vector3()).normalize();
-      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize();
-      const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).normalize();
-      const approach = THREE.MathUtils.smoothstep(local, 0.02, 0.58);
-      const recede = THREE.MathUtils.smoothstep(local, 0.58, 0.92);
-      // A small camera dolly makes the approach read as a push-in, then eases back.
-      camera.position.addScaledVector(forward, approach * (1 - recede * 0.45) * 0.72);
-      camera.updateMatrixWorld(true);
-      const distance = THREE.MathUtils.lerp(18, 3.6, approach) + recede * 7.5;
-      const lateral = THREE.MathUtils.lerp(-1.35, 2.35, THREE.MathUtils.smoothstep(local, 0.12, 0.88));
-      const vertical = THREE.MathUtils.lerp(-0.85, 1.4, THREE.MathUtils.smoothstep(local, 0.14, 0.86));
-      ship.group.position.copy(camera.position)
-        .addScaledVector(forward, distance)
-        .addScaledVector(right, lateral)
-        .addScaledVector(up, vertical);
-
-      const passHeading = new THREE.Vector3()
-        .addScaledVector(right, 0.40)
-        .addScaledVector(up, 0.25)
-        .addScaledVector(forward, -0.88)
-        .normalize();
-      const heading = forward.clone().negate().lerp(passHeading, turn).normalize();
-      ship.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), heading);
-      ship.group.rotateZ(-0.28 * Math.sin(pass * Math.PI));
-      const size = THREE.MathUtils.lerp(0.62, 1.2, approach) * (1 - recede * 0.28);
-      ship.group.scale.setScalar(0.64 * size);
-    } else {
-      ship.shipPoints.material.opacity = 0;
-      ship.wakePoints.material.opacity = 0;
-      setSceneOpacity(ship.frame, 0);
-    }
-
+    avatarStage.visible = p > 0.90;
+    portraitPlane.visible = p > 0.91;
     avatarStage.rotation.y = -0.12 + Math.sin(p * 4) * 0.1;
     setSceneOpacity(avatarStage, smoothWindow(p, 0.90, 1.04, 0.05));
     const delta = previousAnimationTime ? Math.min(0.05, Math.max(0, time - previousAnimationTime)) : 0;

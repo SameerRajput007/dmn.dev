@@ -108,3 +108,15 @@ Keep contact destinations and social links in one source file. Do not duplicate 
 ## Deployment
 
 Deployment target and custom domain are open decisions. Before launch, configure a production build, environment-specific metadata, redirects for SPA routes if any, secure headers, asset caching, and a rollback path. Keep preview deployments separate from production indexing.
+
+## Particle spacecraft implementation — 2026-11-13
+
+`src/scene/particleSpacecraft.js` owns seeded hull surface sampling, a pure normalized
+scroll-to-pose function, and the GPU dispersion/round-point shaders. Desktop samples
+42,000 points; initial narrow viewports use 16,000. The ship has no opaque mesh and
+requires no downloaded model or texture. Geometry is allocated once; formation and
+dispersion update shader uniforms instead of rewriting particle buffers each frame.
+The camera-relative ship keeps a bounded screen footprint through resize. WorldScene
+renders the scroll-scrubbed ship on demand; only the closing animated avatar needs
+an idle requestAnimationFrame loop. All GPU geometry and materials are disposed by
+the existing scene lifecycle. The context-loss poster and semantic DOM remain.

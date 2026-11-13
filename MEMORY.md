@@ -68,3 +68,17 @@ Existing assets and code may be considered after inspection. Do not assume every
 - User clarified that the initial pass was too basic and then asked to complete the remaining files and site foundation before refining it together. Current implementation now includes the loop corridor, particle field, portrait sequence, model, printable resume, and mailto contact form. Future creative iteration should build from this complete baseline.
 
 - The project chapter now contains a working Task Manager mini-demo with browser-only persistence. The site also has a persistent dark/light toggle, a printable resume profile, and a mailto contact form.
+
+## Spacecraft reference revision — 2026-11-13
+
+- User supplied a Star Atlas recording and a screenshot of the current site, then
+  explicitly asked to change `SameerRajput007/dmn.dev` to match the reference's ship
+  formation, shape, appearance and movement throughout the portfolio.
+- Replaced solid cone/flat-wing ship plus loose particle cloud with an original
+  curved surface-sampled spacecraft. Removed oversized rings and wireframe worlds.
+- Added continuous formation/approach/banking/dispersion, a mobile composition,
+  fixed reduced-motion pose and on-demand rendering outside the closing avatar.
+- This is a reference-driven reconstruction; the exact source model is not present
+  in the repository. No third-party model, source, branding or artwork was imported.
+- Implementation is on `codex/particle-spacecraft`; production publishing remains
+  separate from this review branch.

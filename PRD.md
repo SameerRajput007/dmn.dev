@@ -97,3 +97,13 @@ The final chapter should bring the human portrait and contact message together, 
 ## Open inputs
 
 Before final content launch, confirm the real project list and URLs, resume file, contact email, social profiles, final portrait/avatar assets, domain, and hosting target.
+
+## Spacecraft acceptance direction — 2026-11-13
+
+Use the user's supplied screen recording as the spacecraft visual target: recognizable
+curved spacecraft geometry made of fine particles, cool-to-warm color variation,
+formation from distance, approach and rotation with scroll, and dispersal. Keep the
+ship present through the main journey, preserve readable portfolio content, and
+support reverse scroll, narrow screens, reduced motion, and WebGL fallback. The
+implementation uses an original procedural hull; source-model parity needs visual
+review against the recording rather than an assertion of exact duplication.
