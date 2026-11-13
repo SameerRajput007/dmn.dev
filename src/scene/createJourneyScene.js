@@ -653,6 +653,9 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).normalize();
       const approach = THREE.MathUtils.smoothstep(local, 0.02, 0.58);
       const recede = THREE.MathUtils.smoothstep(local, 0.58, 0.92);
+      // A small camera dolly makes the approach read as a push-in, then eases back.
+      camera.position.addScaledVector(forward, approach * (1 - recede * 0.45) * 0.72);
+      camera.updateMatrixWorld(true);
       const distance = THREE.MathUtils.lerp(18, 3.6, approach) + recede * 7.5;
       const lateral = THREE.MathUtils.lerp(-1.35, 2.35, THREE.MathUtils.smoothstep(local, 0.12, 0.88));
       const vertical = THREE.MathUtils.lerp(-0.85, 1.4, THREE.MathUtils.smoothstep(local, 0.14, 0.86));
