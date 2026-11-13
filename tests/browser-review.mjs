@@ -25,7 +25,7 @@ try {
     }, p);
     await page.waitForTimeout(700);
   };
-  for (const p of [0.07, 0.25, 0.5, 0.7, 0.8, 0.25]) {
+  for (const p of [0.07, 0.163, 0.209, 0.272, 0.29, 0.5, 0.7, 0.209]) {
     await scrollTo(p);
     await page.screenshot({ path: `${output}/desktop-${p}.png` });
   }

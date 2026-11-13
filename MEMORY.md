@@ -90,3 +90,14 @@ the original stars (count, size, opacity), planets, wireframes, atmospheres, orb
 rings, background CSS, camera motion and background animation from commit 946b458.
 The new particle spacecraft is retained. Preserve all surrounding visuals in future
 spacecraft refinements unless explicitly requested otherwise.
+
+## Jet silhouette and fly-by revision — 2026-11-13
+
+The user found the rounded particle hull too drone-like and requested a closer
+study of the supplied video's jet shape, formation, camera angle, size growth and
+dispersion. Re-examined quarter-second frames, including the small arrival,
+three-quarter view, close pass and breakup. Replaced the rounded hull with an
+original swept-wing jet and replaced the restrained scale animation with a full
+depth approach, bank and nose-to-tail particle release. Three flight windows cover
+the main journey. Background scene code and CSS were compared to 4d360d0 and
+verified unchanged apart from the spacecraft draw block.

@@ -113,9 +113,16 @@ Deployment target and custom domain are open decisions. Before launch, configure
 
 `src/scene/particleSpacecraft.js` owns seeded hull surface sampling, a pure normalized
 scroll-to-pose function, and the GPU dispersion/round-point shaders. Desktop samples
-42,000 points; initial narrow viewports use 16,000. The ship has no opaque mesh and
+60,000 points; initial narrow viewports use 24,000. The ship has no opaque mesh and
 requires no downloaded model or texture. Geometry is allocated once; formation and
 dispersion update shader uniforms instead of rewriting particle buffers each frame.
-The camera-relative ship keeps a bounded screen footprint through resize. WorldScene
+The camera-relative ship moves through depth at a fixed model scale. Its close
+pass deliberately grows beyond the viewport before dispersion; mobile reduces
+the closest approach. The world camera and surrounding scene remain unchanged. WorldScene
 retains its original animation loop for background planet motion and the avatar. All GPU geometry and materials are disposed by
 the existing scene lifecycle. The context-loss poster and semantic DOM remain.
+
+The flight controller maps three scroll windows to monotone cubic pose keyframes.
+Position, distance and viewing angle are reversible, with no elapsed-time state.
+GPU formation and a nose-to-tail release wave drive the particle breakup. Point
+size responds to perspective distance and remains capped for legibility.

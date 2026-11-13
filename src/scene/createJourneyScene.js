@@ -431,17 +431,20 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
 
     const compact = camera.aspect < 1;
     const shipPose = spacecraftPose(p, compact, reducedMotion);
-    const distance = 10;
+    const distance = shipPose.distance;
     const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * distance;
     const halfWidth = halfHeight * camera.aspect;
     ship.points.position.set(shipPose.x * halfWidth, shipPose.y * halfHeight, -distance);
-    ship.points.rotation.set(shipPose.pitch, shipPose.yaw, shipPose.roll, "YXZ");
-    // Size is a fraction of the available half-width; cap portrait height too.
-    const scale = Math.min(halfWidth * shipPose.size / 2.5, halfHeight * 0.55);
-    ship.points.scale.setScalar(scale);
-    ship.material.uniforms.dispersion.value = shipPose.scatter;
-    ship.material.uniforms.opacity.value = shipPose.opacity * 0.82;
-    ship.material.uniforms.pointSize.value = renderer.getPixelRatio() * (compact ? 1.15 : 1.35);
+    ship.points.rotation.set(shipPose.pitch, shipPose.yaw, shipPose.roll, "ZXY");
+    // A fixed model moves through depth. Remove the old viewport size cap so
+    // the close fly-by can grow beyond the frame before the hull breaks apart.
+    // Compensate the existing world-camera FOV without changing its choreography.
+    const scale = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.tan(THREE.MathUtils.degToRad(45 / 2));
+    ship.points.scale.setScalar(scale * (compact ? 0.58 : 1.2));
+    ship.material.uniforms.formation.value = shipPose.formation;
+    ship.material.uniforms.breakup.value = shipPose.breakup;
+    ship.material.uniforms.opacity.value = shipPose.opacity;
+    ship.material.uniforms.pixelRatio.value = renderer.getPixelRatio();
     ship.points.visible = shipPose.opacity > 0;
 
     avatarStage.rotation.y = -0.12 + Math.sin(p * 4) * 0.1;

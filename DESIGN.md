@@ -74,12 +74,19 @@ The composition and chapter count may be revised after asset review and responsi
 
 ## Spacecraft refinement — 2026-11-13
 
-The supplied seven-second screen recording is the visual target for the spacecraft:
-a fine, translucent surface point cloud, a broad curved hull with articulated rails
-and short fins, blue-to-red/gold coloring, distant formation, a growing three-quarter
-approach, and dispersion. Only the previous opaque triangular-wing spacecraft is replaced. The original
-starfield, orbit rings, particle planets, wireframes and background colors remain. The new procedural hull is original geometry;
-it is not the source model from Star Atlas, and pixel-identical parity is not claimed.
-The ship holds beside the content, crosses above it at a smaller scale before the
-right-aligned chapters, and disperses before the closing portrait. On narrow screens
-it occupies the lower visual area. Reduced motion uses a fixed formed pose.
+The supplied seven-second recording is the visual target. The revised spacecraft
+has a pointed nose, swept wings, raised cockpit, twin engine housings, canted tail
+fins and forward spars. Fine translucent particles define its surfaces. Cool blue
+upper surfaces shift through violet and red toward gold at the nose.
+
+A complete flight starts as a distant speck at the upper-left, arcs toward the
+center, banks into a top/side view, approaches until it grows beyond the frame,
+and breaks into particles progressively from nose to tail. It no longer remains
+at a fixed distance with a modest scale change. Three full flights span the main
+portfolio journey. Mobile reduces the closest pass; reduced motion holds a static
+formed jet. Existing content remains in the DOM above the canvas.
+
+Only the spacecraft changes. Preserve the original stars, orbit rings, particle
+planets, wireframes, atmospheres, colors and background camera choreography.
+The procedural jet is original geometry, not the reference site's source model;
+visual parity is subject to review against the recording.

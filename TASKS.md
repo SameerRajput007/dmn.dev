@@ -96,3 +96,21 @@ This is a living checklist. Mark work complete only after the result is present 
 Background restoration verified with lint, all 3 unit tests, production build, and
 the Chromium browser review suite. Screenshot previews now show the original
 background with the new spacecraft.
+
+## Jet and flight refinement verification — 2026-11-13
+
+- [x] Re-examine the supplied recording at quarter-second intervals, including
+  small arrival, formation, three-quarter bank, close pass and particle breakup.
+- [x] Replace the rounded hull with a pointed-nose jet, swept wings, cockpit,
+  engine housings, forward spars and twin canted tail fins.
+- [x] Replace fixed-distance scaling with a perspective approach from distance,
+  including a frame-filling close pass and progressive nose-to-tail dispersion.
+- [x] Use continuous interpolation through flight poses; verify reverse scroll,
+  direct jumps, all three flight windows and a fixed reduced-motion pose.
+- [x] Lint, all 4 unit tests, production build and Chromium browser suite pass.
+- [x] Compare source against 4d360d0: background scene code and CSS are identical;
+  only the spacecraft draw block and its module changed in the scene.
+- [x] Update desktop, mobile and close-pass preview screenshots.
+- The existing Three.js chunk warning remains (~596 kB / 154 kB gzip).
+- Exact source-model parity, Safari/Firefox and physical mobile GPU performance
+  remain outside the verification performed here.

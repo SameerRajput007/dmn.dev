@@ -110,3 +110,8 @@ review against the recording rather than an assertion of exact duplication.
 
 Scope clarification: only the spacecraft changes. Preserve the original starfield,
 planets, orbit rings, wireframes, atmospheres, colors and background choreography.
+
+Spacecraft follow-up: the silhouette must read as a jet (pointed nose, cockpit,
+swept wings and tail fins). The approach must grow from a distant speck to a
+frame-filling close pass before the surface breaks into particles. A gently
+resized rounded hull does not satisfy this direction.
