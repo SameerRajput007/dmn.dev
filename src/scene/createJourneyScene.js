@@ -178,137 +178,176 @@ function createTravelPlanet(scale, blueColor, emberColor, ringColor) {
   return group;
 }
 
-function createParticleShip(count = 4200) {
+function createParticleShip(count = 7600) {
   const homes = new Float32Array(count * 3);
   const scatter = new Float32Array(count * 3);
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
-  const blue = new THREE.Color(0x93d9ff);
+  const ice = new THREE.Color(0x9bdfff);
+  const steel = new THREE.Color(0x477fb5);
   const ember = new THREE.Color(0xff6748);
   let seed = 193;
   const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
-  const wingTriangles = [
-    [[-0.28, 0, -0.72], [-2.3, 0, 0.82], [-0.36, 0, 1.18]],
-    [[0.28, 0, -0.72], [2.3, 0, 0.82], [0.36, 0, 1.18]],
+  // The ship faces -Z: a long cockpit nose, broad swept shoulders, and twin rear nacelles.
+  const wingPanels = [
+    [[-0.28, 0.02, -0.78], [-2.25, 0.04, 0.02], [-1.92, 0.02, 0.88], [-0.48, 0.03, 0.54]],
+    [[0.28, 0.02, -0.78], [2.25, 0.04, 0.02], [1.92, 0.02, 0.88], [0.48, 0.03, 0.54]],
+    [[-0.46, 0.03, 0.44], [-1.92, 0.02, 0.88], [-1.35, 0.03, 1.22], [-0.38, 0.04, 0.88]],
+    [[0.46, 0.03, 0.44], [1.92, 0.02, 0.88], [1.35, 0.03, 1.22], [0.38, 0.04, 0.88]],
   ];
-  const sampleTriangle = (triangle) => {
+  const sampleTriangle = (a, b, c) => {
     const root = Math.sqrt(random());
     const across = random();
-    return triangle[0].map((_, axis) => (
-      (1 - root) * triangle[0][axis]
-      + root * (1 - across) * triangle[1][axis]
-      + root * across * triangle[2][axis]
+    return a.map((_, axis) => (
+      (1 - root) * a[axis] + root * (1 - across) * b[axis] + root * across * c[axis]
     ));
   };
+  const samplePanel = (panel) => random() < 0.5
+    ? sampleTriangle(panel[0], panel[1], panel[2])
+    : sampleTriangle(panel[0], panel[2], panel[3]);
 
   for (let i = 0; i < count; i += 1) {
     const section = random();
     let x; let y; let z;
-    if (section < 0.56) {
-      const alongHull = random();
-      const hullWidth = 0.055 + Math.sin(alongHull * Math.PI) * 0.24;
+    if (section < 0.42) {
+      // Tapered central fuselage with a pointed nose and a heavy rear engine deck.
+      const along = random();
+      const radius = 0.08 + Math.sin(along * Math.PI) * 0.31 + along * 0.08;
       const angle = random() * Math.PI * 2;
-      x = Math.cos(angle) * hullWidth;
-      y = Math.sin(angle) * hullWidth * 0.54;
-      z = -1.75 + alongHull * 3.1;
-    } else if (section < 0.86) {
-      [x, y, z] = sampleTriangle(wingTriangles[Math.floor(random() * wingTriangles.length)]);
-      y += (random() - 0.5) * 0.11;
-    } else if (section < 0.95) {
-      const side = random() > 0.5 ? 1 : -1;
-      const alongEngine = random();
-      x = side * (0.34 + (random() - 0.5) * 0.18);
-      y = (random() - 0.5) * 0.18;
-      z = 0.72 + alongEngine * 0.92;
+      x = Math.cos(angle) * radius;
+      y = Math.sin(angle) * radius * 0.56;
+      z = -1.92 + along * 3.18;
+    } else if (section < 0.73) {
+      [x, y, z] = samplePanel(wingPanels[Math.floor(random() * wingPanels.length)]);
+      y += (random() - 0.5) * 0.1;
+    } else if (section < 0.87) {
+      // Distinct twin engine pods and their armored housings.
+      const side = random() < 0.5 ? -1 : 1;
+      const along = random();
+      const angle = random() * Math.PI * 2;
+      const radius = 0.20 + (random() - 0.5) * 0.05;
+      x = side * (0.68 + Math.cos(angle) * radius);
+      y = Math.sin(angle) * radius;
+      z = 0.16 + along * 1.3;
+    } else if (section < 0.94) {
+      // Raised canopy and forward cockpit frame.
+      const along = random();
+      const angle = random() * Math.PI * 2;
+      x = Math.cos(angle) * (0.17 + along * 0.04);
+      y = 0.16 + Math.sin(angle) * 0.12;
+      z = -1.12 + along * 0.78;
     } else {
-      const side = random() > 0.5 ? 1 : -1;
-      const alongFin = Math.sqrt(random());
-      x = side * (0.22 + alongFin * 0.58);
-      y = 0.08 + random() * 0.38;
-      z = 0.76 + alongFin * 0.22;
+      // Vertical stabilizers and small outer armor fins.
+      const side = random() < 0.5 ? -1 : 1;
+      const along = Math.sqrt(random());
+      x = side * (0.43 + along * 0.56);
+      y = 0.06 + along * 0.42;
+      z = 0.48 + along * 0.42;
     }
 
     const offset = i * 3;
     homes.set([x, y, z], offset);
-    const curl = Math.sin(i * 0.19 + z * 2.2) * 0.24;
+    const curl = Math.sin(i * 0.19 + z * 2.2) * 0.2;
     scatter.set([
-      (x * 0.7 + curl + (random() - 0.5) * 0.7) * 1.9,
-      (y * 0.8 + (random() - 0.5) * 0.85) * 1.9,
-      random() * 1.5 + (z > 0 ? 0.65 : -0.2),
+      (x * 0.7 + curl + (random() - 0.5) * 0.68) * 1.85,
+      (y * 0.8 + (random() - 0.5) * 0.78) * 1.85,
+      random() * 1.45 + (z > 0.55 ? 0.7 : -0.18),
     ], offset);
     positions.set([x + scatter[offset], y + scatter[offset + 1], z + scatter[offset + 2]], offset);
-    const color = (z > 0.8 && random() > 0.25 ? ember : blue).clone();
-    color.multiplyScalar(0.7 + random() * 0.55);
+    const engineGlow = z > 0.9 && Math.abs(x) > 0.4;
+    const color = (engineGlow && random() > 0.26 ? ember : (random() > 0.48 ? ice : steel)).clone();
+    color.multiplyScalar(0.78 + random() * 0.48);
     colors.set([color.r, color.g, color.b], offset);
   }
 
   const group = new THREE.Group();
   const frame = new THREE.Group();
+  const hullMaterial = new THREE.MeshBasicMaterial({ color: 0x376f9d, transparent: true, opacity: 0.86, side: THREE.DoubleSide });
+  const hullOutlineMaterial = new THREE.LineBasicMaterial({ color: 0x9bdfff, transparent: true, opacity: 0.78 });
   const hull = new THREE.Mesh(
-    new THREE.ConeGeometry(0.34, 3.4, 7, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0x347fac, transparent: true, opacity: 0.92, side: THREE.DoubleSide }),
+    new THREE.ConeGeometry(0.42, 3.75, 9, 1, true),
+    hullMaterial,
   );
   hull.rotation.x = -Math.PI / 2;
   frame.add(hull);
-
-  const hullOutline = new THREE.LineSegments(
-    new THREE.EdgesGeometry(hull.geometry, 18),
-    new THREE.LineBasicMaterial({ color: 0x92dcff, transparent: true, opacity: 0.72 }),
-  );
+  const hullOutline = new THREE.LineSegments(new THREE.EdgesGeometry(hull.geometry, 14), hullOutlineMaterial);
   hullOutline.rotation.copy(hull.rotation);
   frame.add(hullOutline);
 
-  const wingsGeometry = new THREE.BufferGeometry();
-  wingsGeometry.setAttribute("position", new THREE.Float32BufferAttribute(wingTriangles.flat(2), 3));
-  const wings = new THREE.Mesh(
-    wingsGeometry,
-    new THREE.MeshBasicMaterial({ color: 0x28638f, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }),
-  );
-  frame.add(wings);
+  const wingGeometry = new THREE.BufferGeometry();
+  wingGeometry.setAttribute("position", new THREE.Float32BufferAttribute(wingPanels.flat(2), 3));
+  wingGeometry.setIndex([
+    0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7,
+    8, 9, 10, 8, 10, 11, 12, 13, 14, 12, 14, 15,
+  ]);
+  wingGeometry.computeVertexNormals();
+  frame.add(new THREE.Mesh(wingGeometry, new THREE.MeshBasicMaterial({
+    color: 0x28577d, side: THREE.DoubleSide, transparent: true, opacity: 0.88,
+  })));
 
-  const wingLines = new THREE.BufferGeometry();
-  wingLines.setAttribute("position", new THREE.Float32BufferAttribute([
-    -0.28, 0, -0.72, -2.3, 0, 0.82, -2.3, 0, 0.82, -0.36, 0, 1.18, -0.36, 0, 1.18, -0.28, 0, -0.72,
-    0.28, 0, -0.72, 2.3, 0, 0.82, 2.3, 0, 0.82, 0.36, 0, 1.18, 0.36, 0, 1.18, 0.28, 0, -0.72,
-  ], 3));
-  frame.add(new THREE.LineSegments(wingLines, new THREE.LineBasicMaterial({ color: 0xff795c, transparent: true, opacity: 0.95 })));
+  const wingEdgePositions = [];
+  wingPanels.forEach((panel) => {
+    for (let edge = 0; edge < panel.length; edge += 1) {
+      wingEdgePositions.push(...panel[edge], ...panel[(edge + 1) % panel.length]);
+    }
+  });
+  const wingEdges = new THREE.BufferGeometry();
+  wingEdges.setAttribute("position", new THREE.Float32BufferAttribute(wingEdgePositions, 3));
+  frame.add(new THREE.LineSegments(wingEdges, new THREE.LineBasicMaterial({
+    color: 0xff795c, transparent: true, opacity: 0.9,
+  })));
 
   const canopy = new THREE.Mesh(
-    new THREE.SphereGeometry(0.24, 12, 8),
-    new THREE.MeshBasicMaterial({ color: 0x9be5ff, transparent: true, opacity: 0.96 }),
+    new THREE.SphereGeometry(0.23, 16, 10),
+    new THREE.MeshBasicMaterial({ color: 0x9be5ff, transparent: true, opacity: 0.98 }),
   );
-  canopy.scale.set(0.76, 0.56, 1.8);
-  canopy.position.set(0, 0.13, -0.55);
+  canopy.scale.set(0.76, 0.5, 1.7);
+  canopy.position.set(0, 0.19, -0.76);
   frame.add(canopy);
   const canopyRim = new THREE.Mesh(
-    new THREE.SphereGeometry(0.247, 12, 8),
-    new THREE.MeshBasicMaterial({ color: 0xff795c, wireframe: true, transparent: true, opacity: 0.86 }),
+    new THREE.SphereGeometry(0.24, 12, 8),
+    new THREE.MeshBasicMaterial({ color: 0xff795c, wireframe: true, transparent: true, opacity: 0.9 }),
   );
   canopyRim.scale.copy(canopy.scale);
   canopyRim.position.copy(canopy.position);
   frame.add(canopyRim);
 
   [-1, 1].forEach((side) => {
-    const engine = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.12, 0.17, 0.85, 7, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0x25445d, transparent: true, opacity: 0.98, side: THREE.DoubleSide }),
+    const nacelle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.2, 0.25, 1.3, 9, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x24445f, transparent: true, opacity: 0.98, side: THREE.DoubleSide }),
     );
-    engine.rotation.x = -Math.PI / 2;
-    engine.position.set(side * 0.39, 0, 1.14);
-    frame.add(engine);
+    nacelle.rotation.x = -Math.PI / 2;
+    nacelle.position.set(side * 0.68, 0, 0.78);
+    frame.add(nacelle);
 
-    const exhaustRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.14, 0.035, 5, 14),
-      new THREE.MeshBasicMaterial({ color: 0xff6848, transparent: true, opacity: 0.98 }),
+    const intake = new THREE.Mesh(
+      new THREE.TorusGeometry(0.2, 0.045, 6, 16),
+      new THREE.MeshBasicMaterial({ color: 0x9bdfff, transparent: true, opacity: 0.95 }),
     );
-    exhaustRing.position.set(side * 0.39, 0, 1.58);
-    frame.add(exhaustRing);
+    intake.position.set(side * 0.68, 0, 0.12);
+    frame.add(intake);
+
+    const exhaust = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.2, 0.18, 8, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xff6748, transparent: true, opacity: 0.98, side: THREE.DoubleSide }),
+    );
+    exhaust.rotation.x = -Math.PI / 2;
+    exhaust.position.set(side * 0.68, 0, 1.5);
+    frame.add(exhaust);
   });
+
+  const dorsalSpine = new THREE.Mesh(
+    new THREE.BoxGeometry(0.16, 0.16, 1.6),
+    new THREE.MeshBasicMaterial({ color: 0xff795c, transparent: true, opacity: 0.86 }),
+  );
+  dorsalSpine.position.set(0, 0.14, 0.02);
+  frame.add(dorsalSpine);
   group.add(frame);
   group.scale.setScalar(0.64);
 
-  const shipPoints = makePointCloud(positions, colors, 0.039);
+  const shipPoints = makePointCloud(positions, colors, 0.033);
   shipPoints.material.opacity = 0;
   shipPoints.material.blending = THREE.AdditiveBlending;
   shipPoints.material.depthWrite = false;
@@ -324,11 +363,11 @@ function createParticleShip(count = 4200) {
     const angle = t * Math.PI * 22;
     const radius = 0.025 + t * 0.16;
     wakePositions.set([
-      engineSide * 0.39 + Math.cos(angle) * radius,
+      engineSide * 0.68 + Math.cos(angle) * radius,
       Math.sin(angle) * radius * 0.62,
-      1.5 + t * 4.55,
+      1.52 + t * 4.55,
     ], i * 3);
-    const color = blue.clone().lerp(ember, Math.pow(t, 1.5) * 0.84);
+    const color = ice.clone().lerp(ember, Math.pow(t, 1.5) * 0.84);
     color.multiplyScalar(1 - t * 0.52);
     wakeColors.set([color.r, color.g, color.b], i * 3);
   }
@@ -341,7 +380,6 @@ function createParticleShip(count = 4200) {
 
   return { group, frame, shipPoints, wakePoints, homes, scatter, positions };
 }
-
 function setSceneOpacity(root, amount) {
   root.traverse((item) => {
     if (!item.material) return;
