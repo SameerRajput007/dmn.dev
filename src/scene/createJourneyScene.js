@@ -793,7 +793,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       if (group.userData.equinox) {
         const local=THREE.MathUtils.clamp((p-start)/(end-start),0,1);
         const travel=THREE.MathUtils.smoothstep(local,0,1);
-        group.position.x=spec.x+(reducedMotion?0:THREE.MathUtils.lerp(-0.5,1.8,travel));
+        group.position.x=spec.x-2.6+(reducedMotion?0:THREE.MathUtils.lerp(-0.9,-1.7,travel));
         group.position.z=spec.z+(reducedMotion?0:THREE.MathUtils.lerp(-4.5,4.0,travel));
         group.rotation.y=reducedMotion?0:THREE.MathUtils.lerp(-0.45,0.65,local)+time*.012;
         group.rotation.z=0.12;
