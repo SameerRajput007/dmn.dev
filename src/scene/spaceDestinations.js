@@ -209,11 +209,19 @@ export function createSpaceDestinations(compact = false) {
     saturn.visible=saturnAlpha>0;
     saturnMaterial.uniforms.alpha.value=saturnAlpha*0.82;
     const clock=reduced?0:performance.now()*0.001;
-    saturnMaterial.uniforms.clock.value=clock;
+    saturnMaterial.uniforms.clock.value=reduced?0:clock*0.12+THREE.MathUtils.clamp((progress-7.5/11)*11,0,1)*18;
     saturnMaterial.uniforms.light.value=document.documentElement.dataset.theme==='dark'?0:1;
-    saturn.position.set(aspect<1?0:3.2,0,-18);
-    saturn.scale.setScalar(aspect<1?1.0:2.15);
-    saturn.rotation.set(0.48,reduced?0.25:clock*0.035,-0.28);
+    // Follow the same smoothed journey progress as the spacecraft and camera.
+    const travel=THREE.MathUtils.clamp((progress-7.5/11)/(1/11),0,1);
+    const approach=THREE.MathUtils.smoothstep(travel,0,0.48);
+    const departure=THREE.MathUtils.smoothstep(travel,0.62,1);
+    const depth=reduced?24:THREE.MathUtils.lerp(42,24,approach)-departure*6;
+    const halfWidth=depth*Math.tan(51*Math.PI/360)*aspect;
+    const mobile=aspect<1;
+    saturn.position.set(mobile?0:-halfWidth*(reduced?0.48:0.34+0.14*approach+0.13*departure),mobile?depth*0.12:0,-depth);
+    const fit=Math.min(2.15,halfWidth*(mobile?0.78:0.37)/2.62);
+    saturn.scale.setScalar(fit*(reduced?1:0.72+0.28*approach+0.12*departure));
+    saturn.rotation.set(reduced?0.48:0.25+0.35*approach-0.16*departure,reduced?0.25:travel*1.8,-0.28);
     galaxy.visible=false;
     landmarks.forEach(planet=>{planet.visible=false;});
     const h=window(progress,0.89,0.91);
