@@ -30,9 +30,10 @@ void main(){
   vec2 d=screen-w.xy*aspect*1.175;
   float dist=length(d);
   float decay=exp(-age*2.1)*w.w;
-  float wave=sin(dist*38.-age*13.)*exp(-pow((dist-age*.36)*7.,2.));
-  float local=exp(-dist*dist*24.);
-  p+=(d/(dist+.035)*wave*.035+vec2(-d.y,d.x)*local*.8)*decay*(1.-travel);
+  float wave=sin(dist*72.-age*13.)*exp(-pow((dist-age*.14)*19.,2.));
+  float local=exp(-dist*dist*125.);
+  float brush=1.-smoothstep(.10,.23,dist);
+  p+=(d/(dist+.035)*wave*.022+vec2(-d.y,d.x)*local*.65)*decay*brush*(1.-travel);
  }
  p*=exp(-travel*5.5);
  vec2 photoUV=.5+p*.29;
