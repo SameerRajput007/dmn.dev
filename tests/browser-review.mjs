@@ -30,7 +30,7 @@ try {
     }, p);
     await page.waitForTimeout(700);
   };
-  for (const p of [0.07, 0.209, 0.272, 0.4214, 0.5186, 0.8236, 0.209]) {
+  for (const p of [0.07, 0.209, 0.272, 0.35, 0.4214, 0.5186, 0.8236, 0.209]) {
     await scrollTo(p);
     await page.screenshot({ path: `${output}/desktop-${p}.png` });
   }

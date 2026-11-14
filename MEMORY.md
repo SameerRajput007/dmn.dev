@@ -134,3 +134,12 @@ User explicitly wants the nose toward the viewer during the readable close view
 and depth fade. Both baked models have noses along -Z, so final yaw is -PI with
 zero pitch, roll and wrapper rotation. The approach converges to the center and
 holds that heading through disappearance. Depth focus and background are unchanged.
+
+## Shared space vista — 2026-11-14
+User authorized the first website station prototype and a shared space journey,
+with multiple planets visible together, a distant galaxy and black hole.
+Added an original sampled-particle ring station with central tower, spokes,
+docking arms and panel wings. Persistent distant landmarks share the camera view
+with gentle parallax. Journey scroll length grows 25%, preserving existing copy.
+The generated image was a mood reference, not a prebuilt 3D asset. This prototype
+uses procedural Three.js geometry and existing lifecycle disposal.

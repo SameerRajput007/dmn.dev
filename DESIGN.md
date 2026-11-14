@@ -100,3 +100,12 @@ Existing chapter selection, palette, background camera, geometry and CSS remain.
 Lint, eight regression tests and production build pass. The existing bundle
 warning remains. Reference behavior is reconstructed for the approved models;
 exact pixel parity with the original ship is not claimed.
+
+## Shared space vista — 2026-11-14
+User authorized the first website station prototype and a shared space journey,
+with multiple planets visible together, a distant galaxy and black hole.
+Added an original sampled-particle ring station with central tower, spokes,
+docking arms and panel wings. Persistent distant landmarks share the camera view
+with gentle parallax. Journey scroll length grows 25%, preserving existing copy.
+The generated image was a mood reference, not a prebuilt 3D asset. This prototype
+uses procedural Three.js geometry and existing lifecycle disposal.

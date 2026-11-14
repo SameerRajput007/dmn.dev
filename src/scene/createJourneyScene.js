@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createSpaceDestinations } from './spaceDestinations.js';
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createParticleSpacecraft, spacecraftPose } from "./particleSpacecraft.js";
 
@@ -303,6 +304,8 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
 
   const ship = createParticleSpacecraft(window.innerWidth < 720);
   camera.add(ship.group);
+  const destinations = createSpaceDestinations(window.innerWidth < 720);
+  camera.add(destinations.group);
   scene.add(camera);
 
   const avatarStage = new THREE.Group();
@@ -436,6 +439,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     // The ship owns its projection, dolly and depth focus. The world camera and
     // its background choreography remain untouched.
     ship.update(shipPose, camera.aspect, renderer.getPixelRatio());
+    destinations.update(p, camera.aspect, reducedMotion);
 
     avatarStage.rotation.y = -0.12 + Math.sin(p * 4) * 0.1;
     setSceneOpacity(avatarStage, smoothWindow(p, 0.90, 1.04, 0.05));

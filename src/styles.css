@@ -226,7 +226,7 @@ h2 em { color: rgba(245,242,237,.55); font-style: normal; }
 .journey {
   position: relative;
   z-index: 1;
-  height: calc(var(--beat-count) * 100svh);
+  height: calc(var(--beat-count) * 125svh);
   isolation: isolate;
 }
 .journey-stage {
