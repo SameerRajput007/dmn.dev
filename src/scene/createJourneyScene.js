@@ -266,19 +266,51 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
   const starfield = createStars(window.innerWidth < 720 ? 1500 : 3000);
   scene.add(starfield.points);
 
+  // Camera-relative dotted depth gates: scroll moves the viewer through
+  // concentric rings without changing the world camera or encounters.
   const loopGroup = new THREE.Group();
-  const loopGeometry = new THREE.TorusGeometry(4.5, 0.012, 4, 120);
-  const loopMaterial = new THREE.MeshBasicMaterial({ color: 0xff5034, transparent: true, opacity: 0.38 });
-  for (let i = 0; i < 12; i += 1) {
-    const ring = new THREE.Mesh(loopGeometry, loopMaterial);
-    const angle = i * 0.72;
-    ring.position.set(Math.sin(angle) * 1.2, Math.cos(angle * 0.7) * 0.7, -i * 5.5);
-    ring.rotation.set(angle * 0.18, angle * 0.12, angle);
-    ring.scale.setScalar(0.8 + (i % 3) * 0.16);
+  const loopCount = 7;
+  const loopSpacing = 5.5;
+  const loopDots = 104;
+  const loopPositions = new Float32Array(loopDots * 3);
+  for (let i = 0; i < loopDots; i++) {
+    const angle = i / loopDots * Math.PI * 2;
+    loopPositions.set([Math.cos(angle) * 4.5, Math.sin(angle) * 4.5, 0], i * 3);
+  }
+  const loopGeometry = new THREE.BufferGeometry();
+  loopGeometry.setAttribute("position", new THREE.BufferAttribute(loopPositions, 3));
+  for (let i = 0; i < loopCount; i++) {
+    const material = new THREE.ShaderMaterial({
+      uniforms: {
+        alpha: { value: 0 },
+        pixelRatio: { value: renderer.getPixelRatio() },
+        tint: { value: new THREE.Color(0xff5034) },
+      },
+      vertexShader: `
+        uniform float pixelRatio;
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = clamp(1.2 + 8.0 / max(1.0, -mv.z), 1.3, 3.0) * pixelRatio;
+        }
+      `,
+      fragmentShader: `
+        uniform float alpha;
+        uniform vec3 tint;
+        void main() {
+          float dotMask = 1.0 - smoothstep(0.22, 0.5, length(gl_PointCoord - 0.5));
+          gl_FragColor = vec4(tint, alpha * dotMask);
+          #include <colorspace_fragment>
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+    });
+    const ring = new THREE.Points(loopGeometry, material);
+    ring.frustumCulled = false;
     loopGroup.add(ring);
   }
-  scene.add(loopGroup);
-  loopGroup.visible = true;
+  camera.add(loopGroup);
   const debris = new THREE.Group();
   let rockSeed = 813;
   const rockRandom = () => { rockSeed = rockSeed * 16807 % 2147483647; return (rockSeed-1)/2147483646; };
@@ -448,7 +480,16 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     camera.rotateZ(pose.roll + pointer.x * 0.003);
 
     starfield.points.rotation.z = -p * 0.28;
-    loopGroup.rotation.z = p * 0.8;
+    const loopTravel = reducedMotion ? 0 : p * 52;
+    const loopSpan = loopCount * loopSpacing;
+    loopGroup.children.forEach((ring, i) => {
+      const depth = 1 + ((i * loopSpacing + 9 - loopTravel) % loopSpan + loopSpan) % loopSpan;
+      ring.position.z = -depth;
+      const near = THREE.MathUtils.smoothstep(depth, 2.5, 6);
+      const far = 1 - THREE.MathUtils.smoothstep(depth, 25, 36);
+      ring.material.uniforms.alpha.value = 0.46 * near * far;
+      ring.material.uniforms.pixelRatio.value = renderer.getPixelRatio();
+    });
     worlds.forEach(({ group, spec }, index) => {
       group.rotation.y = p * (index % 2 === 0 ? 0.34 : -0.3) + time * 0.012;
       group.rotation.x = 0.08 * Math.sin(time * 0.12 + index);
