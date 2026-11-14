@@ -79,24 +79,37 @@ export function createSpaceDestinations(compact = false) {
   }
   const accretion=makeCloud(disk,diskColors,0.06);hole.add(accretion);
   const shadow=new THREE.Mesh(new THREE.SphereGeometry(1.65,24,16),new THREE.MeshBasicMaterial({color:'#060914'}));hole.add(shadow);
+  const original = station.geometry.attributes.position.array.slice();
+  const window = (p,a,b) => THREE.MathUtils.smoothstep(p,a,a+(b-a)*0.2)*(1-THREE.MathUtils.smoothstep(p,b-(b-a)*0.2,b));
   const update=(progress,aspect,reduced)=>{
-    const t=THREE.MathUtils.clamp((progress-0.285)/0.14,0,1);
-    const visibility=THREE.MathUtils.smoothstep(t,0,0.18)*(1-THREE.MathUtils.smoothstep(t,0.78,1));
+    const t=THREE.MathUtils.clamp((progress-0.37)/0.05,0,1);
+    const visibility=window(progress,0.37,0.42);
     station.visible=visibility>0;
     station.material.opacity=visibility*0.8;
-    station.position.set(aspect<1?0:3,aspect<1?-1:0,-(reduced?19:32-20*t));
-    station.rotation.set(0.48,reduced?0.35:0.15+t*0.65,-0.22);
+    station.position.set(0,0,-(reduced?22:65-51*t));
+    station.rotation.set(0.85,0,0);
     station.scale.setScalar(aspect<1?0.58:1);
-    galaxy.position.set(aspect<1?-5:-13,9,-48);
-    galaxy.material.opacity=0.3*THREE.MathUtils.smoothstep(progress,0.02,0.12)*(1-THREE.MathUtils.smoothstep(progress,0.88,1));
+    if(station.visible){
+      const attr=station.geometry.attributes.position;
+      const scatter=reduced?0:THREE.MathUtils.smoothstep(t,0.70,1);
+      for(let i=0;i<attr.count;i++){
+        const j=i*3, spread=1+scatter*(0.4+0.8*Math.sin(i*12.9898)**2);
+        attr.setXYZ(i,original[j]*spread,original[j+1]*spread,original[j+2]*spread);
+      }
+      attr.needsUpdate=true;
+    }
+    const g=window(progress,0.70,0.73);
+    galaxy.visible=g>0;
+    galaxy.position.set(0,0,-30);
+    galaxy.material.opacity=g*0.65;
     galaxy.rotation.y=reduced?0:progress*0.22;
-    const vista=THREE.MathUtils.smoothstep(progress,0.02,0.12)*(1-THREE.MathUtils.smoothstep(progress,0.9,1));
-    landmarks.forEach(planet=>{planet.material.opacity=vista*0.42;});
-    accretion.material.opacity=vista*0.65;
-    hole.visible=vista>0.01;
-    // Small parallax keeps the distant vista shared across all chapters.
-    group.position.x=aspect<1?0:-progress*2;
-
+    landmarks.forEach(planet=>{planet.visible=false;});
+    const h=window(progress,0.89,0.91);
+    hole.visible=h>0;
+    hole.position.set(0,0,-15);
+    accretion.material.opacity=h*0.8;
+    shadow.visible=false;
+    group.position.x=0;
   };
   return {group,update};
 }
