@@ -138,9 +138,9 @@ export function createSpaceDestinations(compact = false) {
   }
   saturnGeometry.setAttribute('position',new THREE.BufferAttribute(params,3));
   const saturnMaterial = new THREE.ShaderMaterial({
-    uniforms: { clock:{value:0}, alpha:{value:0}, count:{value:coreCount}, pixelRatio:{value:Math.min(devicePixelRatio||1,2)}, light:{value:0} },
+    uniforms: { clock:{value:0}, alpha:{value:0}, count:{value:coreCount}, pixelRatio:{value:Math.min(devicePixelRatio||1,2)}, light:{value:0}, scatter:{value:0} },
     vertexShader: `
-      uniform float clock, count, pixelRatio;
+      uniform float clock, count, pixelRatio, scatter;
       varying float kind, brightness;
       void main(){
         kind=position.x;
@@ -162,6 +162,7 @@ export function createSpaceDestinations(compact = false) {
         float along=dot(c,ray), off=length(c-ray*along);
         float hit=radius*radius-off*off;
         bool hidden=kind<0.5 ? dot(v-c,ray)>0.0 : hit>0.0 && length(v)>along-sqrt(max(hit,0.0));
+        v += normalize(q+vec3(0.001))*scatter*radius*(0.5+fract(sin(u*9127.0)*43758.5453));
         gl_Position=hidden?vec4(2.0,2.0,2.0,1.0):projectionMatrix*vec4(v,1.0);
         gl_PointSize=hidden?0.0:clamp(38.0/max(1.0,-v.z),0.7,3.5)*pixelRatio;
       }`,
@@ -205,20 +206,21 @@ export function createSpaceDestinations(compact = false) {
       attr.needsUpdate=true;
     }
     // Replace the Field Notes spiral with Saturn; leave the earlier planet flyby intact.
-    const saturnAlpha=window(progress,7.5/11,8.5/11);
+    const saturnAlpha=window(progress,0.70,0.77);
     saturn.visible=saturnAlpha>0;
     saturnMaterial.uniforms.alpha.value=saturnAlpha*0.82;
     const clock=reduced?0:performance.now()*0.001;
-    saturnMaterial.uniforms.clock.value=reduced?0:clock*0.12+THREE.MathUtils.clamp((progress-7.5/11)*11,0,1)*18;
+    saturnMaterial.uniforms.clock.value=reduced?0:clock*0.12+THREE.MathUtils.clamp((progress-0.70)/0.07,0,1)*18;
     saturnMaterial.uniforms.light.value=document.documentElement.dataset.theme==='dark'?0:1;
     // Follow the same smoothed journey progress as the spacecraft and camera.
-    const travel=THREE.MathUtils.clamp((progress-7.5/11)/(1/11),0,1);
+    const travel=THREE.MathUtils.clamp((progress-0.70)/0.07,0,1);
     const approach=THREE.MathUtils.smoothstep(travel,0,0.48);
     const departure=THREE.MathUtils.smoothstep(travel,0.62,1);
+    saturnMaterial.uniforms.scatter.value=reduced?0:THREE.MathUtils.smoothstep(travel,0.70,1)*1.8;
     const depth=reduced?24:THREE.MathUtils.lerp(42,24,approach)-departure*6;
     const halfWidth=depth*Math.tan(51*Math.PI/360)*aspect;
     const mobile=aspect<1;
-    saturn.position.set(mobile?0:-halfWidth*(reduced?0.48:0.34+0.14*approach+0.13*departure),mobile?depth*0.12:0,-depth);
+    saturn.position.set(mobile?0:-halfWidth*(reduced?0.40:0.26+0.14*approach+0.13*departure),mobile?depth*0.12:0,-depth);
     const fit=Math.min(2.15,halfWidth*(mobile?0.78:0.37)/2.62);
     saturn.scale.setScalar(fit*(reduced?1:0.72+0.28*approach+0.12*departure));
     saturn.rotation.set(reduced?0.48:0.25+0.35*approach-0.16*departure,reduced?0.25:travel*1.8,-0.28);
