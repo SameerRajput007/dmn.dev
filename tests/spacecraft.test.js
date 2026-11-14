@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import * as THREE from 'three';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createSpacecraftData, spacecraftPose, flightWindows, createParticleSpacecraft, spacecraftModels } from '../src/scene/particleSpacecraft.js';
+import { createSpacecraftData, spacecraftPose, flightWindows, createParticleSpacecraft, spacecraftModels, spacecraftFocus } from '../src/scene/particleSpacecraft.js';
 
 const surfaces = Object.fromEntries(spacecraftModels.map(name => {
   const bytes = readFileSync(`public/models/spacecraft/${name}.bin`);
@@ -31,28 +31,31 @@ test('both approved model surfaces are finite, intact and preserve their differe
   assert.throws(() => createSpacecraftData(new Float32Array(3)));
 });
 
-test('each flight forms, approaches by more than 25x, then breaks up before disappearing', () => {
+test('reference pass reveals through depth, retains focus, then crosses behind the camera', () => {
   for (const [start, end] of flightWindows) {
     const at = t => spacecraftPose(start + t * (end - start));
-    assert.ok(at(0.08).formation < 0.3);
-    assert.equal(at(0.4).formation, 1);
-    assert.ok(at(0.02).distance / at(0.90).distance > 25);
-    assert.equal(at(0.70).breakup, 0);
-    assert.ok(at(0.90).breakup > 0.05 && at(0.90).opacity > 0.9);
-    assert.ok(at(0.99).opacity < 0.25);
-    assert.ok(at(1).opacity < 0.001);
-    assert.ok(Math.abs(at(0.68).yaw - at(0.15).yaw) > 0.6);
+    const depth = pose => pose.cameraZ - pose.shipZ;
+    const arrival = at(0.1), reveal = at(0.4), body = at(0.7), exit = at(0.99);
+    assert.ok(depth(arrival) > 100);
+    assert.ok(spacecraftFocus(depth(arrival), arrival) < spacecraftFocus(depth(reveal), reveal));
+    assert.equal(spacecraftFocus(depth(body), body), 1);
+    assert.ok(depth(body) > 8);
+    assert.ok(depth(exit) < -4, 'entire hull passes beyond near plane before window ends');
+    assert.equal(spacecraftFocus(depth(exit), exit), 0);
+    assert.ok(at(0.48).fov > arrival.fov + 10, 'projection changes independently of world camera');
+    assert.ok(at(0.86).fov < at(0.48).fov - 10);
+    assert.ok(Math.abs(body.yaw - arrival.yaw) > 0.6);
   }
 });
 
-test('reverse scroll and direct jumps recover the same flight with smooth visible movement', () => {
+test('reverse scroll and direct jumps recover continuous transforms and focus', () => {
   for (const compact of [false, true]) {
     const forward = Array.from({ length: 5001 }, (_, i) => spacecraftPose(i / 5000, compact));
     for (let i = 5000; i >= 0; i--) {
       assert.deepEqual(spacecraftPose(i / 5000, compact), forward[i]);
       for (const value of Object.values(forward[i])) assert.ok(Number.isFinite(value));
-      if (i && forward[i].opacity > 0.01 && forward[i - 1].opacity > 0.01) {
-        for (const key of ['x', 'y', 'yaw', 'pitch', 'roll', 'breakup', 'formation', 'opacity']) {
+      if (i && forward[i].opacity > 0 && forward[i - 1].opacity > 0) {
+        for (const key of ['yaw', 'pitch', 'roll', 'wrapperYaw', 'wrapperRoll', 'cameraZ', 'focusNear']) {
           assert.ok(Math.abs(forward[i][key] - forward[i - 1][key]) < 0.04, key);
         }
       }
@@ -60,30 +63,19 @@ test('reverse scroll and direct jumps recover the same flight with smooth visibl
   }
 });
 
-test('reduced motion holds the jet still and fully formed without fly-by or breakup', () => {
+test('reduced motion holds a static focused hull; both models remain in the chapter sequence', () => {
   assert.deepEqual(spacecraftPose(0.1, false, true), spacecraftPose(0.6, false, true));
-  assert.equal(spacecraftPose(0.5, true, true).formation, 1);
-  assert.equal(spacecraftPose(0.5, true, true).breakup, 0);
+  const fixed = spacecraftPose(0.5, true, true);
+  assert.equal(spacecraftFocus(fixed.cameraZ - fixed.shipZ, fixed), 1);
+  assert.deepEqual(flightWindows.map(([a,b]) => spacecraftPose((a+b)/2).model), [0,1,0]);
 });
 
-test('both models follow the reference approach, settled angle and lower-right exit', () => {
-  const at = (i, t) => {
-    const [a, b] = flightWindows[i];
-    return spacecraftPose(a + (b - a) * t);
-  };
-  assert.deepEqual(flightWindows.map((_, i) => at(i, 0.5).model), [0, 1, 0]);
-  for (let i = 0; i < flightWindows.length; i++) {
-    const reveal = at(i, 0.1), formed = at(i, 0.58), close = at(i, 0.92), exit = at(i, 0.99);
-    assert.ok(reveal.x < -0.4 && reveal.y > 0.3);
-    assert.ok(formed.x > reveal.x && formed.y < reveal.y);
-    assert.ok(close.x > formed.x && close.y < formed.y);
-    assert.ok(exit.x > 1 && exit.y < -0.5);
-    for (const axis of ['yaw', 'pitch', 'roll']) assert.ok(Math.abs(close[axis] - formed[axis]) < 0.06);
-    assert.ok(formed.distance / close.distance > 4);
-    assert.equal(formed.breakup, 0);
-    assert.ok(close.breakup > 0.25);
-    assert.ok(close.opacity > 0.99, 'retain the close pass before the final fade');
-  }
+test('focus fades near and far hull regions separately without changing geometry', () => {
+  const pose = spacecraftPose(0.015 + 0.285 * 0.9);
+  assert.equal(spacecraftFocus(0, pose), 0);
+  assert.equal(spacecraftFocus(15, pose), 1);
+  assert.equal(spacecraftFocus(300, pose), 0);
+  assert.ok(spacecraftFocus(4, pose) < spacecraftFocus(8, pose));
 });
 
 test('runtime renders only particles and selects the requested loaded model', async t => {
@@ -99,6 +91,18 @@ test('runtime renders only particles and selects the requested loaded model', as
   assert.ok(ship.group.children.every(child => child instanceof THREE.Points && !child.isMesh));
   assert.equal(ship.group.children[0].visible, false);
   assert.equal(ship.group.children[1].visible, true);
+  const vertices = ship.group.children[1].geometry.attributes.position.array.slice();
+  for (const progress of [0.4, 0.5, 0.58, 0.6, 0.4]) {
+    ship.update(spacecraftPose(progress), 1.44, 1);
+  }
+  assert.deepEqual(ship.group.children[1].geometry.attributes.position.array, vertices);
+  assert.equal(ship.group.children[1].geometry.attributes.aScatter, undefined);
+  assert.ok(!ship.material.vertexShader.includes('aScatter'));
+  assert.ok(ship.material.vertexShader.includes('modelViewMatrix * vec4(position, 1.0)'));
+  const wide = ship.material.uniforms.shipProjection.value.clone();
+  ship.update(spacecraftPose(0.4), 0.46, 2);
+  assert.notDeepEqual(ship.material.uniforms.shipProjection.value, wide);
+
   ship.select(0);
   assert.equal(ship.group.children[0].visible, true);
   assert.equal(ship.group.children[1].visible, false);

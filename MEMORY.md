@@ -118,3 +118,13 @@ The previous three invented routes are superseded by the reference upper-left
 arrival, gradual reveal, stable close-pass angle and lower-right particle exit.
 Both approved models remain in the existing chapter windows. Background and its
 camera are unchanged. Timing is normalized to scroll, not literal video seconds.
+
+## Spacecraft depth-focus correction — 2026-11-14
+Supersedes earlier scattered formation/breakup descriptions. Approved surface
+points remain fixed. A spacecraft-only projection coordinates FOV, dolly and
+compound hull rotation; near/far depth windows control particle opacity and blur.
+The hull passes beyond the near plane instead of exploding into random offsets.
+Existing chapter selection, palette, background camera, geometry and CSS remain.
+Lint, eight regression tests and production build pass. The existing bundle
+warning remains. Reference behavior is reconstructed for the approved models;
+exact pixel parity with the original ship is not claimed.

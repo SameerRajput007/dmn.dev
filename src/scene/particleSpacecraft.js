@@ -11,7 +11,6 @@ export function createSpacecraftData(surface, count = 60000) {
   }
   if (!Number.isInteger(count) || count < 1 || count > 60000) throw new Error("Invalid particle count");
   const position = surface.slice(0, count * 3);
-  const scatter = new Float32Array(count * 3);
   const color = new Float32Array(count * 3);
   const detail = new Float32Array(count);
   let seed = 193;
@@ -21,7 +20,7 @@ export function createSpacecraftData(surface, count = 60000) {
   const tint = new THREE.Color();
   for (let i = 0; i < count; i++) {
     const y = position[i * 3 + 1], z = position[i * 3 + 2];
-    scatter.set([(random() - 0.5) * 6, (random() - 0.5) * 4, (random() - 0.5) * 6], i * 3);
+    random(); random(); random(); // Keep the approved seeded color variation.
     const heat = ease(-z - y * 1.7, 0.65, 3.45);
     tint.copy(blue).lerp(violet, ease(-y, -0.12, 0.32) * 0.6);
     tint.lerp(red, ease(heat, 0.0, 0.75));
@@ -30,67 +29,55 @@ export function createSpacecraftData(surface, count = 60000) {
     color.set([tint.r, tint.g, tint.b], i * 3);
     detail[i] = random();
   }
-  return { position, scatter, color, detail };
+  return { position, color, detail };
 }
 
-// Screen-space reconstruction of the supplied 7.117s recording. The active
-// reveal/pass occupies approximately 0.7–5.4s. Its early upper-left drift gives
-// way to a right/down approach; the viewing angle settles before the close pass.
-// Keep the world camera independent so the original background is preserved.
+// Reference behavior: fixed hull points, compound rotation, a camera dolly/FOV
+// change, then a depth-of-field exit. The separate projection affects only ships.
 export const flightWindows = [[0.015, 0.30], [0.335, 0.605], [0.64, 0.91]];
 const flightModels = [0, 1, 0];
-const flightKeys = [
-  // t, screen x/y, distance, yaw, pitch, roll (radians)
-  [0.00, -0.48, 0.48, 180, -0.12, 0.12, -0.30],
-  [0.10, -0.57, 0.43, 110, -0.25, 0.18, -0.35],
-  [0.22, -0.60, 0.40, 68, -0.52, 0.30, -0.43],
-  [0.34, -0.48, 0.28, 39, -0.82, 0.42, -0.51],
-  [0.46, -0.25, 0.08, 25, -1.05, 0.48, -0.55],
-  [0.58, -0.06, -0.10, 18, -1.12, 0.50, -0.55],
-  [0.68, 0.00, -0.16, 15.5, -1.13, 0.50, -0.55],
-  [0.78, 0.10, -0.24, 10, -1.14, 0.50, -0.55],
-  [0.86, 0.24, -0.34, 6.2, -1.15, 0.50, -0.55],
-  [0.92, 0.44, -0.45, 4.0, -1.16, 0.50, -0.55],
-  [0.97, 0.82, -0.56, 2.8, -1.16, 0.50, -0.55],
-  [1.00, 1.30, -0.65, 2.2, -1.16, 0.50, -0.55],
-];
+const phase = (t, a, b) => THREE.MathUtils.clamp((t - a) / (b - a), 0, 1);
+const powerInOut = t => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+const mix = THREE.MathUtils.lerp;
 
 export function spacecraftPose(progress, compact = false, reduced = false) {
   const p = THREE.MathUtils.clamp(progress, 0, 1);
-  if (reduced) return { model: 0, x: compact ? 0.1 : 0.57, y: compact ? -0.52 : 0.16, distance: 18, yaw: -1.1, pitch: 0.42, roll: -0.32, formation: 1, breakup: 0, opacity: p < 0.66 ? 0.72 : 0 };
+  if (reduced) return {
+    model: 0, x: compact ? 0.5 : 5.0, y: compact ? -3 : 1, shipZ: -16,
+    cameraZ: 0, fov: 55, yaw: -1.12, pitch: 0.50, roll: -0.55,
+    wrapperYaw: 0, wrapperRoll: 0, focusNear: 4, focusFar: 75,
+    nearFade: 4, farFade: 150, opacity: p < 0.66 ? 0.8 : 0,
+  };
   const routeIndex = flightWindows.findIndex(([a, b]) => p >= a && p <= b);
   const window = flightWindows[routeIndex];
-
-  const t = window ? (p - window[0]) / (window[1] - window[0]) : 0;
-  let key = 0;
-  while (key < flightKeys.length - 2 && t > flightKeys[key + 1][0]) key++;
-  const a = flightKeys[key], b = flightKeys[key + 1];
-  const duration = b[0] - a[0];
-  const f = THREE.MathUtils.clamp((t - a[0]) / duration, 0, 1);
-  // Monotone Hermite interpolation maintains momentum through keyframes,
-  // without overshooting the camera distance or stopping at every pose.
-  const tangent = (i, axis) => {
-    const before = flightKeys[Math.max(0, i - 1)], at = flightKeys[i];
-    const after = flightKeys[Math.min(flightKeys.length - 1, i + 1)];
-    const left = i === 0 ? (after[axis] - at[axis]) / (after[0] - at[0]) : (at[axis] - before[axis]) / (at[0] - before[0]);
-    const right = i === flightKeys.length - 1 ? left : (after[axis] - at[axis]) / (after[0] - at[0]);
-    return left * right <= 0 ? 0 : 2 * left * right / (left + right);
-  };
-  const value = axis => (2 * f ** 3 - 3 * f ** 2 + 1) * a[axis]
-    + (f ** 3 - 2 * f ** 2 + f) * duration * tangent(key, axis)
-    + (-2 * f ** 3 + 3 * f ** 2) * b[axis]
-    + (f ** 3 - f ** 2) * duration * tangent(key + 1, axis);
+  const t = window ? phase(p, ...window) : 0;
+  const approach = powerInOut(phase(t, 0, 0.64));
+  const turn = powerInOut(phase(t, 0.08, 0.62));
+  const pass = phase(t, 0.72, 1) ** 2;
+  const dolly = ease(t, 0.40, 0.90);
   return {
     model: flightModels[Math.max(0, routeIndex)],
-    x: compact ? value(1) * 0.55 : value(1),
-    y: compact ? -0.38 + value(2) * 0.3 : value(2),
-    // Mobile keeps the approach but reduces the closest pass for readability.
-    distance: value(3) * (compact ? 1.3 : 1),
-    yaw: value(4), pitch: value(5), roll: value(6),
-    formation: ease(t, 0.015, 0.34),
-    breakup: ease(t, 0.88, 0.995),
-    opacity: window ? ease(t, 0, 0.055) * (1 - ease(t, 0.95, 1)) : 0,
+    // World units in the spacecraft camera's frame, not viewport coordinates.
+    x: mix(-53, -0.55, approach) + pass * 1.8,
+    y: mix(35, -0.70, approach) - pass * 1.4,
+    shipZ: mix(-180, -14, approach) + pass * 22,
+    cameraZ: -2.2 * dolly,
+    fov: 55 + 16 * ease(t, 0.14, 0.48) - 16 * ease(t, 0.48, 0.86),
+    yaw: mix(-0.20, -1.12, turn),
+    pitch: mix(0.12, 0.50, turn),
+    roll: mix(0.55, -0.43, turn) - 0.12 * phase(t, 0.82, 0.96) ** 4,
+    wrapperYaw: 0.18 * (1 - ease(t, 0.12, 0.72)),
+    wrapperRoll: -0.12 * ease(t, 0.20, 0.95),
+    focusNear: 4 + 4 * ease(t, 0.86, 1), focusFar: 75,
+    nearFade: 4, farFade: 150,
+    opacity: window ? 1 : 0,
   };
+}
+
+// Same depth window as the shader, exposed for quantitative regression checks.
+export function spacecraftFocus(depth, pose) {
+  return ease(depth, pose.focusNear - pose.nearFade, pose.focusNear)
+    * (1 - ease(depth, pose.focusFar, pose.focusFar + pose.farFade));
 }
 
 export function createParticleSpacecraft(compact) {
@@ -99,40 +86,51 @@ export function createParticleSpacecraft(compact) {
   let disposed = false;
   let selectedModel = 0;
   const material = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, vertexColors: true,
-    uniforms: { formation: { value: 0 }, breakup: { value: 0 }, opacity: { value: 1 }, pixelRatio: { value: 1 } },
+    transparent: true, depthWrite: false, depthTest: false, vertexColors: true,
+    uniforms: {
+      shipProjection: { value: new THREE.Matrix4() },
+      focusNear: { value: 4 }, focusFar: { value: 75 },
+      nearFade: { value: 4 }, farFade: { value: 150 },
+      opacity: { value: 1 }, pixelRatio: { value: 1 },
+    },
     vertexShader: `
-      attribute vec3 aScatter;
       attribute float aDetail;
-      uniform float formation;
-      uniform float breakup;
+      uniform mat4 shipProjection;
+      uniform float focusNear;
+      uniform float focusFar;
+      uniform float nearFade;
+      uniform float farFade;
       uniform float pixelRatio;
       varying vec3 vColor;
       varying float vAlpha;
+      varying float vBlur;
       void main() {
+        // Never displace the approved surface. Reveal and exit depend on depth.
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        float depth = -mv.z;
+        float focus = smoothstep(focusNear - nearFade, focusNear, depth)
+          * (1.0 - smoothstep(focusFar, focusFar + farFade, depth));
+        vBlur = 1.0 - focus;
+        vAlpha = focus * (0.40 + aDetail * 0.42);
         vColor = color;
-        float bowToTail = (position.z + 3.6) / 6.95;
-        float release = smoothstep(bowToTail * 0.60, bowToTail * 0.60 + 0.40, breakup);
-        vec3 p = position + aScatter * (1.0 - formation) * 0.85;
-        // Break the hull apart progressively, then sweep the released grains
-        // across the camera instead of fading an intact model out of view.
-        p += aScatter * release * 0.7;
-        p.x += sin(position.z * 1.7 + aDetail * 6.28) * release * 0.65;
-        p.y += cos(position.x * 2.4 + aDetail * 6.28) * release * 0.45;
-        p.z += release * release * 1.2;
-        vAlpha = (0.44 + aDetail * 0.56) * (1.0 - release * 0.62);
-        vec4 mv = modelViewMatrix * vec4(p, 1.0);
-        gl_Position = projectionMatrix * mv;
-        gl_PointSize = clamp(15.0 / max(1.0, -mv.z), 0.85, 2.8) * pixelRatio;
+        gl_Position = shipProjection * mv;
+        gl_PointSize = (clamp(22.0 / max(1.0, depth), 1.05, 3.0)
+          + vBlur * 4.5) * pixelRatio;
+        // Cull points behind the isolated camera and outside its focus range.
+        if (depth < 0.1 || focus < 0.001) {
+          gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+          gl_PointSize = 0.0;
+        }
       }
     `,
     fragmentShader: `
       uniform float opacity;
       varying vec3 vColor;
       varying float vAlpha;
+      varying float vBlur;
       void main() {
         float r = length(gl_PointCoord - 0.5);
-        float alpha = (1.0 - smoothstep(0.16, 0.5, r)) * opacity * vAlpha;
+        float alpha = (1.0 - smoothstep(mix(0.16, 0.0, vBlur), 0.5, r)) * opacity * vAlpha;
         if (alpha < 0.01) discard;
         gl_FragColor = vec4(vColor, alpha);
         #include <tonemapping_fragment>
@@ -145,6 +143,7 @@ export function createParticleSpacecraft(compact) {
     points.name = `particle-${name}`;
     points.visible = false;
     points.frustumCulled = false;
+    points.renderOrder = 10;
     group.add(points);
     return points;
   });
@@ -160,13 +159,35 @@ export function createParticleSpacecraft(compact) {
     const data = createSpacecraftData(new Float32Array(bytes), compact ? 24000 : 60000);
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(data.position, 3));
-    geometry.setAttribute("aScatter", new THREE.BufferAttribute(data.scatter, 3));
     geometry.setAttribute("color", new THREE.BufferAttribute(data.color, 3));
     geometry.setAttribute("aDetail", new THREE.BufferAttribute(data.detail, 1));
     clouds[index].geometry.dispose();
     clouds[index].geometry = geometry;
     select(selectedModel);
   }));
+  const projectionCamera = new THREE.PerspectiveCamera(55, 1, 0.1, 400);
+  const wrapper = new THREE.Quaternion();
+  const wrapperEuler = new THREE.Euler(0, 0, 0, "ZXY");
+  const update = (pose, aspect, pixelRatio) => {
+    select(pose.model);
+    projectionCamera.fov = pose.fov;
+    projectionCamera.aspect = aspect;
+    projectionCamera.updateProjectionMatrix();
+    material.uniforms.shipProjection.value.copy(projectionCamera.projectionMatrix);
+    const narrow = aspect < 1;
+    // Mobile framing changes only this layer, not the portfolio camera.
+    group.position.set(pose.x * (narrow ? 0.35 : 1),
+      pose.y * (narrow ? 0.5 : 1) - (narrow ? 2 : 0), pose.shipZ - pose.cameraZ);
+    group.rotation.set(pose.pitch, pose.yaw, pose.roll, "ZXY");
+    wrapper.setFromEuler(wrapperEuler.set(0, pose.wrapperYaw, pose.wrapperRoll));
+    group.quaternion.premultiply(wrapper);
+    group.scale.setScalar(narrow ? 0.58 : 1.2);
+    for (const name of ['focusNear', 'focusFar', 'nearFade', 'farFade', 'opacity']) {
+      material.uniforms[name].value = pose[name];
+    }
+    material.uniforms.pixelRatio.value = pixelRatio;
+    group.visible = pose.opacity > 0;
+  };
   // Failed model loads leave only that ship hidden; the surrounding site stays usable.
-  return { group, material, ready, select, cancelLoading() { disposed = true; controller.abort(); } };
+  return { group, material, ready, select, update, cancelLoading() { disposed = true; controller.abort(); } };
 }

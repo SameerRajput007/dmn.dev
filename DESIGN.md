@@ -90,3 +90,13 @@ motion remain supported.
 Preserve the background stars, orbit rings, planets, wireframes, atmospheres,
 colors, camera choreography, content and layout. Only spacecraft shape and flight
 routes change in this integration.
+
+## Spacecraft depth-focus correction — 2026-11-14
+Supersedes earlier scattered formation/breakup descriptions. Approved surface
+points remain fixed. A spacecraft-only projection coordinates FOV, dolly and
+compound hull rotation; near/far depth windows control particle opacity and blur.
+The hull passes beyond the near plane instead of exploding into random offsets.
+Existing chapter selection, palette, background camera, geometry and CSS remain.
+Lint, eight regression tests and production build pass. The existing bundle
+warning remains. Reference behavior is reconstructed for the approved models;
+exact pixel parity with the original ship is not claimed.

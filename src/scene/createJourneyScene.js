@@ -433,22 +433,9 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
 
     const compact = camera.aspect < 1;
     const shipPose = spacecraftPose(p, compact, reducedMotion);
-    ship.select(shipPose.model);
-    const distance = shipPose.distance;
-    const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * distance;
-    const halfWidth = halfHeight * camera.aspect;
-    ship.group.position.set(shipPose.x * halfWidth, shipPose.y * halfHeight, -distance);
-    ship.group.rotation.set(shipPose.pitch, shipPose.yaw, shipPose.roll, "ZXY");
-    // A fixed model moves through depth. Remove the old viewport size cap so
-    // the close fly-by can grow beyond the frame before the hull breaks apart.
-    // Compensate the existing world-camera FOV without changing its choreography.
-    const scale = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.tan(THREE.MathUtils.degToRad(45 / 2));
-    ship.group.scale.setScalar(scale * (compact ? 0.58 : 1.2));
-    ship.material.uniforms.formation.value = shipPose.formation;
-    ship.material.uniforms.breakup.value = shipPose.breakup;
-    ship.material.uniforms.opacity.value = shipPose.opacity;
-    ship.material.uniforms.pixelRatio.value = renderer.getPixelRatio();
-    ship.group.visible = shipPose.opacity > 0;
+    // The ship owns its projection, dolly and depth focus. The world camera and
+    // its background choreography remain untouched.
+    ship.update(shipPose, camera.aspect, renderer.getPixelRatio());
 
     avatarStage.rotation.y = -0.12 + Math.sin(p * 4) * 0.1;
     setSceneOpacity(avatarStage, smoothWindow(p, 0.90, 1.04, 0.05));
