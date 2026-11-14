@@ -146,6 +146,81 @@ function createParticlePlanet(count = 4200, blueColor = 0x78bfff, emberColor = 0
   return makePointCloud(positions, colors, 0.038);
 }
 
+function createPandora(scale) {
+  const group = createTravelPlanet(scale, 0x64cfff, 0x57e5ac, 0x79cfff);
+  for (const child of group.children.slice(0, 3)) {
+    group.remove(child); child.geometry.dispose(); child.material.dispose();
+  }
+  const noise = `
+    float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+    float n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+      return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
+      mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+    float fb(vec3 p){return .54*n(p)+.27*n(p*2.03)+.13*n(p*4.11)+.06*n(p*8.2);}
+    float terrain(vec3 p){return fb(p*3.1+vec3(fb(p*4.2),fb(p*4.2+7.),fb(p*4.2-3.))*1.8);}
+  `;
+  const vertex = `varying vec3 vP,vN; ${noise}
+    void main(){vP=normalize(position);vN=normalize(normalMatrix*normal);
+    float elevation=max(0.,terrain(vP)-.49);
+    vec3 pos=position+normal*elevation*.32;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);}`;
+  const surface = new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,uniforms:{time:{value:0},alpha:{value:1}},
+    vertexShader:vertex,
+    fragmentShader:`uniform float time,alpha;varying vec3 vP,vN; ${noise}
+    void main(){
+      vec3 p=normalize(vP),normal=normalize(vN),sun=normalize(vec3(-.65,.45,1.));
+      float height=terrain(p),land=smoothstep(.475,.505,height);
+      float detail=fb(p*37.),ridge=1.-abs(2.*fb(p*18.)-1.);
+      vec3 ocean=mix(vec3(.005,.035,.12),vec3(.015,.48,.46),smoothstep(.28,.49,height));
+      ocean+=vec3(.02,.08,.10)*sin(fb(p*23.+time*.025)*35.);
+      vec3 forest=mix(vec3(.012,.12,.075),vec3(.14,.43,.22),detail);
+      forest=mix(forest,vec3(.25,.29,.31),smoothstep(.60,.76,height)*ridge);
+      forest=mix(forest,vec3(.55,.73,.78),smoothstep(.73,.84,height));
+      float day=max(0.,dot(normal,sun));
+      float glow=pow(max(0.,sin(fb(p*28.)*75.+time*.6)),12.)*land;
+      vec3 c=mix(ocean,forest,land)*(.12+.88*day);
+      c+=vec3(.025,.75,1.)*glow*(.15+.85*(1.-day));
+      float spec=pow(max(0.,dot(reflect(-sun,normal),vec3(0,0,1))),45.);
+      c+=vec3(.35,.65,.75)*spec*(1.-land)*.65;
+      c+=vec3(.02,.18,.35)*pow(1.-max(0.,normal.z),3.);
+      gl_FragColor=vec4(c,alpha);
+      #include <colorspace_fragment>
+    }`
+  });
+  const mesh=new THREE.Mesh(new THREE.SphereGeometry(2.35,96,64),surface);
+  mesh.scale.setScalar(scale);mesh.renderOrder=1;group.add(mesh);
+  const shellVertex=`varying vec3 vP,vN;void main(){vP=normalize(position);vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+  const clouds=new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,uniforms:{time:{value:0},alpha:{value:1}},
+    vertexShader:shellVertex,
+    fragmentShader:`uniform float time,alpha;varying vec3 vP,vN;${noise}
+    void main(){vec3 p=normalize(vP);float t=time*.018;
+    vec3 q=p*6.+vec3(t,0.,-t);
+    float cloud=fb(q+vec3(fb(q*1.5),fb(q*1.5+5.),fb(q*1.5-5.))*2.5);
+    float a=smoothstep(.51,.69,cloud);
+    float light=.24+.76*max(0.,dot(normalize(vN),normalize(vec3(-.65,.45,1.))));
+    gl_FragColor=vec4(vec3(.65,.85,1.)*light,a*.68*alpha);
+    #include <colorspace_fragment>
+    }`
+  });
+  const cloudMesh=new THREE.Mesh(new THREE.SphereGeometry(2.41,64,48),clouds);
+  cloudMesh.scale.setScalar(scale);cloudMesh.renderOrder=2;group.add(cloudMesh);
+  const atmosphere=new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    uniforms:{time:{value:0},alpha:{value:1}},vertexShader:shellVertex,
+    fragmentShader:`uniform float time,alpha;varying vec3 vP,vN;
+    void main(){vec3 p=normalize(vP);float rim=pow(1.-max(0.,normalize(vN).z),3.);
+    float aurora=exp(-pow((abs(p.y)-.78)*18.,2.))*(.45+.55*sin(atan(p.z,p.x)*17.+time*.7+sin(p.x*24.)));
+    gl_FragColor=vec4(vec3(.08,.48,1.)*rim+vec3(.08,1.,.55)*aurora*.65,(rim*.55+aurora*.3)*alpha);}
+    `
+  });
+  const air=new THREE.Mesh(new THREE.SphereGeometry(2.48,64,48),atmosphere);
+  air.scale.setScalar(scale);air.renderOrder=3;group.add(air);
+  group.userData.pandora=[surface,clouds,atmosphere];
+  return group;
+}
+
 function createInkfall(scale) {
   const group = createTravelPlanet(scale, 0xffffff, 0x222222, 0xc9c9c9);
   // Replace only the surface and wireframe; keep the original ring geometry.
@@ -455,7 +530,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     { x: 2.35, y: 0.1, z: -57.8, size: 1.04, blue: 0x9ab7ff, ember: 0xff6848, ring: 0xff7352, start: 0.78, end: 1.04 },
   ];
   const worlds = worldSpecs.map((spec, index) => {
-    const group = index === 0 ? createInkfall(spec.size) : createTravelPlanet(spec.size, spec.blue, spec.ember, spec.ring);
+    const group = index === 0 ? createInkfall(spec.size) : index === 1 ? createPandora(spec.size) : createTravelPlanet(spec.size, spec.blue, spec.ember, spec.ring);
     group.position.set(spec.x, spec.y, spec.z);
     group.rotation.set(0.12 * (index % 2), 0, 0.1 * index);
     scene.add(group);
@@ -609,6 +684,12 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       const alpha = smoothWindow(p,start,end,0.018);
       group.visible = alpha > 0;
       setSceneOpacity(group, alpha);
+      if (group.userData.pandora) {
+        for (const material of group.userData.pandora) {
+          material.uniforms.time.value = reducedMotion ? 0 : time;
+          material.uniforms.alpha.value = alpha;
+        }
+      }
       if (group.userData.inkfall) {
         group.userData.inkfall.uniforms.time.value = reducedMotion ? 0 : time;
         group.userData.inkfall.uniforms.alpha.value = alpha;
