@@ -119,6 +119,70 @@ export function createSpaceDestinations(compact = false) {
   }
   const accretion=makeCloud(disk,diskColors,0.06);hole.add(accretion);
   const shadow=new THREE.Mesh(new THREE.SphereGeometry(1.65,24,16),new THREE.MeshBasicMaterial({color:'#060914'}));hole.add(shadow);
+
+  // Particle Saturn: a single GPU-animated cloud in the existing camera scene.
+  const saturnGeometry = new THREE.BufferGeometry();
+  const coreCount = compact ? 6500 : 18000, ringCount = compact ? 9500 : 26000;
+  const total = coreCount + ringCount;
+  const params = new Float32Array(total * 3);
+  for (let i = 0; i < total; i++) {
+    const j = i * 3;
+    params[j] = i < coreCount ? 0 : 1;
+    params[j+1] = i < coreCount ? (i+0.5)/coreCount : random();
+    let radius = 0;
+    if (i >= coreCount) {
+      do { radius = Math.sqrt(1.38**2 + random()*(2.62**2-1.38**2)); }
+      while (Math.abs(radius-1.79)<0.085 || Math.abs(radius-2.21)<0.055);
+    }
+    params[j+2] = radius;
+  }
+  saturnGeometry.setAttribute('position',new THREE.BufferAttribute(params,3));
+  const saturnMaterial = new THREE.ShaderMaterial({
+    uniforms: { clock:{value:0}, alpha:{value:0}, count:{value:coreCount}, pixelRatio:{value:Math.min(devicePixelRatio||1,2)}, light:{value:0} },
+    vertexShader: `
+      uniform float clock, count, pixelRatio;
+      varying float kind, brightness;
+      void main(){
+        kind=position.x;
+        float u=position.y, r=position.z;
+        vec3 q;
+        if(kind<0.5){
+          float y=1.0-2.0*u, a=u*count*2.39996323;
+          q=vec3(cos(a)*sqrt(max(0.0,1.0-y*y)),y,sin(a)*sqrt(max(0.0,1.0-y*y)));
+          brightness=0.55+0.45*abs(sin(a*0.17));
+        }else{
+          float a=u*6.2831853+clock*0.65/pow(r,1.5);
+          q=vec3(r*cos(a),0.012*sin(u*932.0),r*sin(a));
+          brightness=0.55+0.45*fract(sin(floor(r*46.0)*78.233)*43758.5453);
+        }
+        vec3 c=modelViewMatrix[3].xyz;
+        vec3 v=(modelViewMatrix*vec4(q,1.0)).xyz;
+        float radius=length(modelViewMatrix[0].xyz);
+        vec3 ray=normalize(v);
+        float along=dot(c,ray), off=length(c-ray*along);
+        float hit=radius*radius-off*off;
+        bool hidden=kind<0.5 ? dot(v-c,ray)>0.0 : hit>0.0 && length(v)>along-sqrt(max(hit,0.0));
+        gl_Position=hidden?vec4(2.0,2.0,2.0,1.0):projectionMatrix*vec4(v,1.0);
+        gl_PointSize=hidden?0.0:clamp(38.0/max(1.0,-v.z),0.7,3.5)*pixelRatio;
+      }`,
+    fragmentShader: `
+      uniform float alpha, light;
+      varying float kind, brightness;
+      void main(){
+        float d=length(gl_PointCoord-0.5)*2.0;
+        if(d>1.0) discard;
+        vec3 core=mix(vec3(0.36,0.55,1.0),vec3(0.16,0.25,0.55),light);
+        vec3 ring=mix(vec3(1.0,0.58,0.18),vec3(0.65,0.25,0.06),light);
+        gl_FragColor=vec4(mix(core,ring,kind),alpha*brightness*pow(1.0-d,1.5));
+      }`,
+    transparent:true, depthWrite:false, depthTest:false
+  });
+  const saturn = new THREE.Points(saturnGeometry,saturnMaterial);
+  saturn.frustumCulled=false;
+  saturn.visible=false;
+  saturn.rotation.order='ZXY';
+  group.add(saturn);
+
   const original = station.geometry.attributes.position.array.slice();
   const window = (p,a,b) => THREE.MathUtils.smoothstep(p,a,a+(b-a)*0.2)*(1-THREE.MathUtils.smoothstep(p,b-(b-a)*0.2,b));
   const update=(progress,aspect,reduced)=>{
@@ -140,6 +204,15 @@ export function createSpaceDestinations(compact = false) {
       }
       attr.needsUpdate=true;
     }
+    const saturnAlpha=window(progress,0.42,0.49);
+    const st=THREE.MathUtils.clamp((progress-0.42)/0.07,0,1);
+    saturn.visible=saturnAlpha>0;
+    saturnMaterial.uniforms.alpha.value=saturnAlpha;
+    saturnMaterial.uniforms.clock.value=reduced?0:st*18;
+    saturnMaterial.uniforms.light.value=document.documentElement.dataset.theme==='dark'?0:1;
+    saturn.position.set(aspect<1?0:2.0,0,-(reduced?20:THREE.MathUtils.lerp(36,15,st)));
+    saturn.scale.setScalar(aspect<1?0.85:1.65);
+    saturn.rotation.set(0.48,reduced?0.25:st*0.65,-0.28);
     const g=window(progress,0.70,0.73);
     galaxy.visible=g>0;
     galaxy.position.set(0,0,-30);
