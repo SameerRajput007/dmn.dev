@@ -217,7 +217,42 @@ function createPandora(scale) {
   });
   const air=new THREE.Mesh(new THREE.SphereGeometry(2.48,64,48),atmosphere);
   air.scale.setScalar(scale);air.renderOrder=3;group.add(air);
-  group.userData.pandora=[surface,clouds,atmosphere];
+  // Artificial ringworld: cylindrical habitable inner face and engineered outer hull.
+  for(const child of group.children.slice(0,2)){
+    group.remove(child);child.geometry.dispose();child.material.dispose();
+  }
+  const halo=new THREE.Group();
+  halo.rotation.set(.93,.22,-.36);
+  halo.scale.setScalar(scale);
+  const radius=3.42,width=.48;
+  const band=new THREE.CylinderGeometry(radius,radius,width,192,1,true);
+  const hull=new THREE.ShaderMaterial({
+    side:THREE.DoubleSide,transparent:true,depthWrite:false,
+    uniforms:{time:{value:0},alpha:{value:1}},
+    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 vUv;uniform float time,alpha;
+    void main(){
+      vec2 p=vUv;float panel=step(.055,fract(p.x*96.))*step(.08,fract(p.y*4.));
+      float rail=1.-smoothstep(.025,.055,min(p.y,1.-p.y));
+      float lights=step(.78,fract(p.x*192.))*step(.84,fract(p.y*8.));
+      float terrain=sin(p.x*157.+sin(p.y*13.)*3.)+sin(p.x*81.-p.y*19.);
+      vec3 inner=mix(vec3(.025,.17,.29),vec3(.14,.42,.19),smoothstep(-.3,.6,terrain));
+      inner=mix(inner,vec3(.52,.66,.72),smoothstep(.8,1.7,terrain)*.65);
+      vec3 outer=mix(vec3(.025,.035,.055),vec3(.23,.30,.38),panel);
+      vec3 c=gl_FrontFacing?outer:inner;
+      c+=vec3(.10,.65,1.)*(rail*.7+lights*(.65+.35*sin(time*.7+p.x*60.)));
+      gl_FragColor=vec4(c,alpha);
+      #include <colorspace_fragment>
+    }`
+  });
+  const ringBand=new THREE.Mesh(band,hull);ringBand.renderOrder=4;halo.add(ringBand);
+  for(const y of [-width/2,width/2]){
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(radius,.045,8,192),new THREE.MeshBasicMaterial({color:0x91b6ce,transparent:true,opacity:.85}));
+    rim.rotation.x=Math.PI/2;rim.position.y=y;halo.add(rim);
+  }
+  group.add(halo);
+  group.userData.halo=halo;
+  group.userData.pandora=[surface,clouds,atmosphere,hull];
   return group;
 }
 
@@ -685,6 +720,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       group.visible = alpha > 0;
       setSceneOpacity(group, alpha);
       if (group.userData.pandora) {
+        group.userData.halo.rotation.y = reducedMotion ? .22 : .22 + time * .035;
         for (const material of group.userData.pandora) {
           material.uniforms.time.value = reducedMotion ? 0 : time;
           material.uniforms.alpha.value = alpha;
