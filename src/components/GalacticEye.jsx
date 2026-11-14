@@ -65,7 +65,24 @@ void main(){
  col*=smoothstep(inner-.015,inner+.025,r);
  float streak=pow(hash(vec2(floor(a*180.),0.)),13.)*pow(.5+.5*sin(log(max(r,.0001))*16.+travel*30.),2.);
  col+=streak*travel*vec3(.25,.55,1.)*1.8;
- col=mix(col,photo*photoMask,photoReady);
+ // Slowly advect a spectral palette through the existing photographic gas.
+ // Preserve the original luminance, star detail and nebula silhouette.
+ float flowTime=time*.045;
+ vec2 flow=p*2.1+vec2(sin(flowTime)*.4,cos(flowTime)*.3);
+ float spectrum=fbm(flow+vec2(fbm(flow*1.7),fbm(flow*1.4+8.))*.85);
+ float band=fract(spectrum*1.65+flowTime*.16);
+ vec3 spectral=mix(vec3(1.,.30,.055),vec3(.98,.72,.12),smoothstep(0.,.22,band));
+ spectral=mix(spectral,vec3(.08,.85,.48),smoothstep(.22,.43,band));
+ spectral=mix(spectral,vec3(.045,.65,1.),smoothstep(.43,.61,band));
+ spectral=mix(spectral,vec3(.35,.18,.95),smoothstep(.61,.80,band));
+ spectral=mix(spectral,vec3(1.,.22,.10),smoothstep(.80,1.,band));
+ float lum=dot(photo,vec3(.2126,.7152,.0722));
+ float chroma=max(photo.r,max(photo.g,photo.b))-min(photo.r,min(photo.g,photo.b));
+ float gas=smoothstep(.025,.19,chroma)*(1.-smoothstep(.52,.90,lum));
+ vec3 colored= spectral*lum/max(.15,dot(spectral,vec3(.2126,.7152,.0722)));
+ vec3 graded=mix(photo,colored,gas*.72);
+ graded=mix(graded,photo,smoothstep(.55,.95,max(photo.r,max(photo.g,photo.b)))*.65);
+ col=mix(col,graded*photoMask,photoReady);
  col+=streak*travel*vec3(.15,.3,.6)*photoReady;
  col*=1.-smoothstep(.87,1.,travel);
  gl_FragColor=vec4(col,1.);
