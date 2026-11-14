@@ -125,10 +125,12 @@ export function createSpaceDestinations(compact = false) {
     const t=THREE.MathUtils.clamp((progress-0.37)/0.05,0,1);
     const visibility=window(progress,0.37,0.42);
     station.visible=visibility>0;
-    station.material.opacity=visibility*0.8;
-    station.position.set(0,0,-(reduced?22:65-51*t));
-    station.rotation.set(0.85,0,0);
-    station.scale.setScalar(aspect<1?0.58:1);
+    station.material.opacity=visibility*0.95;
+    // A closer flyby with an upright side-profile reveal before dissolution.
+    const reveal=THREE.MathUtils.smoothstep(t,0.12,0.66);
+    station.position.set(0,0,-(reduced?24:48-29*t));
+    station.rotation.set(reduced?0.28:THREE.MathUtils.lerp(0.85,0.20,reveal),reduced?0.65:THREE.MathUtils.lerp(0.15,0.95,reveal),-0.08);
+    station.scale.setScalar(aspect<1?0.76:1.45);
     if(station.visible){
       const attr=station.geometry.attributes.position;
       const scatter=reduced?0:THREE.MathUtils.smoothstep(t,0.70,1);
