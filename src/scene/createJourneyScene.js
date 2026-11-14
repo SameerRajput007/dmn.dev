@@ -322,14 +322,14 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     const v=shape.attributes.position;
     const tint=new THREE.Color();
     const deform=(x,y,z)=> {
-      const r=0.85+0.23*Math.sin(x*4+y*3+i)+0.14*Math.cos(z*6-y*4+i);
+      const r=0.85+0.23*Math.sin(x*4+y*3+i)+0.14*Math.cos(z*6-y*4+i)+(giant?0.065*Math.sin(x*13+y*9-z*11+i):0);
       return [x*r,y*r*(0.62+i%3*0.12),z*r*0.83];
     };
     for(let k=0;k<v.count;k+=3){
       const a=deform(v.getX(k),v.getY(k),v.getZ(k));
       const b=deform(v.getX(k+1),v.getY(k+1),v.getZ(k+1));
       const c=deform(v.getX(k+2),v.getY(k+2),v.getZ(k+2));
-      for(let n=0;n<(giant ? (window.innerWidth < 720 ? 12 : 24) : (window.innerWidth < 720 ? 28 : 48));n++){
+      for(let n=0;n<(giant ? (window.innerWidth < 720 ? 26 : 58) : (window.innerWidth < 720 ? 28 : 48));n++){
         const u=Math.sqrt(rockRandom()), w=rockRandom();
         const x=a[0]*(1-u)+b[0]*u*(1-w)+c[0]*u*w;
         const y=a[1]*(1-u)+b[1]*u*(1-w)+c[1]*u*w;
@@ -340,7 +340,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       }
     }
     shape.dispose();
-    const rock=makePointCloud(xyz,rgb,0.018);
+    const rock=makePointCloud(xyz,rgb,giant ? 0.012 : 0.018);
     rock.scale.setScalar(giant ? [3.1, 3.8, 2.8][i-12] : 0.48+(i%5)*0.23);
     rock.userData.giant = giant;
     debris.add(rock);
@@ -542,8 +542,10 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       const side = giant ? (i%2===0?-1:1) : Math.cos(angle);
       const x = giant ? side*(compact?3.1:5.0) : side*(2.5+i%5);
       const y = giant ? (i===13?1.6:-1.0) : Math.sin(angle)*(2+i%4);
-      rock.position.set(x,y,-depth);
-      rock.rotation.set(i+belt*1.8, i*0.7+belt*2.5, i+belt*0.9);
+      const proximity = 1-THREE.MathUtils.smoothstep(depth,7,30);
+      const drift = giant && !reducedMotion ? proximity * (compact ? 0.22 : 0.55) : 0;
+      rock.position.set(x + side*drift - (reducedMotion?0:pointer.x*proximity*0.45),y + (reducedMotion?0:pointer.y*proximity*0.28),-depth);
+      rock.rotation.set(i+(reducedMotion?0:belt*(giant?2.4:1.8)), i*0.7+(reducedMotion?0:belt*(giant?3.6:2.5)), i+(reducedMotion?0:belt*0.9));
       rock.material.opacity = dust * 0.95 * THREE.MathUtils.smoothstep(depth,3.5,8) * (1-THREE.MathUtils.smoothstep(depth,30,40));
       rock.visible = rock.material.opacity > 0;
     });
