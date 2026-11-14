@@ -5,35 +5,57 @@ import "./GalacticEye.css";
 const fragment = `
 uniform vec2 resolution, pointer;
 uniform float time, travel;
+uniform vec4 wakes[12];
 varying vec2 uv0;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
-float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*noise(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*noise(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+float stars(vec2 p,float scale,float threshold){
+ vec2 q=p*scale, id=floor(q);
+ vec2 center=vec2(hash(id+13.),hash(id+41.))*.65+.175;
+ float h=hash(id), d=length(fract(q)-center);
+ return step(threshold,h)*(exp(-d*d*180.)+exp(-d*d*22.)*.12)*(.55+.45*sin(time*(.5+h)+h*93.));
+}
 void main(){
- vec2 p=(uv0-.5)*resolution/min(resolution.x,resolution.y)*2.35;
- p-=pointer*.025*(1.-travel);
+ vec2 aspect=resolution/min(resolution.x,resolution.y);
+ vec2 screen=(uv0-.5)*aspect*2.35;
+ vec2 p=screen;
+ float originalRadius=length(p);
+ // Local traveling waves and vortices, accumulated along the brush path.
+ for(int i=0;i<12;i++){
+  vec4 w=wakes[i];
+  float age=max(0.,time-w.z);
+  vec2 d=screen-w.xy*aspect*1.175;
+  float dist=length(d);
+  float decay=exp(-age*2.1)*w.w;
+  float wave=sin(dist*38.-age*13.)*exp(-pow((dist-age*.36)*7.,2.));
+  float local=exp(-dist*dist*24.);
+  p+=(d/(dist+.035)*wave*.035+vec2(-d.y,d.x)*local*.8)*decay*(1.-travel);
+ }
  p*=exp(-travel*5.5);
- float r=length(p), a=atan(p.y,p.x);
- float t=time*.075;
- float inner=.235+.025*sin(time*.35);
- float edge=smoothstep(inner,inner+.065,r)*(1.-smoothstep(.91,1.,r));
- float spiral=a+3.6*log(max(r,.035))-t;
- float cloud=fbm(vec2(cos(spiral),sin(spiral))*3.2+vec2(r*9.,t*.3));
- float fibers=fbm(vec2(cos(a-t*.12),sin(a-t*.12))*48.+vec2(r*5.,r*11.));
- float fine=pow(.5+.5*sin(a*230.+fbm(p*12.)*15.+r*9.),5.);
- float arms=pow(.5+.5*cos(spiral*2.+cloud*3.),2.);
- vec3 blue=vec3(.035,.23,.65), cyan=vec3(.12,.68,1.), gold=vec3(1.,.34,.055);
- vec3 col=mix(blue,cyan,clamp(cloud*1.35+fibers*.3,0.,1.));
- col=mix(col,gold,smoothstep(.46,.79,cloud+arms*.24));
- col*=edge*(.20+cloud*1.2+fibers*.65+fine*.35)*(.45+arms*.8);
- float rim=exp(-pow((r-inner-.035)*48.,2.));
- col+=rim*mix(cyan,gold,.5+.5*sin(a*3.+t))* .45;
- col*=1.-.65*smoothstep(.84,1.,r);
- vec2 starUV=vec2(a*55.,log(max(r,.001))*65.-time*.08-travel*65.);
- vec2 cell=floor(starUV), f=fract(starUV)-.5;
- float star=pow(max(0.,1.-length(f)*3.8),5.)*step(.94,hash(cell));
- col+=star*edge*vec3(.8,.9,1.)*1.8;
- float streak=pow(hash(vec2(floor(a*160.),0.)),15.)*pow(.5+.5*sin(log(max(r,.0001))*16.+travel*30.),2.);
+ float r=length(p), a=atan(p.y,p.x), t=time*.065;
+ float inner=.245;
+ float edge=smoothstep(inner,inner+.035,r)*(1.-smoothstep(.965,1.,r));
+ float spiral=a+4.1*log(max(r,.035))-t;
+ float dust=fbm(p*13.+vec2(t*.15,0.));
+ float arms=pow(.5+.5*cos(spiral*2.+dust*2.2),4.);
+ float filaments=fbm(vec2(cos(a),sin(a))*65.+vec2(r*9.,r*17.));
+ float rays=pow(.5+.5*sin(a*175.+filaments*8.+r*5.),6.);
+ float fine=pow(.5+.5*sin(a*370.+dust*12.+r*13.),8.);
+ float radial=pow(clamp(filaments*1.25+rays*.35+fine*.20,0.,1.),2.);
+ float lanes=1.-smoothstep(.38,.70,fbm(p*22.+vec2(arms*2.,0.)));
+ vec3 blue=vec3(.025,.11,.38), cyan=vec3(.16,.65,1.), gold=vec3(1.,.40,.095);
+ vec3 col=mix(blue,cyan,clamp(radial+arms*.35,0.,1.));
+ col=mix(col,gold,smoothstep(.48,.9,arms*.72+dust*.55));
+ col*=edge*(.10+radial*1.1+arms*1.25)*(.4+lanes*.6);
+ float collar=exp(-pow((r-inner-.075)*19.,2.))*(.3+radial);
+ col+=edge*collar*mix(cyan,gold,.5+.5*sin(a*5.+dust*4.))*.55;
+ col+=edge*exp(-pow((r-.94)*32.,2.))*vec3(.08,.19,.35)*(.4+radial);
+ float star=stars(p,95.,.91)*.65+stars(p,48.,.96)*1.4+stars(p,22.,.985)*2.5;
+ col+=edge*star*mix(vec3(.65,.83,1.),vec3(1.,.79,.48),dust)*(.65+arms*.8);
+ // Keep the central pupil and outer silhouette unmistakably dark.
+ col*=smoothstep(inner-.015,inner+.025,r);
+ float streak=pow(hash(vec2(floor(a*180.),0.)),13.)*pow(.5+.5*sin(log(max(r,.0001))*16.+travel*30.),2.);
  col+=streak*travel*vec3(.25,.55,1.)*1.8;
  col*=1.-smoothstep(.87,1.,travel);
  gl_FragColor=vec4(col,1.);
@@ -51,13 +73,20 @@ export default function GalacticEye({ onEnter }) {
   el.appendChild(renderer.domElement);
   const scene=new THREE.Scene(), camera=new THREE.Camera();
   const geometry=new THREE.PlaneGeometry(2,2);
-  const material=new THREE.ShaderMaterial({uniforms:{resolution:{value:new THREE.Vector2()},pointer:{value:new THREE.Vector2()},time:{value:0},travel:{value:0}},vertexShader:`varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:fragment});
+  const material=new THREE.ShaderMaterial({uniforms:{resolution:{value:new THREE.Vector2()},pointer:{value:new THREE.Vector2()},wakes:{value:Array.from({length:12},()=>new THREE.Vector4(0,0,-100,0))},time:{value:0},travel:{value:0}},vertexShader:`varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:fragment});
   scene.add(new THREE.Mesh(geometry,material));
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const resize=()=>{renderer.setSize(el.clientWidth,el.clientHeight);material.uniforms.resolution.value.set(el.clientWidth,el.clientHeight);};
   resize();window.addEventListener("resize",resize);
   let frame=0,start=performance.now(),departure=null,finished=false;
-  engine.current={enter(){departure=performance.now();},move(x,y){material.uniforms.pointer.value.set(x,y);}};
+  let wakeIndex=0,lastWake=0,lastX=0,lastY=0;
+  engine.current={enter(){departure=performance.now();},move(x,y){
+   if(reduced||departure!==null)return;
+   const now=performance.now(), distance=Math.hypot(x-lastX,y-lastY);
+   if(now-lastWake<32||distance<.012)return;
+   material.uniforms.wakes.value[wakeIndex].set(x,y,(now-start)/1000,Math.min(1,.35+distance*5));
+   wakeIndex=(wakeIndex+1)%12;lastWake=now;lastX=x;lastY=y;
+  }};
   const tick=(now)=>{
    if(finished)return;
    material.uniforms.time.value=reduced?0:(now-start)/1000;
