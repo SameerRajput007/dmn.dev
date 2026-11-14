@@ -254,60 +254,24 @@ function createParticleAstronaut(compact) {
     #include <colorspace_fragment>
     }`});
   const points=new THREE.Points(geometry,material);points.frustumCulled=false;group.add(points);
-  let ready=false;
-  // Original, locally generated EVA suit. Sample the sculpted surfaces, never render solid meshes.
-  const root=new THREE.Group();
-  const add=(g,x,y,z,rx=0,ry=0,rz=0,shade=1)=>{
-    const m=new THREE.Mesh(g);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.userData.shade=shade;root.add(m);return m;
+  let ready=false,disposed=false;
+  const source='https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/extravehicular-mobility-unit/Extravehicular%20Mobility%20Unit.glb';
+  const bake=(gltf)=>{
+    if(disposed)return;
+    const root=gltf.scene;root.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(root),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());
+    const scale=8/Math.max(size.y,size.x,size.z,.001);
+    const surfaces=[];let area=0;
+    root.traverse(m=>{if(!m.isMesh||!m.geometry.attributes.position)return;const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrixWorld);const p=g.attributes.position,A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3();let weight=0;for(let i=0;i+2<p.count;i+=3){A.fromBufferAttribute(p,i);B.fromBufferAttribute(p,i+1);C.fromBufferAttribute(p,i+2);weight+=B.sub(A).cross(C.sub(A)).length()*.5;}if(weight>0){area+=weight;surfaces.push({g,weight});}else g.dispose();});
+    let seed=193;const rand=()=>{seed=seed*16807%2147483647;return(seed-1)/2147483646;};
+    const xyz=[],rgb=[],details=[],v=new THREE.Vector3(),normal=new THREE.Vector3(),blue=new THREE.Color('#487cc1'),gold=new THREE.Color('#e6b432'),red=new THREE.Color('#e15c50');
+    for(const {g,weight} of surfaces){const mesh=new THREE.Mesh(g);const sampler=new MeshSurfaceSampler(mesh).setRandomGenerator(rand).build();const n=Math.round((compact?30000:90000)*weight/area);for(let i=0;i<n;i++){sampler.sample(v,normal);v.sub(center).multiplyScalar(scale);xyz.push(v.x,v.y,v.z);const heat=THREE.MathUtils.smoothstep(-v.x-v.y*.65,-.8,3);const light=.45+.55*Math.abs(normal.dot(new THREE.Vector3(-.4,.7,.6).normalize()));const c=blue.clone().lerp(red,heat*.8).lerp(gold,heat**3).multiplyScalar(light*(.8+rand()*.2));rgb.push(c.r,c.g,c.b);details.push(rand());}g.dispose();mesh.material.dispose();}
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));geometry.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));geometry.setAttribute('aSeed',new THREE.Float32BufferAttribute(details,1));ready=xyz.length>0;
+    root.traverse(m=>{if(m.isMesh){m.geometry.dispose();for(const mat of (Array.isArray(m.material)?m.material:[m.material])){for(const value of Object.values(mat))if(value?.isTexture)value.dispose();mat.dispose();}}});
   };
-  const ell=(x,y,z,a,b,c,rx=0,ry=0,rz=0,shade=1)=>{
-    const g=new THREE.SphereGeometry(1,40,28);g.scale(a,b,c);return add(g,x,y,z,rx,ry,rz,shade);
-  };
-  const box=(x,y,z,a,b,c,shade=1)=>add(new THREE.BoxGeometry(a,b,c),x,y,z,0,0,0,shade);
-  const ring=(x,y,z,r,t,rx=0,ry=0,rz=0,shade=1)=>add(new THREE.TorusGeometry(r,t,10,48),x,y,z,rx,ry,rz,shade);
-  const limb=(a,b,r1,r2,folds=5,shade=1)=>{
-    const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),len=d.length();
-    const profile=[];for(let i=0;i<=48;i++){const t=i/48;const taper=THREE.MathUtils.lerp(r1,r2,t);const bulge=.09*Math.sin(Math.PI*t);const wrinkle=.045*Math.sin(t*Math.PI*2*folds)+.022*Math.sin(t*31);profile.push(new THREE.Vector2(taper*(1+bulge+wrinkle),len*(t-.5)));}
-    profile.unshift(new THREE.Vector2(0,-len/2));profile.push(new THREE.Vector2(0,len/2));
-    const m=add(new THREE.LatheGeometry(profile,48),...A.clone().add(B).multiplyScalar(.5).toArray(),0,0,0,shade);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return m;
-  };
-  const hose=(coords,r=.045,shade=.7)=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coords.map(p=>new THREE.Vector3(...p))),48,r,10,false),0,0,0,0,0,0,shade);
-  // Broad pressure torso, tapered waist, pelvis, helmet and dark recessed visor.
-  ell(0,.75,0,.79,1.02,.48);ell(0,-.22,0,.63,.52,.42);
-  ell(0,2.03,0,.57,.66,.53);
-  ell(0,2.12,.37,.48,.36,.25,0,0,0,.16);
-  ring(0,2.12,.43,.48,.045,0,0,0,.95);
-  for(let i=0;i<3;i++)ring(0,1.49+i*.055,0,.49,.035,Math.PI/2);
-  box(0,.69,-.53,1.14,1.48,.46,.82);
-  for(const side of [-1,1]){
-    ell(side*.49,.72,-.52,.21,.77,.25);
-    const shoulder=[side*.65,1.19,0],elbow=[side*1.23,.78,.03],wrist=[side*1.86,side===1?.91:.48,.22];
-    ell(...shoulder,.34,.35,.33);limb(shoulder,elbow,.32,.27,5);ell(...elbow,.28,.28,.27);limb(elbow,wrist,.27,.19,6);
-    ell(...wrist,.22,.21,.21);const hand=[side*2.04,wrist[1],.28];ell(...hand,.22,.17,.18,0,0,side*.2,.72);
-    for(let f=0;f<4;f++){const y=hand[1]+(f-1.5)*.082;limb([side*2.13,y,.28],[side*(2.28-.025*Math.abs(f-1.5)),y-.035,.38],.057,.045,2,.7);}
-    limb([side*1.98,hand[1]-.12,.32],[side*2.06,hand[1]-.24,.43],.075,.052,2,.7);
-    const hip=[side*.34,-.42,0],knee=[side*.43,-1.48,side===1?.09:.25],ankle=[side*.48,-2.37,side===1?-.05:.19];
-    limb(hip,knee,.36,.31,5);ell(...knee,.32,.29,.32);limb(knee,ankle,.30,.23,7);
-    ell(ankle[0],ankle[1]-.17,ankle[2]+.16,.28,.34,.44,0,0,side*.05,.85);
-    ell(ankle[0],ankle[1]-.38,ankle[2]+.19,.29,.085,.43,0,0,0,.6);
-    for(let i=0;i<3;i++){box(side*.40,-.8-i*.14,.30,.24,.07,.09,.7);box(side*.48,-1.95-i*.12,.29,.23,.055,.08,.7);}
-    hose([[side*.48,1.55,-.22],[side*.76,1.55,.05],[side*.71,.92,.39],[side*.47,.59,.49]],.065);
-    for(let i=0;i<2;i++){ring(side*.39,.83-i*.34,.48,.105,.035);ell(side*.39,.83-i*.34,.48,.075,.075,.065,0,0,0,.45);}
-  }
-  box(0,.78,.43,.42,.74,.17,.85);
-  for(let i=0;i<7;i++)box(0,1.03-i*.082,.53,.28,.035,.035,.55);
-  hose([[-.43,-.14,.43],[-.78,-.58,.45],[-.79,-1.1,.2],[-.57,-.85,-.15]],.065);
-  root.updateMatrixWorld(true);
-  const surfaces=[];let area=0;
-  root.traverse(m=>{if(!m.isMesh)return;const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrixWorld);const p=g.attributes.position,A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3();let weight=0;for(let i=0;i+2<p.count;i+=3){A.fromBufferAttribute(p,i);B.fromBufferAttribute(p,i+1);C.fromBufferAttribute(p,i+2);weight+=B.sub(A).cross(C.sub(A)).length()*.5;}if(weight>0){area+=weight;surfaces.push({g,weight,shade:m.userData.shade});}else g.dispose();});
-  let seed=193;const rand=()=>{seed=seed*16807%2147483647;return(seed-1)/2147483646;};
-  const xyz=[],rgb=[],details=[],v=new THREE.Vector3(),normal=new THREE.Vector3(),blue=new THREE.Color('#78bfff'),gold=new THREE.Color('#e6b432'),red=new THREE.Color('#e15c50'),lightDir=new THREE.Vector3(-.4,.7,.6).normalize();
-  const bounds=new THREE.Box3().setFromObject(root),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()),scale=8/Math.max(size.y,size.x,size.z);
-  for(const {g,weight,shade} of surfaces){const mesh=new THREE.Mesh(g);const sampler=new MeshSurfaceSampler(mesh).setRandomGenerator(rand).build();const n=Math.round((compact?24000:60000)*weight/area);for(let i=0;i<n;i++){sampler.sample(v,normal);v.sub(center).multiplyScalar(scale);xyz.push(v.x,v.y,v.z);const heat=THREE.MathUtils.smoothstep(-v.x-v.y*.65,-.8,3);const light=(.35+.65*Math.max(0,normal.dot(lightDir)))*shade;const c=blue.clone().lerp(red,heat*.8).lerp(gold,heat**3).multiplyScalar(light*(.85+rand()*.15));rgb.push(c.r,c.g,c.b);details.push(rand());}g.dispose();mesh.material.dispose();}
-  root.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose();}});
-  geometry.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));geometry.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));geometry.setAttribute('aSeed',new THREE.Float32BufferAttribute(details,1));ready=xyz.length>0;
-  return {group,get ready(){return ready;},cancel(){},update(p,aspect,reduced,fov,pixelRatio){
+  const loader=new GLTFLoader();
+  loader.load('/models/astronaut-emu.glb',bake,undefined,()=>{if(!disposed)loader.load(source,bake,undefined,e=>console.warn('Astronaut model unavailable',e));});
+  return {group,get ready(){return ready;},cancel(){disposed=true;},update(p,aspect,reduced,fov,pixelRatio){
     const t=THREE.MathUtils.clamp((p-.64)/.06,0,1),enter=THREE.MathUtils.smoothstep(t,0,.22),exit=THREE.MathUtils.smoothstep(t,.76,1);
     group.visible=ready&&p>.64&&p<.70;material.uniforms.alpha.value=enter*(1-exit);material.uniforms.spread.value=reduced?0:(1-enter)*2+exit*3;material.uniforms.pixelRatio.value=pixelRatio;
     const depth=reduced?16:THREE.MathUtils.lerp(40,12,t);const half=depth*Math.tan(fov*Math.PI/360);
