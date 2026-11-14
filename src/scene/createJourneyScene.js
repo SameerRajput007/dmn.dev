@@ -146,6 +146,53 @@ function createParticlePlanet(count = 4200, blueColor = 0x78bfff, emberColor = 0
   return makePointCloud(positions, colors, 0.038);
 }
 
+function createArcadia(scale) {
+  const group=new THREE.Group();group.scale.setScalar(scale);
+  const noise=`
+  float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+  float n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+  float fb(vec3 p){return .55*n(p)+.27*n(p*2.03)+.12*n(p*4.11)+.06*n(p*8.2);}
+  float terrain(vec3 p){return fb(p*3.8+vec3(fb(p*5.),fb(p*5.+7.),fb(p*5.-3.))*1.9);}
+  `;
+  const vertex=`varying vec3 vP,vN;void main(){vP=normalize(position);vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+  const surface=new THREE.ShaderMaterial({transparent:true,depthWrite:true,uniforms:{time:{value:0},alpha:{value:1}},
+  vertexShader:`varying vec3 vP,vN;${noise} void main(){vP=normalize(position);vN=normalize(normalMatrix*normal);float e=max(0.,terrain(vP)-.49);gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*e*.32,1.);}`,
+  fragmentShader:`uniform float time,alpha;varying vec3 vP,vN;${noise}
+  void main(){vec3 p=normalize(vP),normal=normalize(vN),sun=normalize(vec3(-.65,.55,1.));
+  float e=terrain(p),land=smoothstep(.47,.50,e),detail=fb(p*42.);
+  vec3 ocean=mix(vec3(.008,.045,.17),vec3(.025,.65,.58),smoothstep(.24,.49,e));
+  ocean+=vec3(.025,.13,.16)*sin(fb(p*22.+vec3(time*.025,0.,0.))*42.);
+  vec3 ground=mix(vec3(.30,.075,.22),vec3(.91,.39,.57),detail);
+  ground=mix(ground,vec3(.44,.30,.72),smoothstep(.58,.73,e));
+  ground=mix(ground,vec3(.91,.82,.98),smoothstep(.71,.83,e));
+  float day=.16+.84*max(0.,dot(normal,sun));
+  vec3 c=mix(ocean,ground,land)*day;
+  float coast=1.-smoothstep(.004,.022,abs(e-.48));
+  c+=vec3(.12,.42,.35)*coast*.55;
+  float spec=pow(max(0.,dot(reflect(-sun,normal),vec3(0,0,1))),42.);
+  c+=vec3(.55,.85,.95)*spec*(1.-land)*.65;
+  c+=vec3(.20,.08,.42)*pow(1.-max(0.,normal.z),3.);
+  gl_FragColor=vec4(c,alpha);
+  #include <colorspace_fragment>
+  }`});
+  const globe=new THREE.Mesh(new THREE.SphereGeometry(2.35,96,64),surface);globe.renderOrder=1;group.add(globe);
+  const clouds=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:{value:0},alpha:{value:1}},vertexShader:vertex,
+  fragmentShader:`uniform float time,alpha;varying vec3 vP,vN;${noise}
+  void main(){vec3 q=normalize(vP)*7.+vec3(time*.027,0.,-time*.018);
+  float f=fb(q+vec3(fb(q*1.5),fb(q*1.5+5.),fb(q*1.5-5.))*3.);
+  float a=smoothstep(.49,.72,f);vec3 c=mix(vec3(.45,.26,.75),vec3(.98,.79,.94),smoothstep(.52,.78,f));
+  float light=.25+.75*max(0.,dot(normalize(vN),normalize(vec3(-.65,.55,1.))));
+  gl_FragColor=vec4(c*light,a*.72*alpha);
+  #include <colorspace_fragment>
+  }`});
+  const cloud=new THREE.Mesh(new THREE.SphereGeometry(2.42,64,48),clouds);cloud.renderOrder=2;group.add(cloud);
+  const air=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{time:{value:0},alpha:{value:1}},vertexShader:vertex,
+  fragmentShader:`uniform float time,alpha;varying vec3 vP,vN;void main(){float rim=pow(1.-max(0.,normalize(vN).z),3.5);gl_FragColor=vec4(.48,.22,.88,rim*.55*alpha);}`});
+  const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(2.48,64,48),air);atmosphere.renderOrder=3;group.add(atmosphere);
+  group.userData.arcadia=[surface,clouds,air];return group;
+}
+
 function createEquinox(scale) {
   const group=new THREE.Group();group.scale.setScalar(scale);
   const noise=`
@@ -636,7 +683,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     { x: 2.35, y: 0.1, z: -57.8, size: 1.04, blue: 0x9ab7ff, ember: 0xff6848, ring: 0xff7352, start: 0.78, end: 1.04 },
   ];
   const worlds = worldSpecs.map((spec, index) => {
-    const group = index === 0 ? createInkfall(spec.size) : index === 1 ? createPandora(spec.size) : index === 2 ? createBloodmoon(spec.size) : index === 4 ? createEquinox(spec.size) : createTravelPlanet(spec.size, spec.blue, spec.ember, spec.ring);
+    const group = index === 0 ? createInkfall(spec.size) : index === 1 ? createPandora(spec.size) : index === 2 ? createBloodmoon(spec.size) : index === 3 ? createArcadia(spec.size) : index === 4 ? createEquinox(spec.size) : createTravelPlanet(spec.size, spec.blue, spec.ember, spec.ring);
     group.position.set(spec.x, spec.y, spec.z);
     group.rotation.set(0.12 * (index % 2), 0, 0.1 * index);
     scene.add(group);
@@ -790,6 +837,17 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       const alpha = smoothWindow(p,start,end,0.018);
       group.visible = alpha > 0;
       setSceneOpacity(group, alpha);
+      if (group.userData.arcadia) {
+        const local=THREE.MathUtils.clamp((p-start)/(end-start),0,1);
+        const travel=THREE.MathUtils.smoothstep(local,0,1);
+        group.position.x=spec.x+(reducedMotion?0:THREE.MathUtils.lerp(.35,-1.3,travel));
+        group.position.z=spec.z+(reducedMotion?0:THREE.MathUtils.lerp(-4.5,4.0,travel));
+        group.rotation.y=reducedMotion?0:local*1.25+time*.012;
+        for(const material of group.userData.arcadia){
+          material.uniforms.time.value=reducedMotion?0:time;
+          material.uniforms.alpha.value=alpha;
+        }
+      }
       if (group.userData.equinox) {
         const local=THREE.MathUtils.clamp((p-start)/(end-start),0,1);
         const travel=THREE.MathUtils.smoothstep(local,0,1);
