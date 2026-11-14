@@ -54,27 +54,24 @@ export function spacecraftPose(progress, compact = false, reduced = false) {
   const approach = powerInOut(phase(t, 0, 0.64));
   const turn = powerInOut(phase(t, 0.08, 0.62));
   const pass = phase(t, 0.72, 1) ** 2;
-  // Fly beneath the viewer: reveal the dorsal hull before leaving the frame.
-  const dive = ease(t, 0.64, 0.94);
-  const exit = phase(t, 0.72, 1);
   const dolly = ease(t, 0.40, 0.90);
   return {
     model: flightModels[Math.max(0, routeIndex)],
     // World units in the spacecraft camera's frame, not viewport coordinates.
     x: mix(-53, 0, approach),
-    y: mix(35, 0, approach) - 23 * exit ** 1.6,
-    shipZ: mix(-180, -14, approach) + pass * 5,
+    y: mix(35, 0, approach),
+    shipZ: mix(-180, -14, approach) + pass * 22,
     cameraZ: -2.2 * dolly,
     fov: 55 + 16 * ease(t, 0.14, 0.48) - 16 * ease(t, 0.48, 0.86),
     // Baked noses point along -Z; a half-turn faces the camera at +Z.
     yaw: mix(-0.20, -Math.PI, turn),
-    pitch: mix(0.12, 0, turn) + 0.95 * dive,
+    pitch: mix(0.12, 0, turn),
     roll: mix(0.55, 0, turn),
     wrapperYaw: 0.18 * (1 - turn),
     wrapperRoll: 0,
     focusNear: 4 + 4 * ease(t, 0.86, 1), focusFar: 75,
     nearFade: 4, farFade: 150,
-    opacity: window ? 1 - ease(t, 0.88, 1) : 0,
+    opacity: window ? 1 : 0,
   };
 }
 
