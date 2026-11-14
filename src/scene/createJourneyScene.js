@@ -1,3 +1,4 @@
+import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
 import * as THREE from "three";
 import { createSpaceDestinations } from './spaceDestinations.js';
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -240,6 +241,58 @@ function cameraAt(progress) {
   };
 }
 
+
+function createParticleAstronaut(compact) {
+  let seed=931;
+  const rand=()=>{seed=seed*16807%2147483647;return (seed-1)/2147483646;};
+  const xyz=[], rgb=[], scatter=[];
+  const cold=new THREE.Color('#487cc1'), warm=new THREE.Color('#e6b432'), red=new THREE.Color('#e15c50');
+  const add=(g,n,pos,rot=[0,0,0],visor=false)=>{
+    const mesh=new THREE.Mesh(g);mesh.position.set(...pos);mesh.rotation.set(...rot);mesh.updateMatrixWorld();
+    const sampler=new MeshSurfaceSampler(mesh).setRandomGenerator(rand).build(), v=new THREE.Vector3();
+    for(let i=0;i<Math.ceil(n*(compact?.45:1));i++){
+      sampler.sample(v);v.applyMatrix4(mesh.matrixWorld);xyz.push(v.x,v.y,v.z);
+      const heat=THREE.MathUtils.smoothstep(-v.x-v.y*.3,-.5,2.2);
+      const c=cold.clone().lerp(red,heat*.75).lerp(warm,heat**3).multiplyScalar((visor?.26:1)*(.65+rand()*.35));
+      rgb.push(c.r,c.g,c.b);scatter.push(rand());
+    }g.dispose();mesh.material.dispose();
+  };
+  const ell=(x,y,z,n,p,rot,visor=false)=>{const g=new THREE.SphereGeometry(1,32,24);g.scale(x,y,z);add(g,n,p,rot,visor);};
+  const box=(x,y,z,n,p)=>add(new THREE.BoxGeometry(x,y,z),n,p);
+  const ring=(r,t,n,p,rot=[0,0,0])=>add(new THREE.TorusGeometry(r,t,8,48),n,p,rot);
+  const limb=(a,b,r1,r2,n)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());const e=new THREE.Euler().setFromQuaternion(q);add(new THREE.CylinderGeometry(r2,r1,d.length(),24),n,A.add(B).multiplyScalar(.5).toArray(),[e.x,e.y,e.z]);};
+  ell(.79,.94,.46,8000,[0,.65,0]);ell(.65,.48,.43,3200,[0,-.36,0]);
+  ell(.66,.74,.64,6500,[0,2.02,0]);ell(.56,.43,.30,3800,[0,2.12,.47],undefined,true);
+  ring(.59,.065,1800,[0,1.51,0],[Math.PI/2,0,0]);
+  box(1.18,1.55,.48,3600,[0,.8,-.52]);box(.72,.64,.16,2200,[0,.7,.46]);
+  for(const side of [-1,1]){
+    const shoulder=[side*.66,1.12,0], elbow=[side*1.28,.64,.08], wrist=[side*1.85,.83,.26];
+    ell(.35,.37,.35,1600,shoulder);limb(shoulder,elbow,.33,.27,3000);ell(.29,.29,.29,1000,elbow);limb(elbow,wrist,.27,.19,2800);ell(.24,.26,.19,1800,[side*2.02,.85,.28],[0,0,side*.6]);
+    for(let f=0;f<4;f++)ell(.065,.15,.075,160,[side*(2.13+f*.055),.79+f*.06,.31]);
+    const hip=[side*.35,-.42,0], knee=[side*.47,-1.45,side*.12], ankle=[side*.48,-2.37,.02];
+    limb(hip,knee,.35,.29,3400);ell(.32,.32,.31,1500,knee);limb(knee,ankle,.29,.23,3100);ell(.29,.25,.45,2300,[side*.48,-2.54,.18]);
+    for(const y of [-.85,-1.12,-1.65,-1.92])ring(.29,.035,400,[side*.46,y,0],[Math.PI/2,0,0]);
+    for(const y of [.45,.83])ring(.12,.035,350,[side*.26,y,.56]);
+  }
+  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));geometry.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));geometry.setAttribute('aSeed',new THREE.Float32BufferAttribute(scatter,1));
+  const material=new THREE.ShaderMaterial({vertexColors:true,transparent:true,depthWrite:false,uniforms:{alpha:{value:0},spread:{value:0},pixelRatio:{value:1}},vertexShader:`
+    attribute float aSeed; uniform float spread,pixelRatio; varying vec3 tint;
+    void main(){tint=color;vec3 q=position+normalize(position+vec3(.01))*spread*(.3+aSeed*2.5);vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(24./max(1.,-mv.z),1.,3.)*pixelRatio;}
+  `,fragmentShader:`
+    uniform float alpha;varying vec3 tint;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(tint,alpha*(1.-smoothstep(.12,.5,d))); 
+    #include <colorspace_fragment>
+    }`});
+  const group=new THREE.Points(geometry,material);group.frustumCulled=false;group.visible=false;
+  return {group,update(p,aspect,reduced,fov,pixelRatio){
+    const t=THREE.MathUtils.clamp((p-.50)/.06,0,1), enter=THREE.MathUtils.smoothstep(t,0,.23),exit=THREE.MathUtils.smoothstep(t,.72,1);
+    group.visible=p>.50&&p<.56;material.uniforms.alpha.value=enter*(1-exit)*.94;material.uniforms.spread.value=reduced?0:(1-enter)*2+exit*3;material.uniforms.pixelRatio.value=pixelRatio;
+    const depth=reduced?18:THREE.MathUtils.lerp(36,13,t);
+    const half=depth*Math.tan(fov*Math.PI/360);group.position.set(aspect<1?0:half*aspect*.37,aspect<1?half*.23:0,-depth);
+    group.scale.setScalar(half*(aspect<1?.62:.83)/2.8);
+    group.rotation.set(reduced?0:.18-.35*t,reduced?0:-.8+1.65*t,reduced?0:.23-.48*t);
+  }};
+}
+
 export function createJourneyScene(canvas, onAssetError = () => {}) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -372,6 +425,8 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
 
   const ship = createParticleSpacecraft(window.innerWidth < 720);
   camera.add(ship.group);
+  const astronaut=createParticleAstronaut(window.innerWidth<720);
+  camera.add(astronaut.group);
   const destinations = createSpaceDestinations(window.innerWidth < 720);
   camera.add(destinations.group);
   scene.add(camera);
@@ -522,7 +577,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     }
 
     const compact = camera.aspect < 1;
-    const shipWindows = [[0.24,0.34,0.015,0.30],[0.50,0.56,0.335,0.605],[0.64,0.70,0.64,0.91]];
+    const shipWindows = [[0.24,0.34,0.015,0.30],[0.64,0.70,0.64,0.91]];
     const leg = shipWindows.find(([a,b]) => p > a && p < b);
     const shipPose = spacecraftPose(leg ? THREE.MathUtils.lerp(leg[2],leg[3],(p-leg[0])/(leg[1]-leg[0])) : 1, compact, reducedMotion);
     if (!leg) shipPose.opacity = 0;
@@ -530,6 +585,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     // The ship owns its projection, dolly and depth focus. The world camera and
     // its background choreography remain untouched.
     ship.update(shipPose, camera.aspect, renderer.getPixelRatio());
+    astronaut.update(p,camera.aspect,reducedMotion,camera.fov,renderer.getPixelRatio());
     destinations.update(p, camera.aspect, reducedMotion);
     const dust = smoothWindow(p,0.20,0.24,0.004);
     const belt = THREE.MathUtils.clamp((p-0.20)/0.04,0,1);
