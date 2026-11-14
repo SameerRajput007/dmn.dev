@@ -38,6 +38,35 @@ function makeEye(count) {
  return new THREE.Points(g,m);
 }
 
+// Soft luminous gas sprites occupy real 3D positions, not a flat backdrop.
+function cosmicLayers(){
+ const root=new THREE.Group();
+ const canvas=document.createElement("canvas");canvas.width=canvas.height=128;
+ const ctx=canvas.getContext("2d"), image=ctx.createImageData(128,128);
+ for(let y=0;y<128;y++)for(let x=0;x<128;x++){
+  const u=(x-63.5)/64,v=(y-63.5)/64,r=Math.hypot(u,v);
+  const n=.66+.17*Math.sin(u*13+Math.cos(v*9)*2)+.12*Math.cos(v*19+u*7)+.05*Math.sin(u*39-v*31);
+  const i=(y*128+x)*4;image.data[i]=image.data[i+1]=image.data[i+2]=255;image.data[i+3]=Math.round(255*Math.max(0,1-r*r)**2*Math.max(0,n));
+ }ctx.putImageData(image,0,0);
+ const map=new THREE.CanvasTexture(canvas);
+ const palette=[0x1261bc,0x16b7d2,0x188b83,0x773db0,0xd66b25,0xffb45b];
+ for(let i=0;i<340;i++){
+  const a=Math.random()*Math.PI*2,r=1.18+Math.random()*2.05;
+  const material=new THREE.SpriteMaterial({map,color:palette[Math.floor((.5+.499*Math.sin(a*3+r*2))*palette.length)],transparent:true,opacity:.045+Math.random()*.065,depthWrite:false,blending:THREE.AdditiveBlending});
+  const sprite=new THREE.Sprite(material);sprite.position.set(Math.cos(a)*r,Math.sin(a)*r,(Math.random()-.5)*1.35);
+  const size=.45+Math.random()*.95;sprite.scale.set(size,size*.65,1);material.rotation=a+Math.random();root.add(sprite);
+ }
+ for(let i=0;i<45;i++){
+  const a=Math.random()*Math.PI*2,r=1.15+Math.random()*2.35;
+  const star=new THREE.Group();star.position.set(Math.cos(a)*r,Math.sin(a)*r,(Math.random()-.5)*1.8);
+  const color=i%3===0?0xffc16b:0xa9dfff;
+  const size=i<5?.065:.018+Math.random()*.025;
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(size,12,8),new THREE.MeshBasicMaterial({color:0xffffff}));star.add(ball);
+  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map,color,transparent:true,opacity:.85,depthWrite:false,blending:THREE.AdditiveBlending}));halo.scale.setScalar(size*11);star.add(halo);root.add(star);
+ }
+ return {root,dispose(){root.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});map.dispose();}};
+}
+
 export default function GalacticEye({onEnter}){
  const host=useRef(null), api=useRef(null), action=useRef(onEnter);
  const [fallback,setFallback]=useState(false),[entering,setEntering]=useState(false);
@@ -50,6 +79,7 @@ export default function GalacticEye({onEnter}){
   const camera=new THREE.PerspectiveCamera(43,1,.03,120);camera.position.z=12;
   const group=new THREE.Group();scene.add(group);
   const eye=makeEye(innerWidth<720?65000:170000);group.add(eye);
+  const cosmos=cosmicLayers();group.add(cosmos.root);
   eye.material.uniforms.pixelRatio.value=renderer.getPixelRatio();
   const core=new THREE.Mesh(new THREE.SphereGeometry(.73,48,32),new THREE.MeshBasicMaterial({color:0x010103}));group.add(core);
   const starsG=new THREE.BufferGeometry(), starPos=[];
@@ -80,7 +110,7 @@ export default function GalacticEye({onEnter}){
    if(departure!==null){const t=Math.min(1,(now-departure)/2100);camera.position.z=THREE.MathUtils.lerp(baseZ,.08,t*t);core.scale.setScalar(Math.max(.001,1-t*1.3));if(t===1){done=true;action.current();return;}}
    renderer.render(scene,camera);frame=requestAnimationFrame(tick);
   };frame=requestAnimationFrame(tick);
-  return()=>{done=true;cancelAnimationFrame(frame);window.removeEventListener("resize",resize);el.removeEventListener("pointerdown",down);el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",cancel);eye.geometry.dispose();eye.material.dispose();core.geometry.dispose();core.material.dispose();starsG.dispose();stars.material.dispose();renderer.dispose();renderer.domElement.remove();api.current=null;};
+  return()=>{done=true;cancelAnimationFrame(frame);window.removeEventListener("resize",resize);el.removeEventListener("pointerdown",down);el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",cancel);cosmos.dispose();eye.geometry.dispose();eye.material.dispose();core.geometry.dispose();core.material.dispose();starsG.dispose();stars.material.dispose();renderer.dispose();renderer.domElement.remove();api.current=null;};
  },[]);
  return <section className={"galactic-eye"+(entering?" galactic-eye--entering":"")} aria-label="Interactive three-dimensional Galactic Eye">
  <div className="galactic-eye__canvas" ref={host} style={{touchAction:"none"}}/>
