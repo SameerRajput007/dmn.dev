@@ -146,6 +146,80 @@ function createParticlePlanet(count = 4200, blueColor = 0x78bfff, emberColor = 0
   return makePointCloud(positions, colors, 0.038);
 }
 
+function createElysium(scale) {
+  const group=new THREE.Group();
+  group.scale.setScalar(scale);
+  const surface=new THREE.ShaderMaterial({
+    transparent:true,depthWrite:true,
+    uniforms:{time:{value:0},alpha:{value:1}},
+    vertexShader:`varying vec3 vP,vN;void main(){vP=normalize(position);vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec3 vP,vN;uniform float time,alpha;
+    float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+    float n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+    return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+    float fb(vec3 p){return .57*n(p)+.29*n(p*2.03)+.14*n(p*4.11);}
+    void main(){
+      vec3 p=normalize(vP),normal=normalize(vN);
+      float land=smoothstep(.36,.57,fb(p*5.));
+      vec3 q=p*76.+vec3(fb(p*9.))*3.;
+      vec3 cell=abs(fract(q)-.5);
+      float roads=1.-smoothstep(.018,.055,min(cell.x,min(cell.y,cell.z)));
+      float blocks=step(.65,h(floor(q)))*smoothstep(.12,.22,min(cell.x,min(cell.y,cell.z)));
+      float districts=smoothstep(.39,.66,fb(p*19.))*land;
+      float pulse=.55+.45*sin(time*1.6+fb(p*7.)*35.);
+      float light=.16+.84*max(0.,dot(normal,normalize(vec3(-.6,.5,1.))));
+      vec3 c=mix(vec3(.009,.018,.034),vec3(.12,.14,.17),land)*light;
+      c+=vec3(1.,.43,.065)*(roads*.65+blocks*.85)*districts*(.65+.35*pulse);
+      c+=vec3(.12,.55,1.)*roads*pow(1.-districts,4.)*.12;
+      c+=vec3(.10,.24,.42)*pow(1.-max(0.,normal.z),4.);
+      gl_FragColor=vec4(c,alpha);
+      #include <colorspace_fragment>
+    }`
+  });
+  const globe=new THREE.Mesh(new THREE.SphereGeometry(2.35,80,56),surface);
+  globe.renderOrder=1;group.add(globe);
+  const cityMaterial=new THREE.ShaderMaterial({
+    transparent:true,depthWrite:true,uniforms:{time:{value:0},alpha:{value:1}},
+    vertexShader:`varying vec3 vLocal;varying vec3 vN;varying float vSeed;
+    void main(){vLocal=position;vN=normalize(normalMatrix*mat3(instanceMatrix)*normal);vSeed=fract(sin(float(gl_InstanceID)*12.9898)*43758.5453);gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec3 vLocal,vN;varying float vSeed;uniform float time,alpha;
+    void main(){float windows=step(.40,fract(vLocal.y*9.))*step(.40,fract((vLocal.x+vLocal.z)*5.));
+    float light=.25+.75*max(0.,dot(normalize(vN),normalize(vec3(-.6,.5,1.))));
+    vec3 c=vec3(.14,.17,.21)*light+vec3(1.,.48,.08)*windows*(.3+.7*step(.25,fract(vSeed*17.+floor(time*.35)*.13)));
+    gl_FragColor=vec4(c,alpha);
+    #include <colorspace_fragment>
+    }`
+  });
+  // Use an explicit instance attribute instead of requiring GLSL3 gl_InstanceID.
+  cityMaterial.vertexShader=cityMaterial.vertexShader.replace('varying vec3 vLocal;','attribute float citySeed;varying vec3 vLocal;').replace('fract(sin(float(gl_InstanceID)*12.9898)*43758.5453)','citySeed');
+  const count=1600,buildingGeometry=new THREE.BoxGeometry(1,1,1);
+  const seeds=new Float32Array(count);
+  const cities=new THREE.InstancedMesh(buildingGeometry,cityMaterial,count);
+  const dummy=new THREE.Object3D(),up=new THREE.Vector3(0,1,0),dir=new THREE.Vector3();
+  let state=8371;const rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
+  const hubs=Array.from({length:22},()=>{const y=rand()*2-1,a=rand()*Math.PI*2,r=Math.sqrt(1-y*y);return new THREE.Vector3(r*Math.cos(a),y,r*Math.sin(a));});
+  for(let i=0;i<count;i++){
+    const hub=hubs[i%hubs.length];dir.copy(hub).add(new THREE.Vector3(rand()-.5,rand()-.5,rand()-.5).multiplyScalar(.30)).normalize();
+    const height=.018+Math.pow(rand(),3)*.16;
+    dummy.position.copy(dir).multiplyScalar(2.345+height*.5);
+    dummy.quaternion.setFromUnitVectors(up,dir);
+    dummy.scale.set(.012+rand()*.018,height,.012+rand()*.018);
+    dummy.updateMatrix();cities.setMatrixAt(i,dummy.matrix);seeds[i]=rand();
+  }
+  buildingGeometry.setAttribute('citySeed',new THREE.InstancedBufferAttribute(seeds,1));
+  cities.renderOrder=2;group.add(cities);
+  const air=new THREE.ShaderMaterial({
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    uniforms:{time:{value:0},alpha:{value:1}},
+    vertexShader:`varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec3 vN;uniform float time,alpha;void main(){float rim=pow(1.-max(0.,normalize(vN).z),4.);gl_FragColor=vec4(.15,.42,.85,rim*.45*alpha);}`
+  });
+  const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(2.44,64,48),air);
+  atmosphere.renderOrder=3;group.add(atmosphere);
+  group.userData.elysium=[surface,cityMaterial,air];
+  return group;
+}
+
 function createPandora(scale) {
   const group = createTravelPlanet(scale, 0x64cfff, 0x57e5ac, 0x79cfff);
   for (const child of [...group.children]) {
@@ -530,7 +604,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     { x: 2.35, y: 0.1, z: -57.8, size: 1.04, blue: 0x9ab7ff, ember: 0xff6848, ring: 0xff7352, start: 0.78, end: 1.04 },
   ];
   const worlds = worldSpecs.map((spec, index) => {
-    const group = index === 0 ? createInkfall(spec.size) : index === 1 ? createPandora(spec.size) : createTravelPlanet(spec.size, spec.blue, spec.ember, spec.ring);
+    const group = index === 0 ? createInkfall(spec.size) : index === 1 ? createPandora(spec.size) : index === 2 ? createElysium(spec.size) : createTravelPlanet(spec.size, spec.blue, spec.ember, spec.ring);
     group.position.set(spec.x, spec.y, spec.z);
     group.rotation.set(0.12 * (index % 2), 0, 0.1 * index);
     scene.add(group);
@@ -684,6 +758,12 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       const alpha = smoothWindow(p,start,end,0.018);
       group.visible = alpha > 0;
       setSceneOpacity(group, alpha);
+      if (group.userData.elysium) {
+        for (const material of group.userData.elysium) {
+          material.uniforms.time.value = reducedMotion ? 0 : time;
+          material.uniforms.alpha.value = alpha;
+        }
+      }
       if (group.userData.pandora) {
         for (const material of group.userData.pandora) {
           material.uniforms.time.value = reducedMotion ? 0 : time;
