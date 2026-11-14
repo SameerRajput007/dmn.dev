@@ -7,7 +7,8 @@ export function createSpaceDestinations(compact = false) {
   let seed = 741;
   const random = () => { seed = seed * 16807 % 2147483647; return (seed - 1) / 2147483646; };
   const positions = [], colors = [];
-  const blue = new THREE.Color('#6c92c9'), amber = new THREE.Color('#e1a65e');
+  const blue = new THREE.Color('#487cc1'), amber = new THREE.Color('#e6b432');
+  const violet = new THREE.Color('#605a91'), red = new THREE.Color('#e15c50');
   const point = new THREE.Vector3();
   const sample = (geometry, count, position = [0,0,0], rotation = [0,0,0], warm = false) => {
     const mesh = new THREE.Mesh(geometry);
@@ -16,7 +17,11 @@ export function createSpaceDestinations(compact = false) {
     for (let i = 0; i < Math.ceil(count * (compact ? 0.45 : 1)); i++) {
       sampler.sample(point); point.applyMatrix4(mesh.matrixWorld);
       positions.push(point.x, point.y, point.z);
-      const tint = (warm || random() < 0.035 ? amber : blue).clone().multiplyScalar(0.65 + random()*0.45);
+      const heat = warm ? 1 : THREE.MathUtils.smoothstep(-point.z - point.y * 1.7, 0.65, 3.45);
+      const tint = blue.clone().lerp(violet, THREE.MathUtils.smoothstep(-point.y,-0.12,0.32)*0.6);
+      tint.lerp(red,THREE.MathUtils.smoothstep(heat,0,0.75));
+      tint.lerp(amber,THREE.MathUtils.smoothstep(heat,0.73,1));
+      tint.multiplyScalar(0.82*(0.88+random()*0.30));
       colors.push(tint.r,tint.g,tint.b);
     }
     geometry.dispose(); mesh.material.dispose();
