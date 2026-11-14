@@ -8,3 +8,7 @@
 .galactic-eye__caption button{background:transparent;color:#b9c6d7;border:0;padding:10px;cursor:pointer;font-size:12px}
 .galactic-eye--entering .galactic-eye__caption{opacity:0;pointer-events:none}
 .galactic-eye__fallback{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80vmin;height:80vmin;border-radius:50%;background:radial-gradient(circle,#000 0 23%,transparent 24% 65%,#000 71%),repeating-conic-gradient(#142a57,#b16a30 2deg,#254c83 4deg,#08111f 6deg)}
+
+.galactic-eye__pupil{box-shadow:none;outline:none;background:transparent;border:0;appearance:none}
+.galactic-eye__pupil:focus-visible{outline:none}
+.galactic-eye:has(.galactic-eye__pupil:focus-visible) .galactic-eye__caption button{outline:1px solid #9bcfff;outline-offset:4px}
