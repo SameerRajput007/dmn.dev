@@ -278,6 +278,24 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     loopGroup.add(ring);
   }
   scene.add(loopGroup);
+  loopGroup.visible = false;
+  const debris = new THREE.Group();
+  const rockGeometry = new THREE.IcosahedronGeometry(1, 3);
+  const rockVertices = rockGeometry.attributes.position;
+  for (let i = 0; i < 28; i++) {
+    const xyz = [], rgb = [];
+    for (let j = 0; j < rockVertices.count; j++) {
+      const x = rockVertices.getX(j), y = rockVertices.getY(j), z = rockVertices.getZ(j);
+      const rough = 0.8 + 0.22 * Math.sin(x * 17 + y * 9 + i);
+      xyz.push(x * rough, y * rough * 0.72, z * rough);
+      rgb.push(0.36, 0.45, 0.58);
+    }
+    const rock = makePointCloud(xyz, rgb, 0.035);
+    rock.scale.setScalar(0.15 + (i % 7) * 0.09);
+    debris.add(rock);
+  }
+  rockGeometry.dispose();
+  camera.add(debris);
 
   const worldSpecs = [
     { x: 2.7, y: 0.15, z: -12.5, size: 1.0, blue: 0x78bfff, ember: 0xff6347, ring: 0xff6748, start: 0.06, end: 0.34 },
@@ -419,7 +437,11 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       group.rotation.y = p * (index % 2 === 0 ? 0.34 : -0.3) + time * 0.012;
       group.rotation.x = 0.08 * Math.sin(time * 0.12 + index);
       group.position.y = spec.y + Math.sin(p * Math.PI * 4 + index * 1.3) * 0.12;
-      setSceneOpacity(group, smoothWindow(p, spec.start, spec.end, 0.06));
+      const windows = [[0.09,0.20],[0.42,0.49],[0.57,0.63],[0.73,0.79],[0.83,0.89]];
+      const [start,end] = windows[index];
+      const alpha = smoothWindow(p,start,end,0.018);
+      group.visible = alpha > 0;
+      setSceneOpacity(group, alpha);
     });
 
     // Preserve the original background camera push during travel transitions.
@@ -435,11 +457,25 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     }
 
     const compact = camera.aspect < 1;
-    const shipPose = spacecraftPose(p, compact, reducedMotion);
+    const shipWindows = [[0.24,0.34,0.015,0.30],[0.50,0.56,0.335,0.605],[0.64,0.70,0.64,0.91]];
+    const leg = shipWindows.find(([a,b]) => p > a && p < b);
+    const shipPose = spacecraftPose(leg ? THREE.MathUtils.lerp(leg[2],leg[3],(p-leg[0])/(leg[1]-leg[0])) : 1, compact, reducedMotion);
+    if (!leg) shipPose.opacity = 0;
+    else if (reducedMotion) shipPose.opacity = smoothWindow(p,leg[0],leg[1],0.01);
     // The ship owns its projection, dolly and depth focus. The world camera and
     // its background choreography remain untouched.
     ship.update(shipPose, camera.aspect, renderer.getPixelRatio());
     destinations.update(p, camera.aspect, reducedMotion);
+    const dust = smoothWindow(p,0.015,0.09,0.025) + smoothWindow(p,0.20,0.24,0.01) + smoothWindow(p,0.34,0.37,0.008) + smoothWindow(p,0.79,0.83,0.01);
+    debris.visible = dust > 0;
+    debris.children.forEach((rock,i) => {
+      const angle = i * 2.39996;
+      const depth = 4 + ((i * 7.13 - p * 420) % 36 + 36) % 36;
+      rock.position.set(Math.cos(angle)*(2.5+i%5),Math.sin(angle)*(2+i%4),-depth);
+      rock.rotation.set(p*8+i, p*5+i, i);
+      rock.material.opacity = dust * 0.65 * THREE.MathUtils.smoothstep(depth,4,8) * (1-THREE.MathUtils.smoothstep(depth,32,40));
+    });
+    starfield.material.opacity = 0.9 * THREE.MathUtils.smoothstep(p,0.005,0.065);
 
     avatarStage.rotation.y = -0.12 + Math.sin(p * 4) * 0.1;
     setSceneOpacity(avatarStage, smoothWindow(p, 0.90, 1.04, 0.05));
