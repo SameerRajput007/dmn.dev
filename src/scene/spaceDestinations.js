@@ -204,20 +204,17 @@ export function createSpaceDestinations(compact = false) {
       }
       attr.needsUpdate=true;
     }
-    const saturnAlpha=window(progress,0.42,0.49);
-    const st=THREE.MathUtils.clamp((progress-0.42)/0.07,0,1);
+    // Replace the Field Notes spiral with Saturn; leave the earlier planet flyby intact.
+    const saturnAlpha=window(progress,7.5/11,8.5/11);
     saturn.visible=saturnAlpha>0;
-    saturnMaterial.uniforms.alpha.value=saturnAlpha;
-    saturnMaterial.uniforms.clock.value=reduced?0:st*18;
+    saturnMaterial.uniforms.alpha.value=saturnAlpha*0.82;
+    const clock=reduced?0:performance.now()*0.001;
+    saturnMaterial.uniforms.clock.value=clock;
     saturnMaterial.uniforms.light.value=document.documentElement.dataset.theme==='dark'?0:1;
-    saturn.position.set(aspect<1?0:2.0,0,-(reduced?20:THREE.MathUtils.lerp(36,15,st)));
-    saturn.scale.setScalar(aspect<1?0.85:1.65);
-    saturn.rotation.set(0.48,reduced?0.25:st*0.65,-0.28);
-    const g=window(progress,0.70,0.73);
-    galaxy.visible=g>0;
-    galaxy.position.set(0,0,-30);
-    galaxy.material.opacity=g*0.65;
-    galaxy.rotation.y=reduced?0:progress*0.22;
+    saturn.position.set(aspect<1?0:3.2,0,-18);
+    saturn.scale.setScalar(aspect<1?1.0:2.15);
+    saturn.rotation.set(0.48,reduced?0.25:clock*0.035,-0.28);
+    galaxy.visible=false;
     landmarks.forEach(planet=>{planet.visible=false;});
     const h=window(progress,0.89,0.91);
     hole.visible=h>0;
