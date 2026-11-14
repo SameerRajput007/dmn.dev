@@ -8,6 +8,8 @@ uniform float time, travel;
 uniform vec4 wakes[12];
 uniform sampler2D nebula;
 uniform float photoReady;
+uniform sampler2D outerNebula;
+uniform float outerReady;
 varying vec2 uv0;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
@@ -83,6 +85,14 @@ void main(){
  vec3 graded=mix(photo,colored,gas*.72);
  graded=mix(graded,photo,smoothstep(.55,.95,max(photo.r,max(photo.g,photo.b)))*.65);
  col=mix(col,graded*photoMask,photoReady);
+ // Extend the nebula across the viewport, retaining the original eye in the center.
+ vec2 outerUV=.5+p/(aspect*2.35);
+ outerUV+=vec2(sin(time*.055+p.y*2.),cos(time*.045+p.x*2.))*.012;
+ vec3 outer=texture2D(outerNebula,clamp(outerUV,0.,1.)).rgb;
+ float blend=smoothstep(.86,1.48,length(p));
+ float vignette=1.-smoothstep(.86,1.03,max(abs(uv0.x-.5),abs(uv0.y-.5))*2.);
+ col=mix(col,outer*.78,blend*outerReady*(1.-travel));
+ col*=mix(1.,vignette,outerReady*(1.-travel));
  col+=streak*travel*vec3(.15,.3,.6)*photoReady;
  col*=1.-smoothstep(.87,1.,travel);
  gl_FragColor=vec4(col,1.);
@@ -100,12 +110,15 @@ export default function GalacticEye({ onEnter }) {
   el.appendChild(renderer.domElement);
   const scene=new THREE.Scene(), camera=new THREE.Camera();
   const geometry=new THREE.PlaneGeometry(2,2);
-  const material=new THREE.ShaderMaterial({uniforms:{resolution:{value:new THREE.Vector2()},pointer:{value:new THREE.Vector2()},nebula:{value:null},photoReady:{value:0},wakes:{value:Array.from({length:12},()=>new THREE.Vector4(0,0,-100,0))},time:{value:0},travel:{value:0}},vertexShader:`varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:fragment});
+  const material=new THREE.ShaderMaterial({uniforms:{resolution:{value:new THREE.Vector2()},pointer:{value:new THREE.Vector2()},nebula:{value:null},photoReady:{value:0},outerNebula:{value:null},outerReady:{value:0},wakes:{value:Array.from({length:12},()=>new THREE.Vector4(0,0,-100,0))},time:{value:0},travel:{value:0}},vertexShader:`varying vec2 uv0;void main(){uv0=uv;gl_Position=vec4(position.xy,0.,1.);}`,fragmentShader:fragment});
   scene.add(new THREE.Mesh(geometry,material));
   let textureDisposed=false;
   const texture=new THREE.TextureLoader().load('/eye.jpg',loaded=>{if(textureDisposed){loaded.dispose();return;}material.uniforms.nebula.value=loaded;material.uniforms.photoReady.value=1;},undefined,()=>{});
   texture.colorSpace=THREE.NoColorSpace;
   material.uniforms.nebula.value=texture;
+  const outerTexture=new THREE.TextureLoader().load('/galactic-clouds.jpg',loaded=>{if(textureDisposed){loaded.dispose();return;}material.uniforms.outerNebula.value=loaded;material.uniforms.outerReady.value=1;},undefined,()=>{});
+  outerTexture.colorSpace=THREE.NoColorSpace;
+  material.uniforms.outerNebula.value=outerTexture;
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const resize=()=>{renderer.setSize(el.clientWidth,el.clientHeight);material.uniforms.resolution.value.set(el.clientWidth,el.clientHeight);};
   resize();window.addEventListener("resize",resize);
@@ -125,7 +138,7 @@ export default function GalacticEye({ onEnter }) {
    renderer.render(scene,camera);frame=requestAnimationFrame(tick);
   };
   frame=requestAnimationFrame(tick);
-  return()=>{finished=true;cancelAnimationFrame(frame);window.removeEventListener("resize",resize);textureDisposed=true;texture.dispose();geometry.dispose();material.dispose();renderer.dispose();renderer.domElement.remove();engine.current=null;};
+  return()=>{finished=true;cancelAnimationFrame(frame);window.removeEventListener("resize",resize);textureDisposed=true;texture.dispose();outerTexture.dispose();geometry.dispose();material.dispose();renderer.dispose();renderer.domElement.remove();engine.current=null;};
  },[]);
  action.current=onEnter;
  const enter=()=>{if(entering)return;if(!engine.current||window.matchMedia("(prefers-reduced-motion: reduce)").matches){onEnter();return;}setEntering(true);engine.current.enter();};
