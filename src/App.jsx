@@ -74,7 +74,7 @@ function makeBeats() {
       content: <>
         <p className="stage-lead">Curiosity is what draws me to the web: an idea can become something another person can actually explore.</p>
         <p>I’m interested in the space between a static design and an interface that responds to someone’s actions. This portfolio is a place to explore that connection.</p>
-        <div className="stage-portrait"><OtisPortrait /></div>
+
       </>,
     },
     {
@@ -233,6 +233,7 @@ export default function App() {
                 <span>{activeBeat === beats.length - 1 ? "JOURNEY COMPLETE" : "CONTINUE THE JOURNEY"}</span><span aria-hidden="true">↓</span>
               </button>
             </article>
+            {beat.id === "about" && <aside className="stage-otis-panel" aria-label="Meet Otis"><OtisPortrait /></aside>}
             <div className="stage-coordinate" aria-hidden="true">SCROLL PROGRESS / CONTENT IN MOTION</div>
           </section>
 
