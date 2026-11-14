@@ -198,7 +198,7 @@ export default function App() {
 
         <ChapterNav chapters={chapters} active={activeChapter} onSelect={goToChapter} />
 
-        <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": beats.length }}>
+        <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": beats.length * 2.5 }}>
           <section className="journey-stage" aria-label="dmn.dev portfolio journey">
             <WorldScene progress={progress} motionOn={motionOn && !reducedPreference} />
             <div className="scene-vignette" aria-hidden="true" />
