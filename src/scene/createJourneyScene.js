@@ -165,7 +165,7 @@ function createPandora(scale) {
     vec3 pos=position+normal*elevation*.32;
     gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);}`;
   const surface = new THREE.ShaderMaterial({
-    transparent:true,depthWrite:false,uniforms:{time:{value:0},alpha:{value:1}},
+    transparent:true,depthWrite:true,uniforms:{time:{value:0},alpha:{value:1}},
     vertexShader:vertex,
     fragmentShader:`uniform float time,alpha;varying vec3 vP,vN; ${noise}
     void main(){
@@ -205,7 +205,7 @@ function createPandora(scale) {
     }`
   });
   const cloudMesh=new THREE.Mesh(new THREE.SphereGeometry(2.41,64,48),clouds);
-  cloudMesh.scale.setScalar(scale);cloudMesh.renderOrder=2;group.add(cloudMesh);
+  cloudMesh.scale.setScalar(scale);cloudMesh.renderOrder=3;group.add(cloudMesh);
   const atmosphere=new THREE.ShaderMaterial({
     transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
     uniforms:{time:{value:0},alpha:{value:1}},vertexShader:shellVertex,
@@ -216,21 +216,21 @@ function createPandora(scale) {
     `
   });
   const air=new THREE.Mesh(new THREE.SphereGeometry(2.48,64,48),atmosphere);
-  air.scale.setScalar(scale);air.renderOrder=3;group.add(air);
+  air.scale.setScalar(scale);air.renderOrder=4;group.add(air);
   // Artificial ringworld: cylindrical habitable inner face and engineered outer hull.
   for(const child of group.children.slice(0,2)){
     group.remove(child);child.geometry.dispose();child.material.dispose();
   }
   const halo=new THREE.Group();
-  halo.rotation.set(.93,.22,-.36);
+  halo.rotation.set(1.12,.22,-.42);
   halo.scale.setScalar(scale);
-  const radius=3.42,width=.48;
+  const radius=3.75,width=.64;
   const band=new THREE.CylinderGeometry(radius,radius,width,192,1,true);
   const hull=new THREE.ShaderMaterial({
-    side:THREE.DoubleSide,transparent:true,depthWrite:false,
+    side:THREE.DoubleSide,transparent:true,depthWrite:true,
     uniforms:{time:{value:0},alpha:{value:1}},
-    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader:`varying vec2 vUv;uniform float time,alpha;
+    vertexShader:`varying vec2 vUv;varying vec3 vNormal;void main(){vUv=uv;vNormal=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 vUv;varying vec3 vNormal;uniform float time,alpha;
     void main(){
       vec2 p=vUv;float panel=step(.055,fract(p.x*96.))*step(.08,fract(p.y*4.));
       float rail=1.-smoothstep(.025,.055,min(p.y,1.-p.y));
@@ -239,17 +239,30 @@ function createPandora(scale) {
       vec3 inner=mix(vec3(.025,.17,.29),vec3(.14,.42,.19),smoothstep(-.3,.6,terrain));
       inner=mix(inner,vec3(.52,.66,.72),smoothstep(.8,1.7,terrain)*.65);
       vec3 outer=mix(vec3(.025,.035,.055),vec3(.23,.30,.38),panel);
-      vec3 c=gl_FrontFacing?outer:inner;
+      vec3 normal=normalize(vNormal)*(gl_FrontFacing?1.:-1.);
+      float light=.24+.76*max(0.,dot(normal,normalize(vec3(-.65,.45,1.))));
+      float ribs=1.-smoothstep(.025,.085,abs(fract(p.x*48.)-.5));
+      vec3 c=(gl_FrontFacing?outer:inner)*light;
+      c+=vec3(.18,.23,.28)*ribs*(gl_FrontFacing?1.:.2);
       c+=vec3(.10,.65,1.)*(rail*.7+lights*(.65+.35*sin(time*.7+p.x*60.)));
       gl_FragColor=vec4(c,alpha);
       #include <colorspace_fragment>
     }`
   });
-  const ringBand=new THREE.Mesh(band,hull);ringBand.renderOrder=4;halo.add(ringBand);
+  const ringBand=new THREE.Mesh(band,hull);ringBand.renderOrder=2;halo.add(ringBand);
   for(const y of [-width/2,width/2]){
     const rim=new THREE.Mesh(new THREE.TorusGeometry(radius,.045,8,192),new THREE.MeshBasicMaterial({color:0x91b6ce,transparent:true,opacity:.85}));
-    rim.rotation.x=Math.PI/2;rim.position.y=y;halo.add(rim);
+    rim.rotation.x=Math.PI/2;rim.position.y=y;rim.renderOrder=2;halo.add(rim);
   }
+  // Solid annular end caps give the installation a real radial cross-section.
+  for(const y of [-width/2,width/2]){
+    const cap=new THREE.Mesh(new THREE.RingGeometry(radius-.12,radius+.075,192),new THREE.MeshBasicMaterial({color:0x536477,side:THREE.DoubleSide,transparent:true,opacity:.95,depthWrite:true}));
+    cap.rotation.x=-Math.PI/2;cap.position.y=y;cap.renderOrder=2;halo.add(cap);
+  }
+  const ribs=new THREE.InstancedMesh(new THREE.BoxGeometry(.13,width*.92,.12),new THREE.MeshBasicMaterial({color:0x354454,transparent:true,opacity:.95,depthWrite:true}),96);
+  const dummy=new THREE.Object3D();
+  for(let i=0;i<96;i++){const a=i/96*Math.PI*2;dummy.position.set(Math.cos(a)*(radius+.035),0,Math.sin(a)*(radius+.035));dummy.rotation.set(0,-a,0);dummy.updateMatrix();ribs.setMatrixAt(i,dummy.matrix);}
+  ribs.renderOrder=2;halo.add(ribs);
   group.add(halo);
   group.userData.halo=halo;
   group.userData.pandora=[surface,clouds,atmosphere,hull];
@@ -720,7 +733,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       group.visible = alpha > 0;
       setSceneOpacity(group, alpha);
       if (group.userData.pandora) {
-        group.userData.halo.rotation.y = reducedMotion ? .22 : .22 + time * .035;
+        group.userData.halo.rotation.y = reducedMotion ? .22 : .22 + time * .09;
         for (const material of group.userData.pandora) {
           material.uniforms.time.value = reducedMotion ? 0 : time;
           material.uniforms.alpha.value = alpha;
