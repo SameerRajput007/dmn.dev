@@ -249,9 +249,9 @@ function createParticleAstronaut(compact) {
   const geometry=new THREE.BufferGeometry();
   const material=new THREE.ShaderMaterial({vertexColors:true,transparent:true,depthWrite:false,uniforms:{alpha:{value:0},spread:{value:0},pixelRatio:{value:1}},vertexShader:`
     attribute float aSeed; uniform float spread,pixelRatio; varying vec3 tint; varying float detail;
-    void main(){tint=color;detail=aSeed;vec3 q=position+normalize(position+vec3(.01))*spread*(.3+aSeed*2.5);vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(12./max(1.,-mv.z),.75,2.25)*pixelRatio;}
+    void main(){tint=color;detail=aSeed;vec3 q=position+normalize(position+vec3(.01))*spread*(.3+aSeed*2.5);vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(16./max(1.,-mv.z),1.05,2.65)*pixelRatio;}
   `,fragmentShader:`
-    uniform float alpha;varying vec3 tint;varying float detail;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(tint,alpha*(.32+.60*detail)*(1.-smoothstep(.12,.5,d)));
+    uniform float alpha;varying vec3 tint;varying float detail;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(tint,alpha*(.70+.30*detail)*(1.-smoothstep(.23,.5,d)));
     #include <colorspace_fragment>
     }`});
   const points=new THREE.Points(geometry,material);points.frustumCulled=false;group.add(points);
@@ -265,7 +265,7 @@ function createParticleAstronaut(compact) {
     root.traverse(m=>{if(!m.isMesh||!m.geometry.attributes.position)return;const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrixWorld);const p=g.attributes.position,A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3();let weight=0;for(let i=0;i+2<p.count;i+=3){A.fromBufferAttribute(p,i);B.fromBufferAttribute(p,i+1);C.fromBufferAttribute(p,i+2);weight+=B.sub(A).cross(C.sub(A)).length()*.5;}if(weight>0){area+=weight;surfaces.push({g,weight});}else g.dispose();});
     let seed=193;const rand=()=>{seed=seed*16807%2147483647;return(seed-1)/2147483646;};
     const xyz=[],rgb=[],details=[],v=new THREE.Vector3(),normal=new THREE.Vector3(),blue=new THREE.Color('#487cc1'),gold=new THREE.Color('#e6b432'),red=new THREE.Color('#e15c50');
-    for(const {g,weight} of surfaces){const mesh=new THREE.Mesh(g);const sampler=new MeshSurfaceSampler(mesh).setRandomGenerator(rand).build();const n=Math.round((compact?30000:90000)*weight/area);for(let i=0;i<n;i++){sampler.sample(v,normal);v.sub(center).multiplyScalar(scale);xyz.push(v.x,v.y,v.z);const heat=THREE.MathUtils.smoothstep(-v.x-v.y*.65,-.8,3);const light=.45+.55*Math.abs(normal.dot(new THREE.Vector3(-.4,.7,.6).normalize()));const c=blue.clone().lerp(red,heat*.8).lerp(gold,heat**3).multiplyScalar(light*(.8+rand()*.2));rgb.push(c.r,c.g,c.b);details.push(rand());}g.dispose();mesh.material.dispose();}
+    for(const {g,weight} of surfaces){const mesh=new THREE.Mesh(g);const sampler=new MeshSurfaceSampler(mesh).setRandomGenerator(rand).build();const n=Math.round((compact?65000:180000)*weight/area);for(let i=0;i<n;i++){sampler.sample(v,normal);v.sub(center).multiplyScalar(scale);xyz.push(v.x,v.y,v.z);const heat=THREE.MathUtils.smoothstep(-v.x-v.y*.65,-.8,3);const light=.65+.35*Math.abs(normal.dot(new THREE.Vector3(-.4,.7,.6).normalize()));const c=blue.clone().lerp(red,heat*.8).lerp(gold,heat**3).multiplyScalar(light*(.95+rand()*.25));rgb.push(c.r,c.g,c.b);details.push(rand());}g.dispose();mesh.material.dispose();}
     geometry.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));geometry.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));geometry.setAttribute('aSeed',new THREE.Float32BufferAttribute(details,1));ready=xyz.length>0;
     root.traverse(m=>{if(m.isMesh){m.geometry.dispose();for(const mat of (Array.isArray(m.material)?m.material:[m.material])){for(const value of Object.values(mat))if(value?.isTexture)value.dispose();mat.dispose();}}});
   };
@@ -276,13 +276,16 @@ function createParticleAstronaut(compact) {
     const t=THREE.MathUtils.clamp((p-.64)/.06,0,1),enter=THREE.MathUtils.smoothstep(t,0,.12),exit=THREE.MathUtils.smoothstep(t,.88,1);
     group.visible=ready&&p>.64&&p<.70;material.uniforms.alpha.value=enter*(1-exit);material.uniforms.spread.value=reduced?0:(1-enter)*.35+exit*2.2;material.uniforms.pixelRatio.value=pixelRatio;
     // Fixed physical size: perspective, not compensating scale, drives the flyby.
-    const travel=THREE.MathUtils.smoothstep(t,0,1);
-    const depth=reduced?16:72*Math.pow(3.2/72,travel);
+    const approach=THREE.MathUtils.smoothstep(t,0,.28);
+    const flyby=THREE.MathUtils.smoothstep(t,.78,1);
+    const orbitDepth=Math.max(16, 13 / (2*Math.tan(fov*Math.PI/360)*Math.min(1,aspect)*.78));
+    const depth=reduced?orbitDepth:THREE.MathUtils.lerp(THREE.MathUtils.lerp(72,orbitDepth,approach),3.2,flyby);
+    const turn=THREE.MathUtils.smoothstep(t,.28,.78);
     const half=depth*Math.tan(fov*Math.PI/360);
     const side=aspect<1?.04:.20;
     group.position.set(half*aspect*side+ (reduced?0:THREE.MathUtils.smoothstep(t,.65,1)*2.6),0,-depth);
     group.scale.setScalar(aspect<1?1.15:1.45);
-    group.rotation.set(reduced?0:.12-.16*t,reduced?-.55:-.85+.60*t,reduced?-.18:-.25+.14*t);
+    group.rotation.set(reduced?0:.12-.16*t,reduced?-.55:-.55+Math.PI*2*turn,reduced?-.18:-.25+.14*t);
   }};
 }
 
