@@ -44,32 +44,34 @@ export function spacecraftPose(progress, compact = false, reduced = false) {
   const p = THREE.MathUtils.clamp(progress, 0, 1);
   if (reduced) return {
     model: 0, x: compact ? 0.5 : 5.0, y: compact ? -3 : 1, shipZ: -16,
-    cameraZ: 0, fov: 55, yaw: -Math.PI, pitch: 0, roll: 0,
+    cameraZ: 0, fov: 55, yaw: -1.12, pitch: 0.50, roll: -0.55,
     wrapperYaw: 0, wrapperRoll: 0, focusNear: 4, focusFar: 75,
     nearFade: 4, farFade: 150, opacity: p < 0.66 ? 0.8 : 0,
   };
   const routeIndex = flightWindows.findIndex(([a, b]) => p >= a && p <= b);
   const window = flightWindows[routeIndex];
   const t = window ? phase(p, ...window) : 0;
-  const approach = t;
-  const fade = ease(t, 0, 0.12) * (1 - ease(t, 0.76, 1));
+  const approach = powerInOut(phase(t, 0, 0.64));
+  const turn = powerInOut(phase(t, 0.08, 0.62));
+  const pass = phase(t, 0.72, 1) ** 2;
+  const dolly = ease(t, 0.40, 0.90);
   return {
     model: flightModels[Math.max(0, routeIndex)],
     // World units in the spacecraft camera's frame, not viewport coordinates.
-    x: 0,
-    y: 0,
-    shipZ: mix(-180, -12, approach),
-    cameraZ: 0,
-    fov: 55,
+    x: mix(-53, 0, approach),
+    y: mix(35, 0, approach),
+    shipZ: mix(-180, -14, approach) + pass * 22,
+    cameraZ: -2.2 * dolly,
+    fov: 55 + 16 * ease(t, 0.14, 0.48) - 16 * ease(t, 0.48, 0.86),
     // Baked noses point along -Z; a half-turn faces the camera at +Z.
-    yaw: -Math.PI,
-    pitch: 0,
-    roll: 0,
-    wrapperYaw: 0,
+    yaw: mix(-0.20, -Math.PI, turn),
+    pitch: mix(0.12, 0, turn),
+    roll: mix(0.55, 0, turn),
+    wrapperYaw: 0.18 * (1 - turn),
     wrapperRoll: 0,
     focusNear: 4 + 4 * ease(t, 0.86, 1), focusFar: 75,
     nearFade: 4, farFade: 150,
-    opacity: window ? fade : 0,
+    opacity: window ? 1 : 0,
   };
 }
 
