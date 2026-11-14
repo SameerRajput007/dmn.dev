@@ -1,6 +1,7 @@
 import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
 import * as THREE from "three";
 import { createSpaceDestinations } from './spaceDestinations.js';
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { createParticleSpacecraft, spacecraftPose } from "./particleSpacecraft.js";
 
@@ -255,7 +256,6 @@ function createParticleAstronaut(compact) {
     }`});
   const points=new THREE.Points(geometry,material);points.frustumCulled=false;group.add(points);
   let ready=false,disposed=false;
-  const source='https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/extravehicular-mobility-unit/Extravehicular%20Mobility%20Unit.glb';
   const bake=(gltf)=>{
     if(disposed)return;
     const root=gltf.scene;root.updateMatrixWorld(true);
@@ -269,8 +269,9 @@ function createParticleAstronaut(compact) {
     geometry.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));geometry.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));geometry.setAttribute('aSeed',new THREE.Float32BufferAttribute(details,1));ready=xyz.length>0;
     root.traverse(m=>{if(m.isMesh){m.geometry.dispose();for(const mat of (Array.isArray(m.material)?m.material:[m.material])){for(const value of Object.values(mat))if(value?.isTexture)value.dispose();mat.dispose();}}});
   };
-  const loader=new GLTFLoader();
-  loader.load('/models/astronaut-emu.glb',bake,undefined,()=>{if(!disposed)loader.load(import.meta.env.DEV ? '/astronaut-source' : source,bake,undefined,e=>{console.error('Astronaut model unavailable',e);});});
+  const decoder=new DRACOLoader().setDecoderPath('/draco/');
+  const loader=new GLTFLoader().setDRACOLoader(decoder);
+  loader.load('/models/astronaut-emu.glb',gltf=>{try{bake(gltf);}finally{decoder.dispose();}},undefined,e=>{decoder.dispose();console.error('Local astronaut model unavailable',e);});
   return {group,get ready(){return ready;},cancel(){disposed=true;},update(p,aspect,reduced,fov,pixelRatio){
     const t=THREE.MathUtils.clamp((p-.64)/.06,0,1),enter=THREE.MathUtils.smoothstep(t,0,.12),exit=THREE.MathUtils.smoothstep(t,.88,1);
     group.visible=ready&&p>.64&&p<.70;material.uniforms.alpha.value=enter*(1-exit);material.uniforms.spread.value=reduced?0:(1-enter)*.35+exit*2.2;material.uniforms.pixelRatio.value=pixelRatio;
@@ -569,7 +570,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     }
 
     const compact = camera.aspect < 1;
-    const shipWindows = [[0.24,0.34,0.015,0.30],[0.50,0.56,0.335,0.605],...(!astronaut.ready?[[0.64,0.70,0.64,0.91]]:[])];
+    const shipWindows = [[0.24,0.34,0.015,0.30],[0.50,0.56,0.335,0.605]];
     const leg = shipWindows.find(([a,b]) => p > a && p < b);
     const shipPose = spacecraftPose(leg ? THREE.MathUtils.lerp(leg[2],leg[3],(p-leg[0])/(leg[1]-leg[0])) : 1, compact, reducedMotion);
     if (!leg) shipPose.opacity = 0;
