@@ -12,10 +12,12 @@ import { chapters, profile, projects, services, skills } from "./content/portfol
 // Physical scroll distance is weighted toward active scene transitions.
 // Keep scene progress intact so spacecraft choreography and content cues stay aligned.
 const scrollStops = [
-  [0, 0], [0.045, 2], [0.09, 3], [0.17, 6], [0.25, 8],
-  [0.34, 12], [0.43, 14], [0.52, 18], [0.61, 21],
-  [0.70, 25], [0.78, 27], [0.88, 31], [0.91, 32],
-  [0.985, 35], [1, 36],
+  [0, 0], [0.045, 2], [0.09, 3], [0.17, 6],
+  [0.20, 6.75], [0.24, 8.35], [0.25, 8.60],
+  [0.34, 12.60], [0.37, 13.2666666667], [0.42, 14.9777777778],
+  [0.43, 15.20], [0.52, 19.20], [0.61, 22.20],
+  [0.70, 26.20], [0.78, 28.20], [0.88, 32.20], [0.91, 33.20],
+  [0.985, 36.20], [1, 37.20],
 ];
 const scrollUnits = scrollStops.at(-1)[1];
 function mapScroll(value, inverse = false) {
