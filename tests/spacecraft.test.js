@@ -134,3 +134,14 @@ test('late downloads cannot attach geometry after disposal', async t => {
   ship.group.children.forEach(child => child.geometry.dispose());
   ship.material.dispose();
 });
+
+ test('nose faces the viewer throughout the close approach and depth fade', () => {
+  for (const [a, b] of flightWindows) for (const t of [0.64, 0.75, 0.86, 0.92, 0.98]) {
+    const pose = spacecraftPose(a + (b-a)*t);
+    const inner = new THREE.Quaternion().setFromEuler(new THREE.Euler(pose.pitch, pose.yaw, pose.roll, 'ZXY'));
+    const outer = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, pose.wrapperYaw, pose.wrapperRoll, 'ZXY'));
+    const nose = new THREE.Vector3(0,0,-1).applyQuaternion(inner).applyQuaternion(outer);
+    assert.ok(nose.dot(new THREE.Vector3(0,0,1)) > 0.999, 'nose must point toward camera, not sideways or away');
+    assert.ok(Math.abs(pose.x) < 0.001 && Math.abs(pose.y) < 0.001);
+  }
+});

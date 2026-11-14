@@ -128,3 +128,9 @@ Existing chapter selection, palette, background camera, geometry and CSS remain.
 Lint, eight regression tests and production build pass. The existing bundle
 warning remains. Reference behavior is reconstructed for the approved models;
 exact pixel parity with the original ship is not claimed.
+
+## Front-facing close approach — 2026-11-14
+User explicitly wants the nose toward the viewer during the readable close view
+and depth fade. Both baked models have noses along -Z, so final yaw is -PI with
+zero pitch, roll and wrapper rotation. The approach converges to the center and
+holds that heading through disappearance. Depth focus and background are unchanged.
