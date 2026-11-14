@@ -115,3 +115,7 @@ Spacecraft follow-up: the silhouette must read as a jet (pointed nose, cockpit,
 swept wings and tail fins). The approach must grow from a distant speck to a
 frame-filling close pass before the surface breaks into particles. A gently
 resized rounded hull does not satisfy this direction.
+
+Approved-model integration: use both user-approved spacecraft reconstructions as
+particle-only surface geometry. Give the three flights distinct routes and
+viewing angles. Preserve all other visual treatment, background and content.

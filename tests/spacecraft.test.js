@@ -1,20 +1,34 @@
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import * as THREE from 'three';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createSpacecraftData, spacecraftPose, flightWindows } from '../src/scene/particleSpacecraft.js';
+import { createSpacecraftData, spacecraftPose, flightWindows, createParticleSpacecraft, spacecraftModels } from '../src/scene/particleSpacecraft.js';
 
-test('jet surface is reproducible, finite and has wings, cockpit and pointed nose', () => {
-  const a = createSpacecraftData(60000);
-  assert.deepEqual(a, createSpacecraftData(60000));
-  let wings = 0, cockpit = 0, nose = 0;
-  for (let i = 0; i < a.position.length; i += 3) {
-    const [x, y, z] = a.position.subarray(i, i + 3);
-    assert.ok(Math.abs(x) <= 2.96 && y >= -0.5 && y <= 1.19 && Math.abs(z) <= 3.61);
-    if (Math.abs(x) > 1.3) wings++;
-    if (y > 0.45 && z < 0.35) cockpit++;
-    if (z < -3.3 && Math.abs(x) < 0.15) nose++;
+const surfaces = Object.fromEntries(spacecraftModels.map(name => {
+  const bytes = readFileSync(`public/models/spacecraft/${name}.bin`);
+  return [name, new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength))];
+}));
+
+test('both approved model surfaces are finite, intact and preserve their different silhouettes', () => {
+  const manifest = JSON.parse(readFileSync('public/models/spacecraft/manifest.json', 'utf8'));
+  for (const model of manifest.models) {
+    const bytes = readFileSync(`public/models/spacecraft/${model.file}`);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), model.sha256);
+    const a = createSpacecraftData(surfaces[model.id]);
+    assert.deepEqual(a, createSpacecraftData(surfaces[model.id]));
+    for (const values of Object.values(a)) assert.ok(values.every(Number.isFinite));
+    assert.equal(a.position.length, 180000);
+    assert.deepEqual(createSpacecraftData(surfaces[model.id], 24000).position, a.position.slice(0, 72000));
   }
-  assert.ok(wings > 5000 && cockpit > 1000 && nose > 100);
-  for (const values of Object.values(a)) assert.ok(values.every(Number.isFinite));
+  const noseCenter = data => {
+    let n = 0;
+    for (let i = 0; i < data.length; i += 3) if (data[i + 2] < -1.8 && Math.abs(data[i]) < 0.4) n++;
+    return n;
+  };
+  assert.equal(noseCenter(surfaces.capital), 0, 'capital ship must retain its open front channel');
+  assert.ok(noseCenter(surfaces.fighter) > 500, 'fighter has a central nose');
+  assert.throws(() => createSpacecraftData(new Float32Array(3)));
 });
 
 test('each flight forms, approaches by more than 25x, then breaks up before disappearing', () => {
@@ -27,7 +41,7 @@ test('each flight forms, approaches by more than 25x, then breaks up before disa
     assert.ok(at(0.90).breakup > 0.1 && at(0.90).opacity > 0.9);
     assert.ok(at(0.98).opacity < 0.25);
     assert.ok(at(1).opacity < 0.001);
-    assert.ok(at(0.68).yaw < at(0.15).yaw - 0.6);
+    assert.ok(Math.abs(at(0.68).yaw - at(0.15).yaw) > 0.6);
   }
 });
 
@@ -50,4 +64,58 @@ test('reduced motion holds the jet still and fully formed without fly-by or brea
   assert.deepEqual(spacecraftPose(0.1, false, true), spacecraftPose(0.6, false, true));
   assert.equal(spacecraftPose(0.5, true, true).formation, 1);
   assert.equal(spacecraftPose(0.5, true, true).breakup, 0);
+});
+
+test('each section has a different trajectory and both spacecraft are used', () => {
+  const middle = flightWindows.map(([a, b]) => spacecraftPose(a + (b - a) * 0.52));
+  assert.deepEqual(middle.map(p => p.model), [0, 1, 0]);
+  for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) {
+    const difference = ['x', 'y', 'yaw', 'roll'].reduce((sum, key) => sum + Math.abs(middle[a][key] - middle[b][key]), 0);
+    assert.ok(difference > 0.8, 'routes must differ visibly, not just restart the same path');
+  }
+});
+
+test('runtime renders only particles and selects the requested loaded model', async t => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async url => {
+    const name = url.includes('capital') ? 'capital' : 'fighter';
+    return new Response(surfaces[name].buffer.slice(0));
+  };
+  t.after(() => { globalThis.fetch = original; });
+  const ship = createParticleSpacecraft(false);
+  ship.select(1); // Direct navigation before assets finish loading.
+  assert.ok((await ship.ready).every(result => result.status === 'fulfilled'));
+  assert.ok(ship.group.children.every(child => child instanceof THREE.Points && !child.isMesh));
+  assert.equal(ship.group.children[0].visible, false);
+  assert.equal(ship.group.children[1].visible, true);
+  ship.select(0);
+  assert.equal(ship.group.children[0].visible, true);
+  assert.equal(ship.group.children[1].visible, false);
+  ship.group.children.forEach(child => child.geometry.dispose());
+  ship.material.dispose();
+});
+
+test('missing surface hides that model without rejecting scene initialization', async t => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response('', { status: 404 });
+  t.after(() => { globalThis.fetch = original; });
+  const ship = createParticleSpacecraft(true);
+  assert.ok((await ship.ready).every(result => result.status === 'rejected'));
+  assert.ok(ship.group.children.every(child => !child.visible));
+  ship.group.children.forEach(child => child.geometry.dispose());
+  ship.material.dispose();
+});
+
+test('late downloads cannot attach geometry after disposal', async t => {
+  const original = globalThis.fetch;
+  const resolve = [];
+  globalThis.fetch = () => new Promise(done => resolve.push(done));
+  t.after(() => { globalThis.fetch = original; });
+  const ship = createParticleSpacecraft(true);
+  ship.cancelLoading();
+  resolve.forEach(done => done(new Response(surfaces.capital.buffer.slice(0))));
+  await ship.ready;
+  assert.ok(ship.group.children.every(child => !child.geometry.attributes.position));
+  ship.group.children.forEach(child => child.geometry.dispose());
+  ship.material.dispose();
 });

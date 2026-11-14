@@ -72,21 +72,20 @@ The composition and chapter count may be revised after asset review and responsi
 - Does the mobile layout preserve the story without forcing a large 3D workload?
 - Are all visual assets original, approved, or properly licensed?
 
-## Spacecraft refinement — 2026-11-13
+## Approved spacecraft integration — 2026-11-13
 
-The supplied seven-second recording is the visual target. The revised spacecraft
-has a pointed nose, swept wings, raised cockpit, twin engine housings, canted tail
-fins and forward spars. Fine translucent particles define its surfaces. Cool blue
-upper surfaces shift through violet and red toward gold at the nose.
+Use both separately approved reconstructions only as surface particle clouds:
+the twin-hull capital ship and the twin-engine fighter. Their solid gray/olive
+materials are not shown on the website. Keep the existing blue/violet/red/gold
+palette, formation, close-pass size envelope and particle breakup treatment.
 
-A complete flight starts as a distant speck at the upper-left, arcs toward the
-center, banks into a top/side view, approaches until it grows beyond the frame,
-and breaks into particles progressively from nose to tail. It no longer remains
-at a fixed distance with a modest scale change. Three full flights span the main
-portfolio journey. Mobile reduces the closest pass; reduced motion holds a static
-formed jet. Existing content remains in the DOM above the canvas.
+Avoid repeating one flight path. The first capital ship approaches from the
+upper-left, the fighter sweeps in from the right with opposite banking, and the
+later capital ship rises from below with another viewing angle and exit. Route
+selection is tied to portfolio progress; reverse scrolling retraces the same
+chosen route instead of generating new random motion. Mobile and reduced-motion
+behavior remain supported.
 
-Only the spacecraft changes. Preserve the original stars, orbit rings, particle
-planets, wireframes, atmospheres, colors and background camera choreography.
-The procedural jet is original geometry, not the reference site's source model;
-visual parity is subject to review against the recording.
+Preserve the background stars, orbit rings, planets, wireframes, atmospheres,
+colors, camera choreography, content and layout. Only spacecraft shape and flight
+routes change in this integration.

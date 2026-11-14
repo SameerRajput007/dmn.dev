@@ -17,6 +17,11 @@ try {
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(process.env.REVIEW_URL || 'http://localhost:5173');
   await page.waitForTimeout(1800);
+  for (const name of ['capital', 'fighter']) {
+    const response = await page.request.get(new URL(`/models/spacecraft/${name}.bin`, page.url()).href);
+    assert.ok(response.ok());
+    assert.equal((await response.body()).length, 720000);
+  }
   const scrollTo = async p => {
     await page.evaluate(p => {
       document.documentElement.style.scrollBehavior = 'auto';
@@ -25,7 +30,7 @@ try {
     }, p);
     await page.waitForTimeout(700);
   };
-  for (const p of [0.07, 0.163, 0.209, 0.272, 0.29, 0.5, 0.7, 0.209]) {
+  for (const p of [0.07, 0.209, 0.272, 0.4214, 0.5186, 0.8236, 0.209]) {
     await scrollTo(p);
     await page.screenshot({ path: `${output}/desktop-${p}.png` });
   }

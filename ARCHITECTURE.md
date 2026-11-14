@@ -111,18 +111,28 @@ Deployment target and custom domain are open decisions. Before launch, configure
 
 ## Particle spacecraft implementation — 2026-11-13
 
-`src/scene/particleSpacecraft.js` owns seeded hull surface sampling, a pure normalized
-scroll-to-pose function, and the GPU dispersion/round-point shaders. Desktop samples
-60,000 points; initial narrow viewports use 24,000. The ship has no opaque mesh and
-requires no downloaded model or texture. Geometry is allocated once; formation and
-dispersion update shader uniforms instead of rewriting particle buffers each frame.
-The camera-relative ship moves through depth at a fixed model scale. Its close
-pass deliberately grows beyond the viewport before dispersion; mobile reduces
-the closest approach. The world camera and surrounding scene remain unchanged. WorldScene
-retains its original animation loop for background planet motion and the avatar. All GPU geometry and materials are disposed by
-the existing scene lifecycle. The context-loss poster and semantic DOM remain.
+`src/scene/particleSpacecraft.js` loads surface samples from the two approved GLBs,
+selects their particle clouds by flight, and owns reversible route interpolation
+and GPU particle shaders. Solid spacecraft meshes and their materials never enter
+the scene. The palette, formation, perspective point sizing and nose-to-tail
+breakup shader are unchanged from the previous particle jet.
 
-The flight controller maps three scroll windows to monotone cubic pose keyframes.
-Position, distance and viewing angle are reversible, with no elapsed-time state.
-GPU formation and a nose-to-tail release wave drive the particle breakup. Point
-size responds to perspective distance and remains capped for legibility.
+`scripts/bake-spacecraft.mjs` samples triangles by surface area from the approved
+capital ship and fighter GLBs on `codex/spacecraft-models` (a462c22). It applies
+world transforms, turns their +Z noses to -Z and normalizes length to 6.95 units.
+`public/models/spacecraft/manifest.json` records source and output hashes. Each
+binary contains 60,000 float32 XYZ samples (720 kB); narrow screens use the first
+24,000 unbiased samples. The page fetches 1.44 MB of surface data rather than the
+full solid GLBs. Sampling is performed offline, not during scroll or page load.
+
+Each of three flight windows has its own position and angle keyframes: capital
+ship upper-left approach, fighter right-to-left sweep, capital ship rising pass.
+The distance envelope and formation/breakup timing remain as before. Reduced
+motion holds a fixed capital-ship pose. Geometry stays allocated, with only the
+selected cloud visible. Failed assets hide their own cloud without replacing the
+background. Pending fetches are cancelled on disposal; late results cannot attach
+geometry. Completion redraws the latest scroll pose even when motion is disabled.
+
+The original background geometry, camera movement, CSS, and animation remain.
+The existing scene lifecycle disposes geometry/materials and preserves the
+context-loss poster and semantic DOM.

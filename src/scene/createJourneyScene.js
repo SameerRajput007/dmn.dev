@@ -302,7 +302,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
   ];
 
   const ship = createParticleSpacecraft(window.innerWidth < 720);
-  camera.add(ship.points);
+  camera.add(ship.group);
   scene.add(camera);
 
   const avatarStage = new THREE.Group();
@@ -393,7 +393,9 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     uniforms.aspect.value = width / Math.max(height, 1);
   };
 
+  let lastFrame = [0, { x: 0, y: 0 }, 0, false];
   const draw = (progress, pointer = { x: 0, y: 0 }, time = 0, reducedMotion = false) => {
+    lastFrame = [progress, { ...pointer }, time, reducedMotion];
     const p = THREE.MathUtils.clamp(progress, 0, 1);
     uniforms.progress.value = p;
     uniforms.pointer.value.set(pointer.x, pointer.y);
@@ -431,21 +433,22 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
 
     const compact = camera.aspect < 1;
     const shipPose = spacecraftPose(p, compact, reducedMotion);
+    ship.select(shipPose.model);
     const distance = shipPose.distance;
     const halfHeight = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * distance;
     const halfWidth = halfHeight * camera.aspect;
-    ship.points.position.set(shipPose.x * halfWidth, shipPose.y * halfHeight, -distance);
-    ship.points.rotation.set(shipPose.pitch, shipPose.yaw, shipPose.roll, "ZXY");
+    ship.group.position.set(shipPose.x * halfWidth, shipPose.y * halfHeight, -distance);
+    ship.group.rotation.set(shipPose.pitch, shipPose.yaw, shipPose.roll, "ZXY");
     // A fixed model moves through depth. Remove the old viewport size cap so
     // the close fly-by can grow beyond the frame before the hull breaks apart.
     // Compensate the existing world-camera FOV without changing its choreography.
     const scale = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.tan(THREE.MathUtils.degToRad(45 / 2));
-    ship.points.scale.setScalar(scale * (compact ? 0.58 : 1.2));
+    ship.group.scale.setScalar(scale * (compact ? 0.58 : 1.2));
     ship.material.uniforms.formation.value = shipPose.formation;
     ship.material.uniforms.breakup.value = shipPose.breakup;
     ship.material.uniforms.opacity.value = shipPose.opacity;
     ship.material.uniforms.pixelRatio.value = renderer.getPixelRatio();
-    ship.points.visible = shipPose.opacity > 0;
+    ship.group.visible = shipPose.opacity > 0;
 
     avatarStage.rotation.y = -0.12 + Math.sin(p * 4) * 0.1;
     setSceneOpacity(avatarStage, smoothWindow(p, 0.90, 1.04, 0.05));
@@ -455,11 +458,14 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     renderer.render(scene, camera);
   };
 
+  ship.ready.then(() => { if (!disposed) draw(...lastFrame); });
+
   return {
     resize,
     draw,
     dispose() {
       disposed = true;
+      ship.cancelLoading();
       scene.traverse((item) => {
         if (item.geometry) item.geometry.dispose();
         if (item.material) {

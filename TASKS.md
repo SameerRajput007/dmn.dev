@@ -114,3 +114,13 @@ background with the new spacecraft.
 - The existing Three.js chunk warning remains (~596 kB / 154 kB gzip).
 - Exact source-model parity, Safari/Firefox and physical mobile GPU performance
   remain outside the verification performed here.
+
+## Approved spacecraft integration — 2026-11-14
+
+- [x] Bake particle surfaces from both approved GLBs: twin-hull capital ship and twin-engine fighter.
+- [x] Render only particles; retain the existing particle palette and formation/breakup shaders.
+- [x] Give all three scroll passes distinct trajectories, banking and exits; preserve reverse-scroll determinism.
+- [x] Preserve the background, planets, rings, stars, world camera and site styling.
+- [x] Verify lint, all 8 unit tests and production build.
+- Two baked surfaces add 1.44 MB uncompressed. The existing Three.js chunk warning remains.
+- [x] Chromium desktop/mobile checks pass: reverse scroll, dark theme, reduced motion, keyboard toggle and context-loss fallback; no browser errors.

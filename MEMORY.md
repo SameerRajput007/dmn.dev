@@ -101,3 +101,13 @@ original swept-wing jet and replaced the restrained scale animation with a full
 depth approach, bank and nose-to-tail particle release. Three flight windows cover
 the main journey. Background scene code and CSS were compared to 4d360d0 and
 verified unchanged apart from the spacecraft draw block.
+
+## Approved models applied as particles — 2026-11-13
+
+User approved both separately modeled spacecraft and requested applying them to
+the website only as particles, preserving everything else except the repeated
+flight path. The actual GLB surfaces are now baked into point samples. First and
+third flights use the capital ship with distinct routes; the second uses the
+fighter on a right-to-left sweep. No solid models are rendered. Background,
+content, CSS and particle shaders are verified unchanged. Model sources remain
+on codex/spacecraft-models; the website update is on codex/particle-spacecraft.

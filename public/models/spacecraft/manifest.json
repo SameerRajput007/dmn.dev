@@ -1,0 +1,25 @@
+{
+  "format": "little-endian float32 XYZ",
+  "count": 60000,
+  "sourceCommit": "a462c22",
+  "models": [
+    {
+      "id": "capital",
+      "file": "capital.bin",
+      "source": "01-twin-hull-capital-ship/01-twin-hull-capital-ship.glb",
+      "sourceSha256": "54a6094709b31832009835f3b07f6923f6688c46bfebd109f3774a6e4c703dce",
+      "bytes": 720000,
+      "triangles": 47636,
+      "sha256": "f93de31d67896412f835cc0a5b379dc028441ce6ec3df2010247035f2aa9f068"
+    },
+    {
+      "id": "fighter",
+      "file": "fighter.bin",
+      "source": "02-twin-engine-fighter/02-twin-engine-fighter.glb",
+      "sourceSha256": "506465b01b34ee12f2c2a4226b2e8d174a36ffaa92d477dd9e34dbfc81cd99ee",
+      "bytes": 720000,
+      "triangles": 14688,
+      "sha256": "adb02ef2f5f50cc3ac66862cfde96252f5bc0cdfefbd90dd66ce1a63958106b5"
+    }
+  ]
+}
