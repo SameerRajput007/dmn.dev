@@ -64,7 +64,7 @@ void main(){
  col*=smoothstep(inner-.015,inner+.025,r);
  float streak=pow(hash(vec2(floor(a*180.),0.)),13.)*pow(.5+.5*sin(log(max(r,.0001))*16.+travel*30.),2.);
  col+=streak*travel*vec3(.25,.55,1.)*1.8;
- col=mix(col,photo*photoMask+col*.12,photoReady);
+ col=mix(col,photo*photoMask,photoReady);
  col+=streak*travel*vec3(.15,.3,.6)*photoReady;
  col*=1.-smoothstep(.87,1.,travel);
  gl_FragColor=vec4(col,1.);
