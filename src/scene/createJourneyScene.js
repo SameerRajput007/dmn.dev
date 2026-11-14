@@ -500,7 +500,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       group.rotation.y = p * (index % 2 === 0 ? 0.34 : -0.3) + time * 0.012;
       group.rotation.x = 0.08 * Math.sin(time * 0.12 + index);
       group.position.y = spec.y + Math.sin(p * Math.PI * 4 + index * 1.3) * 0.12;
-      const windows = [[0.09,0.20],[0.42,0.49],[0.57,0.63],[0.73,0.79],[0.83,0.89]];
+      const windows = [[0.09,0.20],[0.42,0.49],[0.57,0.63],[0.77,0.83],[0.83,0.89]];
       const [start,end] = windows[index];
       const alpha = smoothWindow(p,start,end,0.018);
       group.visible = alpha > 0;
@@ -541,7 +541,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     starfield.points.material.opacity = 0.9 * THREE.MathUtils.smoothstep(p,0.005,0.065);
 
     avatarStage.rotation.y = -0.12 + Math.sin(p * 4) * 0.1;
-    setSceneOpacity(avatarStage, smoothWindow(p, 0.90, 1.04, 0.05));
+    setSceneOpacity(avatarStage, smoothWindow(p, 0.91, 1.05, 0.05));
     const delta = previousAnimationTime ? Math.min(0.05, Math.max(0, time - previousAnimationTime)) : 0;
     previousAnimationTime = time;
     if (mixer && avatarAction) mixer.update(delta);
