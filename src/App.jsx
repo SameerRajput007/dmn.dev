@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import WorldScene from "./WorldScene.jsx";
+import GalacticEye from "./components/GalacticEye.jsx";
 import ChapterNav from "./components/ChapterNav.jsx";
 import SectionLabel from "./components/SectionLabel.jsx";
 import ContactForm from "./components/ContactForm.jsx";
@@ -132,6 +133,14 @@ function makeBeats() {
 
 export default function App() {
   const beats = useMemo(makeBeats, []);
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    if (entered) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.scrollTo(0, 0);
+    return () => { document.body.style.overflow = previous; };
+  }, [entered]);
   const [activeBeat, setActiveBeat] = useState(0);
   const [activeChapter, setActiveChapter] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -202,6 +211,8 @@ export default function App() {
 
   return (
     <>
+      {!entered && <GalacticEye onEnter={() => { window.scrollTo(0, 0); setEntered(true); requestAnimationFrame(() => document.querySelector(".topbar .wordmark")?.focus()); }} />}
+      <div inert={!entered} aria-hidden={!entered ? true : undefined}>
       <a className="skip-link" href="#arrival">Skip to content</a>
       <div className="site-shell" data-motion={motionOn && !reducedPreference ? "on" : "off"}>
         <header className="topbar">
@@ -244,6 +255,7 @@ export default function App() {
 
         <div className="progress-line" aria-hidden="true"><span style={{ transform: `scaleX(${scrollProgress})` }} /></div>
         <div className="scene-status" aria-hidden="true"><span className="scene-status__light" /> WORLD SYSTEMS ONLINE <span className="scene-status__separator">/</span> {chapters[activeChapter].eyebrow.toUpperCase()}</div>
+      </div>
       </div>
     </>
   );
