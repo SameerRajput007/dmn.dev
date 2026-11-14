@@ -85,14 +85,19 @@ void main(){
  vec3 graded=mix(photo,colored,gas*.72);
  graded=mix(graded,photo,smoothstep(.55,.95,max(photo.r,max(photo.g,photo.b)))*.65);
  col=mix(col,graded*photoMask,photoReady);
- // Extend the nebula across the viewport, retaining the original eye in the center.
- vec2 outerUV=.5+p/(aspect*2.35);
- outerUV+=vec2(sin(time*.055+p.y*2.),cos(time*.045+p.x*2.))*.012;
+ // Independent full-screen background: never sample it inside the eye.
+ vec2 outerUV=uv0+vec2(sin(time*.055+screen.y*2.),cos(time*.045+screen.x*2.))*.012;
  vec3 outer=texture2D(outerNebula,clamp(outerUV,0.,1.)).rgb;
- float blend=smoothstep(.86,1.48,length(p));
- float vignette=1.-smoothstep(.86,1.03,max(abs(uv0.x-.5),abs(uv0.y-.5))*2.);
- col=mix(col,outer*.78,blend*outerReady*(1.-travel));
- col*=mix(1.,vignette,outerReady*(1.-travel));
+ vec2 cloudCoord=screen*.95+vec2(time*.018,-time*.012);
+ float cloud=fbm(cloudCoord+vec2(fbm(cloudCoord*2.),fbm(cloudCoord*2.+7.))*1.8);
+ float detailCloud=fbm(cloudCoord*4.);
+ vec3 gasColor=mix(vec3(.025,.12,.22),vec3(.035,.48,.52),smoothstep(.25,.62,cloud));
+ gasColor=mix(gasColor,vec3(.95,.48,.10),smoothstep(.48,.76,cloud+detailCloud*.13));
+ vec3 generated=gasColor*pow(cloud,1.4)*1.5+stars(screen,65.,.97)*.65;
+ vec3 background=mix(generated,outer*.85,outerReady);
+ float outside=smoothstep(1.03,1.46,originalRadius);
+ float vignette=1.-smoothstep(.88,1.0,max(abs(uv0.x-.5),abs(uv0.y-.5))*2.);
+ col=mix(col,background*vignette,outside*(1.-smoothstep(0.,.28,travel)));
  col+=streak*travel*vec3(.15,.3,.6)*photoReady;
  col*=1.-smoothstep(.87,1.,travel);
  gl_FragColor=vec4(col,1.);
