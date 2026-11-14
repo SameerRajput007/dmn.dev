@@ -735,6 +735,19 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       group.visible = alpha > 0;
       setSceneOpacity(group, alpha);
       if (group.userData.bloodmoon) {
+        // Scrub a genuine world-space approach and flyby through this encounter.
+        const local = THREE.MathUtils.clamp((p - start) / (end - start), 0, 1);
+        const travel = THREE.MathUtils.smoothstep(local, 0, 1);
+        group.position.x = spec.x + THREE.MathUtils.lerp(-0.7, 2.0, travel);
+        group.position.z = spec.z + THREE.MathUtils.lerp(-5.5, 5.0, travel);
+        group.rotation.y += local * 1.65;
+        group.rotation.z = 0.2 + local * 0.18;
+        if (reducedMotion) {
+          group.position.x = spec.x;
+          group.position.z = spec.z;
+          group.rotation.y = 0.2;
+          group.rotation.z = 0.2;
+        }
         for (const material of group.userData.bloodmoon) {
           material.uniforms.time.value = reducedMotion ? 0 : time;
           material.uniforms.alpha.value = alpha;
