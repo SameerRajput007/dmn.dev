@@ -19,18 +19,8 @@
 @media(max-width:760px){#about .about-otis{border-radius:20px}.otis-heading{padding:18px 18px 0}.otis-caption{padding:0 18px 18px}}
 @media(prefers-reduced-motion:reduce){.otis-grab-ring::before,.otis-grab-ring::after{transition:none}}
 
-/* Full-body Otis: original face engine stays above the illustrated legs. */
-.otis-full-body{padding:0;aspect-ratio:100/155;overflow:visible}
-.otis-full-body .otis-stage{position:absolute;top:0;left:0;width:100%;aspect-ratio:1}
-.otis-body{position:absolute;top:49.7%;left:0;width:100%;height:auto;z-index:0;overflow:visible;pointer-events:none}
-.otis-body-pose{transform-box:fill-box;transform-origin:50% 5%;transition:transform .45s cubic-bezier(.2,1.5,.4,1)}
-.otis-full-body[data-reacting="true"] .otis-body-pose{transform:rotate(-5deg) scaleY(.95)}
-.stage-copy[data-beat-id="about"] .stage-portrait{display:block;width:min(210px,27vh);height:auto;overflow:visible;margin-top:6px}
-.stage-copy[data-beat-id="about"] .otis-heading{padding:0;font-size:8px}
-.stage-copy[data-beat-id="about"] .otis-caption{padding:0;gap:5px}
-.stage-copy[data-beat-id="about"] .otis-caption p{font-size:9px}
-.stage-copy[data-beat-id="about"] .otis-caption p span{font-size:8px}
-.stage-copy[data-beat-id="about"] .otis-mood{font-size:8px;padding:4px 6px}
-@media(max-width:620px){.stage-copy[data-beat-id="about"] .stage-portrait{width:min(125px,19vh)}}
-@media(prefers-reduced-motion:reduce){.otis-body-pose{transition:none;transform:none!important}}
-.site-shell[data-motion="off"] .otis-body-pose{transition:none;transform:none!important}
+
+.stage-otis-panel{position:absolute;z-index:4;right:clamp(36px,9vw,150px);top:50%;transform:translateY(-50%);width:min(36vw,440px,56svh)}
+.stage-otis-panel .otis-heading,.stage-otis-panel .otis-caption{padding-inline:0}
+@media(max-width:900px){.stage-otis-panel{right:4vw;width:min(29vw,48svh)}}
+@media(max-width:620px){.stage-otis-panel{top:18%;right:8vw;width:min(35vw,22svh);transform:none}.stage-otis-panel .otis-heading,.stage-otis-panel .otis-caption{display:none}.stage-copy[data-beat-id="about"]{top:43%;bottom:85px}}
