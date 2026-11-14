@@ -278,23 +278,39 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     loopGroup.add(ring);
   }
   scene.add(loopGroup);
-  loopGroup.visible = false;
+  loopGroup.visible = true;
   const debris = new THREE.Group();
-  const rockGeometry = new THREE.IcosahedronGeometry(1, 3);
-  const rockVertices = rockGeometry.attributes.position;
-  for (let i = 0; i < 28; i++) {
-    const xyz = [], rgb = [];
-    for (let j = 0; j < rockVertices.count; j++) {
-      const x = rockVertices.getX(j), y = rockVertices.getY(j), z = rockVertices.getZ(j);
-      const rough = 0.8 + 0.22 * Math.sin(x * 17 + y * 9 + i);
-      xyz.push(x * rough, y * rough * 0.72, z * rough);
-      rgb.push(0.36, 0.45, 0.58);
+  let rockSeed = 813;
+  const rockRandom = () => { rockSeed = rockSeed * 16807 % 2147483647; return (rockSeed-1)/2147483646; };
+  const cold = new THREE.Color('#487cc1'), hot = new THREE.Color('#e69a42');
+  for (let i=0;i<12;i++) {
+    const xyz=[], rgb=[];
+    const shape = new THREE.IcosahedronGeometry(1,1);
+    const v=shape.attributes.position;
+    const tint=new THREE.Color();
+    const deform=(x,y,z)=> {
+      const r=0.85+0.23*Math.sin(x*4+y*3+i)+0.14*Math.cos(z*6-y*4+i);
+      return [x*r,y*r*(0.62+i%3*0.12),z*r*0.83];
+    };
+    for(let k=0;k<v.count;k+=3){
+      const a=deform(v.getX(k),v.getY(k),v.getZ(k));
+      const b=deform(v.getX(k+1),v.getY(k+1),v.getZ(k+1));
+      const c=deform(v.getX(k+2),v.getY(k+2),v.getZ(k+2));
+      for(let n=0;n<70;n++){
+        const u=Math.sqrt(rockRandom()), w=rockRandom();
+        const x=a[0]*(1-u)+b[0]*u*(1-w)+c[0]*u*w;
+        const y=a[1]*(1-u)+b[1]*u*(1-w)+c[1]*u*w;
+        const z=a[2]*(1-u)+b[2]*u*(1-w)+c[2]*u*w;
+        xyz.push(x,y,z);
+        tint.copy(cold).lerp(hot,THREE.MathUtils.smoothstep(x+y*0.5,-0.1,0.65)).multiplyScalar(0.55+rockRandom()*0.45);
+        rgb.push(tint.r,tint.g,tint.b);
+      }
     }
-    const rock = makePointCloud(xyz, rgb, 0.035);
-    rock.scale.setScalar(0.15 + (i % 7) * 0.09);
+    shape.dispose();
+    const rock=makePointCloud(xyz,rgb,0.018);
+    rock.scale.setScalar(0.48+(i%5)*0.23);
     debris.add(rock);
   }
-  rockGeometry.dispose();
   camera.add(debris);
 
   const worldSpecs = [
@@ -466,16 +482,16 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     // its background choreography remain untouched.
     ship.update(shipPose, camera.aspect, renderer.getPixelRatio());
     destinations.update(p, camera.aspect, reducedMotion);
-    const dust = smoothWindow(p,0.015,0.09,0.025) + smoothWindow(p,0.20,0.24,0.01) + smoothWindow(p,0.34,0.37,0.008) + smoothWindow(p,0.79,0.83,0.01);
+    const dust = smoothWindow(p,0.20,0.24,0.008);
     debris.visible = dust > 0;
     debris.children.forEach((rock,i) => {
       const angle = i * 2.39996;
-      const depth = 4 + ((i * 7.13 - p * 420) % 36 + 36) % 36;
+      const depth = 8 + i * 2.8 - (p-0.20)*210;
       rock.position.set(Math.cos(angle)*(2.5+i%5),Math.sin(angle)*(2+i%4),-depth);
       rock.rotation.set(p*8+i, p*5+i, i);
-      rock.material.opacity = dust * 0.65 * THREE.MathUtils.smoothstep(depth,4,8) * (1-THREE.MathUtils.smoothstep(depth,32,40));
+      rock.material.opacity = dust * 0.95 * THREE.MathUtils.smoothstep(depth,4,8) * (1-THREE.MathUtils.smoothstep(depth,32,40));
     });
-    starfield.material.opacity = 0.9 * THREE.MathUtils.smoothstep(p,0.005,0.065);
+    starfield.points.material.opacity = 0.9 * THREE.MathUtils.smoothstep(p,0.005,0.065);
 
     avatarStage.rotation.y = -0.12 + Math.sin(p * 4) * 0.1;
     setSceneOpacity(avatarStage, smoothWindow(p, 0.90, 1.04, 0.05));
