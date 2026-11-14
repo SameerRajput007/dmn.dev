@@ -8,6 +8,27 @@ import VisualLab from "./components/VisualLab.jsx";
 import OtisPortrait from "./components/otis/OtisPortrait.jsx";
 import { chapters, profile, projects, services, skills } from "./content/portfolio.js";
 
+// Physical scroll distance is weighted toward active scene transitions.
+// Keep scene progress intact so spacecraft choreography and content cues stay aligned.
+const scrollStops = [
+  [0, 0], [0.045, 2], [0.09, 3], [0.17, 6], [0.25, 8],
+  [0.34, 12], [0.43, 14], [0.52, 18], [0.61, 21],
+  [0.70, 25], [0.78, 27], [0.88, 31], [0.91, 32],
+  [0.985, 35], [1, 36],
+];
+const scrollUnits = scrollStops.at(-1)[1];
+function mapScroll(value, inverse = false) {
+  const from = inverse ? 0 : 1;
+  const to = inverse ? 1 : 0;
+  const input = inverse ? value : value * scrollUnits;
+  const index = scrollStops.findIndex((stop, i) => i > 0 && input <= stop[from]);
+  if (index < 0) return 1;
+  const a = scrollStops[index - 1], b = scrollStops[index];
+  const t = Math.max(0, Math.min(1, (input - a[from]) / (b[from] - a[from])));
+  const result = a[to] + (b[to] - a[to]) * t;
+  return inverse ? result / scrollUnits : result;
+}
+
 function Arrow({ diagonal = false }) {
   return <span aria-hidden="true" className="arrow">{diagonal ? "↗" : "↓"}</span>;
 }
@@ -114,6 +135,7 @@ export default function App() {
   const [activeBeat, setActiveBeat] = useState(0);
   const [activeChapter, setActiveChapter] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [motionOn, setMotionOn] = useState(true);
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem("dmn-scroll-theme") === "dark" ? "dark" : "light"; }
@@ -143,7 +165,9 @@ export default function App() {
         const element = journeyRef.current;
         if (!element) return;
         const maxScroll = Math.max(1, element.offsetHeight - window.innerHeight);
-        const nextProgress = Math.min(1, Math.max(0, (window.scrollY - element.offsetTop) / maxScroll));
+        const physicalProgress = Math.min(1, Math.max(0, (window.scrollY - element.offsetTop) / maxScroll));
+        const nextProgress = mapScroll(physicalProgress);
+        setScrollProgress(physicalProgress);
         const beatIndex = Math.min(beats.length - 1, Math.round(nextProgress * (beats.length - 1)));
         setProgress(nextProgress);
         setActiveBeat(beatIndex);
@@ -164,7 +188,7 @@ export default function App() {
     const index = beats.findIndex((beat) => beat.id === id);
     const element = journeyRef.current;
     if (index < 0 || !element) return;
-    const top = element.offsetTop + ((element.offsetHeight - window.innerHeight) * index) / (beats.length - 1);
+    const top = element.offsetTop + (element.offsetHeight - window.innerHeight) * mapScroll(index / (beats.length - 1), true);
     window.scrollTo({ top, behavior: motionOn && !reducedPreference ? "smooth" : "auto" });
   };
 
@@ -195,9 +219,9 @@ export default function App() {
           </div>
         </header>
 
-        <ChapterNav chapters={chapters} active={activeChapter} progress={progress} positions={chapters.map((_, index) => beats.findIndex((item) => item.nav === index) / (beats.length - 1))} onSelect={goToChapter} />
+        <ChapterNav chapters={chapters} active={activeChapter} progress={scrollProgress} positions={chapters.map((_, index) => mapScroll(beats.findIndex((item) => item.nav === index) / (beats.length - 1), true))} onSelect={goToChapter} />
 
-        <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": beats.length * 6 }}>
+        <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": (scrollUnits + 1) / 1.25 }}>
           <section className="journey-stage" aria-label="dmn.dev portfolio journey">
             <WorldScene progress={progress} motionOn={motionOn && !reducedPreference} />
             <div className="scene-vignette" aria-hidden="true" />
@@ -213,11 +237,11 @@ export default function App() {
           </section>
 
           <div className="journey-markers" aria-hidden="true">
-            {beats.map((item, index) => <span id={item.id} className="journey-marker" key={item.id} style={{ top: `${(index / (beats.length - 1)) * 100}%` }} />)}
+            {beats.map((item, index) => <span id={item.id} className="journey-marker" key={item.id} style={{ top: `${mapScroll(index / (beats.length - 1), true) * scrollUnits / (scrollUnits + 1) * 100}%` }} />)}
           </div>
         </main>
 
-        <div className="progress-line" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>
+        <div className="progress-line" aria-hidden="true"><span style={{ transform: `scaleX(${scrollProgress})` }} /></div>
         <div className="scene-status" aria-hidden="true"><span className="scene-status__light" /> WORLD SYSTEMS ONLINE <span className="scene-status__separator">/</span> {chapters[activeChapter].eyebrow.toUpperCase()}</div>
       </div>
     </>
