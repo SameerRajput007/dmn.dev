@@ -242,20 +242,20 @@ function cameraAt(progress) {
 }
 
 
-// NASA/Michael D. Carbajal EMU surface, sampled into particles only.
+// CC0 Astronaut Floating by 3D Assets, sampled into particles only.
 function createParticleAstronaut(compact) {
   const group=new THREE.Group();group.visible=false;
   const geometry=new THREE.BufferGeometry();
   const material=new THREE.ShaderMaterial({vertexColors:true,transparent:true,depthWrite:false,uniforms:{alpha:{value:0},spread:{value:0},pixelRatio:{value:1}},vertexShader:`
-    attribute float aSeed; uniform float spread,pixelRatio; varying vec3 tint; varying float detail;
-    void main(){tint=color;detail=aSeed;vec3 q=position+normalize(position+vec3(.01))*spread*(.3+aSeed*2.5);vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(24./max(1.,-mv.z),1.05,3.)*pixelRatio;}
+    attribute float aSeed; attribute vec3 aNormal; uniform float spread,pixelRatio; varying vec3 tint; varying float detail;
+    void main(){vec3 n=normalize(normalMatrix*aNormal);float lit=.35+.65*max(0.,dot(n,normalize(vec3(-.5,.7,1.))));tint=color*lit;detail=aSeed;vec3 q=position+normalize(position+vec3(.01))*spread*(.3+aSeed*2.5);vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(30./max(1.,-mv.z),1.0,2.6)*pixelRatio;}
   `,fragmentShader:`
     uniform float alpha;varying vec3 tint;varying float detail;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(tint,alpha*(.55+.45*detail)*(1.-smoothstep(.12,.5,d)));
     #include <colorspace_fragment>
     }`});
   const points=new THREE.Points(geometry,material);points.frustumCulled=false;group.add(points);
   let ready=false,disposed=false;
-  const source='https://assets.science.nasa.gov/content/dam/science/cds/3d/resources/model/extravehicular-mobility-unit/Extravehicular%20Mobility%20Unit.glb';
+  const source='https://cdn.3dassets.dev/assets/39246/v1/model.glb';
   const bake=(gltf)=>{
     if(disposed)return;
     const root=gltf.scene;root.updateMatrixWorld(true);
@@ -264,20 +264,20 @@ function createParticleAstronaut(compact) {
     const surfaces=[];let area=0;
     root.traverse(m=>{if(!m.isMesh||!m.geometry.attributes.position)return;const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrixWorld);const p=g.attributes.position,A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3();let weight=0;for(let i=0;i+2<p.count;i+=3){A.fromBufferAttribute(p,i);B.fromBufferAttribute(p,i+1);C.fromBufferAttribute(p,i+2);weight+=B.sub(A).cross(C.sub(A)).length()*.5;}if(weight>0){area+=weight;surfaces.push({g,weight});}else g.dispose();});
     let seed=193;const rand=()=>{seed=seed*16807%2147483647;return(seed-1)/2147483646;};
-    const xyz=[],rgb=[],details=[],v=new THREE.Vector3(),normal=new THREE.Vector3(),blue=new THREE.Color('#487cc1'),gold=new THREE.Color('#e6b432'),red=new THREE.Color('#e15c50');
-    for(const {g,weight} of surfaces){const mesh=new THREE.Mesh(g);const sampler=new MeshSurfaceSampler(mesh).setRandomGenerator(rand).build();const n=Math.round((compact?30000:90000)*weight/area);for(let i=0;i<n;i++){sampler.sample(v,normal);v.sub(center).multiplyScalar(scale);xyz.push(v.x,v.y,v.z);const heat=THREE.MathUtils.smoothstep(-v.x-v.y*.65,-.8,3);const light=.45+.55*Math.abs(normal.dot(new THREE.Vector3(-.4,.7,.6).normalize()));const c=blue.clone().lerp(red,heat*.8).lerp(gold,heat**3).multiplyScalar(light*(.8+rand()*.2));rgb.push(c.r,c.g,c.b);details.push(rand());}g.dispose();mesh.material.dispose();}
-    geometry.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));geometry.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));geometry.setAttribute('aSeed',new THREE.Float32BufferAttribute(details,1));ready=xyz.length>0;
+    const xyz=[],rgb=[],details=[],normals=[],v=new THREE.Vector3(),normal=new THREE.Vector3(),blue=new THREE.Color('#487cc1'),gold=new THREE.Color('#e6b432'),red=new THREE.Color('#e15c50');
+    for(const {g,weight} of surfaces){const mesh=new THREE.Mesh(g);const sampler=new MeshSurfaceSampler(mesh).setRandomGenerator(rand).build();const n=Math.round((compact?45000:140000)*weight/area);for(let i=0;i<n;i++){sampler.sample(v,normal);v.sub(center).multiplyScalar(scale);xyz.push(v.x,v.y,v.z);normals.push(normal.x,normal.y,normal.z);const heat=THREE.MathUtils.smoothstep(-v.x-v.y*.65,-.8,3);const light=.45+.55*Math.abs(normal.dot(new THREE.Vector3(-.4,.7,.6).normalize()));const c=blue.clone().lerp(red,heat*.8).lerp(gold,heat**3).multiplyScalar(light*(.8+rand()*.2));rgb.push(c.r,c.g,c.b);details.push(rand());}g.dispose();mesh.material.dispose();}
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));geometry.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));geometry.setAttribute('aNormal',new THREE.Float32BufferAttribute(normals,3));geometry.setAttribute('aSeed',new THREE.Float32BufferAttribute(details,1));ready=xyz.length>0;
     root.traverse(m=>{if(m.isMesh){m.geometry.dispose();for(const mat of (Array.isArray(m.material)?m.material:[m.material])){for(const value of Object.values(mat))if(value?.isTexture)value.dispose();mat.dispose();}}});
   };
   const loader=new GLTFLoader();
-  loader.load('/models/astronaut-emu.glb',bake,undefined,()=>{if(!disposed)loader.load(source,bake,undefined,e=>console.warn('Astronaut model unavailable',e));});
+  loader.load('/models/astronaut-floating.glb',bake,undefined,()=>{if(!disposed)loader.load(source,bake,undefined,e=>console.warn('Astronaut model unavailable',e));});
   return {group,get ready(){return ready;},cancel(){disposed=true;},update(p,aspect,reduced,fov,pixelRatio){
     const t=THREE.MathUtils.clamp((p-.64)/.06,0,1),enter=THREE.MathUtils.smoothstep(t,0,.22),exit=THREE.MathUtils.smoothstep(t,.76,1);
     group.visible=ready&&p>.64&&p<.70;material.uniforms.alpha.value=enter*(1-exit);material.uniforms.spread.value=reduced?0:(1-enter)*2+exit*3;material.uniforms.pixelRatio.value=pixelRatio;
     const depth=reduced?16:THREE.MathUtils.lerp(40,12,t);const half=depth*Math.tan(fov*Math.PI/360);
     group.position.set(aspect<1?0:half*aspect*.18,0,-depth);
-    group.scale.setScalar(half*(aspect<1?.78:.94)/4);
-    group.rotation.set(reduced?0:.15-.32*t,reduced?0:-.75+1.5*t,reduced?0:.22-.42*t);
+    group.scale.setScalar(half*Math.min(aspect*.85,.94)*THREE.MathUtils.lerp(.58,1.,enter)/4);
+    group.rotation.set(reduced?0:.12-.27*t,reduced?0:-.55+1.1*t,reduced?0:.24-.48*t);
   }};
 }
 
