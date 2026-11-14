@@ -146,6 +146,57 @@ function createParticlePlanet(count = 4200, blueColor = 0x78bfff, emberColor = 0
   return makePointCloud(positions, colors, 0.038);
 }
 
+function createInkfall(scale) {
+  const group = createTravelPlanet(scale, 0xffffff, 0x222222, 0xc9c9c9);
+  // Replace only the surface and wireframe; keep the original ring geometry.
+  for (const child of group.children.slice(0, 2)) {
+    group.remove(child);
+    child.geometry.dispose();
+    child.material.dispose();
+  }
+  const material = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { time: { value: 0 }, alpha: { value: 1 } },
+    vertexShader: `
+      varying vec3 vP; varying vec3 vN;
+      void main(){vP=normalize(position);vN=normalize(normalMatrix*normal);
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+    `,
+    fragmentShader: `
+      uniform float time,alpha; varying vec3 vP,vN;
+      float hash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+      float noise3(vec3 p){
+        vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+        return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+        mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);
+      }
+      float fb(vec3 p){return .55*noise3(p)+.28*noise3(p*2.03)+.12*noise3(p*4.11)+.05*noise3(p*8.2);}
+      void main(){
+        vec3 p=normalize(vP)*3.4;
+        float t=time*.075;
+        vec3 q=vec3(fb(p+vec3(t,0.,2.)),fb(p+vec3(5.,-t,0.)),fb(p+vec3(0.,3.,t)));
+        vec3 w=p+q*3.8;
+        float f=fb(w+vec3(fb(w+1.7),fb(w-2.3),fb(w+4.1))*2.4);
+        float ink=smoothstep(.43,.53,f);
+        float filaments=1.-smoothstep(.008,.035,abs(f-.49));
+        vec3 c=mix(vec3(.94),vec3(.012),ink);
+        c=mix(c,vec3(.36),filaments*.35);
+        vec3 n=normalize(vN);
+        float light=.35+.65*max(0.,dot(n,normalize(vec3(-.5,.7,1.))));
+        float rim=pow(1.-max(0.,n.z),3.);
+        c=c*light+vec3(.16)*rim;
+        gl_FragColor=vec4(c,alpha);
+        #include <colorspace_fragment>
+      }
+    `
+  });
+  const surface=new THREE.Mesh(new THREE.SphereGeometry(2.35,64,48),material);
+  surface.scale.setScalar(scale);
+  group.add(surface);
+  group.userData.inkfall=material;
+  return group;
+}
+
 function createTravelPlanet(scale, blueColor, emberColor, ringColor) {
   const group = new THREE.Group();
   const particleSurface = createParticlePlanet(3200, blueColor, emberColor);
@@ -404,7 +455,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     { x: 2.35, y: 0.1, z: -57.8, size: 1.04, blue: 0x9ab7ff, ember: 0xff6848, ring: 0xff7352, start: 0.78, end: 1.04 },
   ];
   const worlds = worldSpecs.map((spec, index) => {
-    const group = createTravelPlanet(spec.size, spec.blue, spec.ember, spec.ring);
+    const group = index === 0 ? createInkfall(spec.size) : createTravelPlanet(spec.size, spec.blue, spec.ember, spec.ring);
     group.position.set(spec.x, spec.y, spec.z);
     group.rotation.set(0.12 * (index % 2), 0, 0.1 * index);
     scene.add(group);
@@ -558,6 +609,10 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       const alpha = smoothWindow(p,start,end,0.018);
       group.visible = alpha > 0;
       setSceneOpacity(group, alpha);
+      if (group.userData.inkfall) {
+        group.userData.inkfall.uniforms.time.value = reducedMotion ? 0 : time;
+        group.userData.inkfall.uniforms.alpha.value = alpha;
+      }
     });
 
     // Preserve the original background camera push during travel transitions.
