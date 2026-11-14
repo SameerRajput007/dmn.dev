@@ -270,7 +270,7 @@ function createParticleAstronaut(compact) {
     root.traverse(m=>{if(m.isMesh){m.geometry.dispose();for(const mat of (Array.isArray(m.material)?m.material:[m.material])){for(const value of Object.values(mat))if(value?.isTexture)value.dispose();mat.dispose();}}});
   };
   const loader=new GLTFLoader();
-  loader.load('/models/astronaut-emu.glb',bake,undefined,()=>{if(!disposed)loader.load(source,bake,undefined,e=>console.warn('Astronaut model unavailable',e));});
+  loader.load('/models/astronaut-emu.glb',bake,undefined,()=>{if(!disposed)loader.load(import.meta.env.DEV ? '/astronaut-source' : source,bake,undefined,e=>{console.error('Astronaut model unavailable',e);});});
   return {group,get ready(){return ready;},cancel(){disposed=true;},update(p,aspect,reduced,fov,pixelRatio){
     const t=THREE.MathUtils.clamp((p-.64)/.06,0,1),enter=THREE.MathUtils.smoothstep(t,0,.12),exit=THREE.MathUtils.smoothstep(t,.88,1);
     group.visible=ready&&p>.64&&p<.70;material.uniforms.alpha.value=enter*(1-exit);material.uniforms.spread.value=reduced?0:(1-enter)*.35+exit*2.2;material.uniforms.pixelRatio.value=pixelRatio;
