@@ -146,6 +146,62 @@ function createParticlePlanet(count = 4200, blueColor = 0x78bfff, emberColor = 0
   return makePointCloud(positions, colors, 0.038);
 }
 
+function createEquinox(scale) {
+  const group=new THREE.Group();group.scale.setScalar(scale);
+  const noise=`
+  float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+  float n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+  float fb(vec3 p){return .55*n(p)+.27*n(p*2.03)+.12*n(p*4.11)+.06*n(p*8.2);}
+  float divide(vec3 p){return dot(p,normalize(vec3(.92,.35,.12)))+(fb(p*5.)-.5)*.32;}
+  `;
+  const vertex=`varying vec3 vP,vN;void main(){vP=normalize(position);vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+  const surface=new THREE.ShaderMaterial({transparent:true,depthWrite:true,uniforms:{time:{value:0},alpha:{value:1}},
+  vertexShader:`varying vec3 vP,vN;${noise}
+  void main(){vP=normalize(position);vN=normalize(normalMatrix*normal);float e=fb(vP*12.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*max(0.,e-.45)*.23,1.);}`,
+  fragmentShader:`uniform float time,alpha;varying vec3 vP,vN;${noise}
+  void main(){vec3 p=normalize(vP),normal=normalize(vN),sun=normalize(vec3(-.35,.6,1.));
+  float d=divide(p),hot=smoothstep(-.075,.075,d),terrain=fb(p*8.),detail=fb(p*43.);
+  vec3 q=p*13.+vec3(fb(p*8.),fb(p*8.+5.),fb(p*8.-5.))*2.4;
+  float ridge=abs(sin(fb(q)*43.));
+  float cracks=1.-smoothstep(.055,.20,ridge);
+  float molten=smoothstep(.48,.67,fb(p*5.+vec3(time*.025,0.,0.)));
+  float day=.16+.84*max(0.,dot(normal,sun));
+  vec3 ice=mix(vec3(.018,.10,.24),vec3(.68,.86,.98),smoothstep(.33,.72,terrain));
+  ice+=vec3(.03,.24,.42)*cracks;
+  ice=mix(ice,vec3(.83,.92,1.),smoothstep(.63,.82,detail)*.65);
+  vec3 rock=mix(vec3(.016,.008,.012),vec3(.18,.075,.035),detail);
+  float lava=max(cracks*.85,molten*.75);
+  vec3 fire=mix(vec3(.85,.025,.002),vec3(1.,.52,.025),smoothstep(.35,.95,lava));
+  float pulse=.85+.15*sin(time*1.2+terrain*24.);
+  vec3 c=mix(ice,rock,hot)*day+fire*lava*hot*pulse;
+  float seam=exp(-abs(d)*22.);
+  c+=vec3(.32,.19,.15)*seam*(.4+.6*detail);
+  float rim=pow(1.-max(0.,normal.z),3.);
+  c+=mix(vec3(.04,.25,.60),vec3(.55,.055,.008),hot)*rim;
+  gl_FragColor=vec4(c,alpha);
+  #include <colorspace_fragment>
+  }`});
+  const globe=new THREE.Mesh(new THREE.SphereGeometry(2.35,96,64),surface);globe.renderOrder=1;group.add(globe);
+  const storm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:{value:0},alpha:{value:1}},vertexShader:vertex,
+  fragmentShader:`uniform float time,alpha;varying vec3 vP,vN;${noise}
+  void main(){vec3 p=normalize(vP);float d=divide(p);vec3 q=p*8.+vec3(time*.035,-time*.018,0.);
+  float f=fb(q+vec3(fb(q*1.5),fb(q*1.5+5.),fb(q*1.5-5.))*3.);
+  float seam=exp(-abs(d)*7.);float a=smoothstep(.48,.72,f)*(.25+.75*seam);
+  vec3 c=mix(vec3(.70,.83,.95),vec3(.40,.17,.09),smoothstep(-.1,.1,d));
+  c=mix(c,vec3(.85,.78,.70),seam*.65);
+  float light=.25+.75*max(0.,dot(normalize(vN),normalize(vec3(-.35,.6,1.))));
+  gl_FragColor=vec4(c*light,a*.72*alpha);
+  #include <colorspace_fragment>
+  }`});
+  const cloud=new THREE.Mesh(new THREE.SphereGeometry(2.43,64,48),storm);cloud.renderOrder=2;group.add(cloud);
+  const air=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{time:{value:0},alpha:{value:1}},vertexShader:vertex,
+  fragmentShader:`uniform float time,alpha;varying vec3 vP,vN;${noise}
+  void main(){float hot=smoothstep(-.15,.15,divide(normalize(vP)));float rim=pow(1.-max(0.,normalize(vN).z),3.5);gl_FragColor=vec4(mix(vec3(.12,.48,1.),vec3(1.,.18,.025),hot),rim*.60*alpha);}`});
+  const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(2.49,64,48),air);atmosphere.renderOrder=3;group.add(atmosphere);
+  group.userData.equinox=[surface,storm,air];return group;
+}
+
 function createBloodmoon(scale) {
   const group=new THREE.Group();group.scale.setScalar(scale);
   const noise=`
@@ -580,7 +636,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     { x: 2.35, y: 0.1, z: -57.8, size: 1.04, blue: 0x9ab7ff, ember: 0xff6848, ring: 0xff7352, start: 0.78, end: 1.04 },
   ];
   const worlds = worldSpecs.map((spec, index) => {
-    const group = index === 0 ? createInkfall(spec.size) : index === 1 ? createPandora(spec.size) : index === 2 ? createBloodmoon(spec.size) : createTravelPlanet(spec.size, spec.blue, spec.ember, spec.ring);
+    const group = index === 0 ? createInkfall(spec.size) : index === 1 ? createPandora(spec.size) : index === 2 ? createBloodmoon(spec.size) : index === 4 ? createEquinox(spec.size) : createTravelPlanet(spec.size, spec.blue, spec.ember, spec.ring);
     group.position.set(spec.x, spec.y, spec.z);
     group.rotation.set(0.12 * (index % 2), 0, 0.1 * index);
     scene.add(group);
@@ -734,6 +790,18 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       const alpha = smoothWindow(p,start,end,0.018);
       group.visible = alpha > 0;
       setSceneOpacity(group, alpha);
+      if (group.userData.equinox) {
+        const local=THREE.MathUtils.clamp((p-start)/(end-start),0,1);
+        const travel=THREE.MathUtils.smoothstep(local,0,1);
+        group.position.x=spec.x+(reducedMotion?0:THREE.MathUtils.lerp(-0.5,1.8,travel));
+        group.position.z=spec.z+(reducedMotion?0:THREE.MathUtils.lerp(-4.5,4.0,travel));
+        group.rotation.y=reducedMotion?0:THREE.MathUtils.lerp(-0.45,0.65,local)+time*.012;
+        group.rotation.z=0.12;
+        for(const material of group.userData.equinox){
+          material.uniforms.time.value=reducedMotion?0:time;
+          material.uniforms.alpha.value=alpha;
+        }
+      }
       if (group.userData.bloodmoon) {
         // Scrub a genuine world-space approach and flyby through this encounter.
         const local = THREE.MathUtils.clamp((p - start) / (end - start), 0, 1);
