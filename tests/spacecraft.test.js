@@ -38,8 +38,8 @@ test('each flight forms, approaches by more than 25x, then breaks up before disa
     assert.equal(at(0.4).formation, 1);
     assert.ok(at(0.02).distance / at(0.90).distance > 25);
     assert.equal(at(0.70).breakup, 0);
-    assert.ok(at(0.90).breakup > 0.1 && at(0.90).opacity > 0.9);
-    assert.ok(at(0.98).opacity < 0.25);
+    assert.ok(at(0.90).breakup > 0.05 && at(0.90).opacity > 0.9);
+    assert.ok(at(0.99).opacity < 0.25);
     assert.ok(at(1).opacity < 0.001);
     assert.ok(Math.abs(at(0.68).yaw - at(0.15).yaw) > 0.6);
   }
@@ -66,12 +66,23 @@ test('reduced motion holds the jet still and fully formed without fly-by or brea
   assert.equal(spacecraftPose(0.5, true, true).breakup, 0);
 });
 
-test('each section has a different trajectory and both spacecraft are used', () => {
-  const middle = flightWindows.map(([a, b]) => spacecraftPose(a + (b - a) * 0.52));
-  assert.deepEqual(middle.map(p => p.model), [0, 1, 0]);
-  for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) {
-    const difference = ['x', 'y', 'yaw', 'roll'].reduce((sum, key) => sum + Math.abs(middle[a][key] - middle[b][key]), 0);
-    assert.ok(difference > 0.8, 'routes must differ visibly, not just restart the same path');
+test('both models follow the reference approach, settled angle and lower-right exit', () => {
+  const at = (i, t) => {
+    const [a, b] = flightWindows[i];
+    return spacecraftPose(a + (b - a) * t);
+  };
+  assert.deepEqual(flightWindows.map((_, i) => at(i, 0.5).model), [0, 1, 0]);
+  for (let i = 0; i < flightWindows.length; i++) {
+    const reveal = at(i, 0.1), formed = at(i, 0.58), close = at(i, 0.92), exit = at(i, 0.99);
+    assert.ok(reveal.x < -0.4 && reveal.y > 0.3);
+    assert.ok(formed.x > reveal.x && formed.y < reveal.y);
+    assert.ok(close.x > formed.x && close.y < formed.y);
+    assert.ok(exit.x > 1 && exit.y < -0.5);
+    for (const axis of ['yaw', 'pitch', 'roll']) assert.ok(Math.abs(close[axis] - formed[axis]) < 0.06);
+    assert.ok(formed.distance / close.distance > 4);
+    assert.equal(formed.breakup, 0);
+    assert.ok(close.breakup > 0.25);
+    assert.ok(close.opacity > 0.99, 'retain the close pass before the final fade');
   }
 });
 

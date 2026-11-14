@@ -114,8 +114,8 @@ Deployment target and custom domain are open decisions. Before launch, configure
 `src/scene/particleSpacecraft.js` loads surface samples from the two approved GLBs,
 selects their particle clouds by flight, and owns reversible route interpolation
 and GPU particle shaders. Solid spacecraft meshes and their materials never enter
-the scene. The palette, formation, perspective point sizing and nose-to-tail
-breakup shader are unchanged from the previous particle jet.
+the scene. The palette and perspective point sizing are preserved. Formation and breakup
+timing follow the reference; reduced sideways scatter keeps the exit coherent.
 
 `scripts/bake-spacecraft.mjs` samples triangles by surface area from the approved
 capital ship and fighter GLBs on `codex/spacecraft-models` (a462c22). It applies
@@ -125,9 +125,10 @@ binary contains 60,000 float32 XYZ samples (720 kB); narrow screens use the firs
 24,000 unbiased samples. The page fetches 1.44 MB of surface data rather than the
 full solid GLBs. Sampling is performed offline, not during scroll or page load.
 
-Each of three flight windows has its own position and angle keyframes: capital
-ship upper-left approach, fighter right-to-left sweep, capital ship rising pass.
-The distance envelope and formation/breakup timing remain as before. Reduced
+All three flight windows use the reference upper-left to lower-right approach,
+with capital/fighter/capital model selection. Angle changes settle before the
+close pass, depth accelerates late, and the final fade follows hull dispersion.
+The latest user direction supersedes the previously invented routes. Reduced
 motion holds a fixed capital-ship pose. Geometry stays allocated, with only the
 selected cloud visible. Failed assets hide their own cloud without replacing the
 background. Pending fetches are cancelled on disposal; late results cannot attach

@@ -124,3 +124,13 @@ background with the new spacecraft.
 - [x] Verify lint, all 8 unit tests and production build.
 - Two baked surfaces add 1.44 MB uncompressed. The existing Three.js chunk warning remains.
 - [x] Chromium desktop/mobile checks pass: reverse scroll, dark theme, reduced motion, keyboard toggle and context-loss fallback; no browser errors.
+
+## Star Atlas path correction — 2026-11-14
+
+- [x] Replace invented opposing/rising paths with the reference upper-left reveal and lower-right pass for both approved models.
+- [x] Settle the viewing angle before accelerating into the frame-filling approach.
+- [x] Delay breakup, reduce sideways scatter and retain opacity through the close pass.
+- [x] Preserve original background scene/camera and CSS byte-for-byte.
+- [x] Lint, all 8 tests and production build pass; existing bundle warning remains.
+- Timing is normalized to scroll. This reconstructs the visible recording, without original Star Atlas camera data.
+- [x] Production-preview Chromium suite passes: desktop/mobile, reverse scroll, dark theme, reduced motion, keyboard toggle and context-loss fallback; no browser errors.

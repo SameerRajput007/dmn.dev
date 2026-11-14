@@ -79,12 +79,13 @@ the twin-hull capital ship and the twin-engine fighter. Their solid gray/olive
 materials are not shown on the website. Keep the existing blue/violet/red/gold
 palette, formation, close-pass size envelope and particle breakup treatment.
 
-Avoid repeating one flight path. The first capital ship approaches from the
-upper-left, the fighter sweeps in from the right with opposite banking, and the
-later capital ship rises from below with another viewing angle and exit. Route
-selection is tied to portfolio progress; reverse scrolling retraces the same
-chosen route instead of generating new random motion. Mobile and reduced-motion
-behavior remain supported.
+Latest direction (2026-11-14): match the supplied Star Atlas pass instead of the
+invented opposing/rising routes. Both models use a small upper-left arrival,
+gradual turn, stable three-quarter angle, accelerating lower-right close pass,
+and hull-following particle dispersion. Keep the three existing chapter windows;
+reverse scrolling retraces the same poses. This is a screen-space reconstruction
+from the recording, not the original Star Atlas camera data. Mobile and reduced
+motion remain supported.
 
 Preserve the background stars, orbit rings, planets, wireframes, atmospheres,
 colors, camera choreography, content and layout. Only spacecraft shape and flight

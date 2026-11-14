@@ -111,3 +111,10 @@ third flights use the capital ship with distinct routes; the second uses the
 fighter on a right-to-left sweep. No solid models are rendered. Background,
 content, CSS and particle shaders are verified unchanged. Model sources remain
 on codex/spacecraft-models; the website update is on codex/particle-spacecraft.
+
+## Reference path correction — 2026-11-14
+The user confirmed the spacecraft structures and asked to match Star Atlas motion.
+The previous three invented routes are superseded by the reference upper-left
+arrival, gradual reveal, stable close-pass angle and lower-right particle exit.
+Both approved models remain in the existing chapter windows. Background and its
+camera are unchanged. Timing is normalized to scroll, not literal video seconds.

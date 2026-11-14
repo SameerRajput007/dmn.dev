@@ -117,5 +117,6 @@ frame-filling close pass before the surface breaks into particles. A gently
 resized rounded hull does not satisfy this direction.
 
 Approved-model integration: use both user-approved spacecraft reconstructions as
-particle-only surface geometry. Give the three flights distinct routes and
-viewing angles. Preserve all other visual treatment, background and content.
+particle-only surface geometry. Latest direction: replace the invented routes with
+the supplied Star Atlas reveal, approach, viewing-angle progression and particle
+exit. Preserve background and content.
