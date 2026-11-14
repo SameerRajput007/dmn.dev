@@ -65,7 +65,8 @@ export function spacecraftPose(progress, compact = false, reduced = false) {
     fov: 55 + 16 * ease(t, 0.14, 0.48) - 16 * ease(t, 0.48, 0.86),
     // Baked noses point along -Z; a half-turn faces the camera at +Z.
     yaw: mix(-0.20, -Math.PI, turn),
-    pitch: mix(0.12, 0, turn),
+    // Reveal the upper hull without changing the flight path or particle exit.
+    pitch: mix(0.12, 0, turn) + 0.45 * ease(t, 0.58, 0.79),
     roll: mix(0.55, 0, turn),
     wrapperYaw: 0.18 * (1 - turn),
     wrapperRoll: 0,
