@@ -26,26 +26,61 @@ export function createSpaceDestinations(compact = false) {
     }
     geometry.dispose(); mesh.material.dispose();
   };
-  for (const [radius,y,tube] of [[4,0,0.38],[3.3,-1.5,0.28],[2.6,1.2,0.10]]) {
-    sample(new THREE.TorusGeometry(radius,tube,8,100),6500,[0,y,0],[Math.PI/2,0,0]);
+  // Layered orbital shipyard: ring decks, lattice girders and radial docks.
+  const box = (w,h,d,n,p,rot=0,warm=false) => sample(new THREE.BoxGeometry(w,h,d),n,p,[0,rot,0],warm);
+  const cyl = (a,b,h,n,p,warm=false) => sample(new THREE.CylinderGeometry(a,b,h,24),n,p,[0,0,0],warm);
+  const ring = (r,y,t,n,warm=false) => sample(new THREE.TorusGeometry(r,t,8,120),n,[0,y,0],[Math.PI/2,0,0],warm);
+  const beam = (a,b,width,n) => {
+    const from=new THREE.Vector3(...a), to=new THREE.Vector3(...b);
+    const delta=to.clone().sub(from);
+    const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),delta.clone().normalize());
+    const e=new THREE.Euler().setFromQuaternion(q);
+    sample(new THREE.BoxGeometry(width,delta.length(),width),n,from.add(to).multiplyScalar(0.5).toArray(),[e.x,e.y,e.z]);
+  };
+  for (const [r,y,t,n] of [[3.65,0,0.30,5500],[3.9,0.48,0.09,2500],[3.9,0.82,0.07,2200],[3.35,-0.52,0.15,3000],[2.7,-0.94,0.12,2000],[1.45,1.45,0.12,1300],[1.1,2.05,0.09,900]]) ring(r,y,t,n);
+  cyl(0.48,0.85,5.9,4500,[0,0,0]);
+  cyl(0.8,1.55,1.55,2800,[0,0.15,0]);
+  cyl(0.58,0.28,1.5,1200,[0,-3.1,0]);
+  cyl(0.12,0.24,1.45,600,[0,-4.15,0]);
+  cyl(0.17,0.35,1.35,650,[0,3.45,0]);
+  for(const y of [-2.8,-2.3,-1.7,-1.15,0.9,1.35,1.9,2.45,2.8]) cyl(0.95,0.95,0.13,450,[0,y,0]);
+  for(let i=0;i<24;i++){
+    const a=i*Math.PI/12, x=Math.sin(a), z=Math.cos(a);
+    const at=(r,y)=>[x*r,y,z*r];
+    box(0.55,0.36,1.55,260,at(2.95,-0.23),a,i%6===0);
+    box(0.32,0.13,0.68,110,at(3.25,0.03),a,i%4===0);
+    beam(at(3.9,0.48),at(3.9,0.82),0.055,45);
+    const b=a+Math.PI/12;
+    beam(at(3.9,0.48),[Math.sin(b)*3.9,0.82,Math.cos(b)*3.9],0.045,55);
+    if(i%3===0) beam(at(1.05,0.55),at(3.6,-0.35),0.13,180);
   }
-  sample(new THREE.CylinderGeometry(0.65,1.1,5.6,24),6000);
-  for (const y of [-2,-1,0.6,1.8,2.7]) {
-    sample(new THREE.CylinderGeometry(0.95,0.95,0.18,32),650,[0,y,0]);
-  }
-  for (let i=0;i<6;i++) {
-    const angle=i*Math.PI/3;
-    const x=Math.sin(angle), z=Math.cos(angle);
-    sample(new THREE.BoxGeometry(0.34,0.32,6.8),1600,[x*3.6,0,z*3.6],[0,angle,0]);
-    sample(new THREE.BoxGeometry(0.85,0.75,1.1),700,[x*4.3,0.15,z*4.3],[0,angle,0]);
-    for (const side of [-1,1]) {
-      sample(new THREE.BoxGeometry(1.1,0.07,1.5),500,
-        [x*5.5+Math.cos(angle)*side*0.8,0.1,z*5.5-Math.sin(angle)*side*0.8],[0,angle,0]);
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI/3+0.16, x=Math.sin(a), z=Math.cos(a), length=i%2===0?7.0:5.7;
+    const at=(r,y,s=0)=>[x*r+Math.cos(a)*s,y,z*r-Math.sin(a)*s];
+    box(0.65,0.52,1.35,700,at(3.8,0.05),a);
+    box(0.82,0.65,0.85,500,at(3.8,0.62),a);
+    box(0.40,0.34,length-3.5,1100,at((length+3.5)/2,-0.18),a);
+    for(let j=0;j<5;j++){
+      const r=3.7+(length-3.7)*j/5, next=3.7+(length-3.7)*(j+1)/5;
+      box(0.74,0.12,0.23,100,at(r,0.13),a);
+      for(const s of [-0.31,0.31]){
+        beam(at(r,-0.45,s),at(next,0.15,s),0.07,65);
+        beam(at(r,0.15,s),at(next,0.15,s),0.06,55);
+      }
     }
-    sample(new THREE.CylinderGeometry(0.035,0.07,1.2,6),120,[x*4.3,1.1,z*4.3]);
-    sample(new THREE.BoxGeometry(0.55,0.12,0.12),120,[x*6.9,0,z*6.9],[0,angle,0],true);
+    box(0.66,0.48,0.65,360,at(length,-0.18),a);
+    for(const s of [-1,1]){
+      beam(at(length-1.2,0,s*0.25),at(length-1.2,0,s*1.25),0.07,100);
+      for(let j=0;j<4;j++) box(0.25,0.055,0.42,95,at(length-1.2+(j-1.5)*0.45,0,s*0.94),a,j%3===0);
+    }
+    cyl(0.045,0.075,0.9,100,at(3.8,1.2));
+    box(0.22,0.12,0.2,90,at(length+0.22,-0.18),a,true);
   }
-  sample(new THREE.CylinderGeometry(0.06,0.18,1.9,8),600,[0,3.65,0]);
+  for(let i=0;i<3;i++){
+    const a=i*2*Math.PI/3+0.4;
+    box(0.28,0.25,3.6,650,[Math.sin(a)*1.85,2.3,Math.cos(a)*1.85],a);
+    box(0.55,0.08,0.85,280,[Math.sin(a)*3.5,2.3,Math.cos(a)*3.5],a,true);
+  }
   const makeCloud = (xyz, rgb, size) => {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
