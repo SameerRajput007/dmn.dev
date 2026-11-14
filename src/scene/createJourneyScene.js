@@ -291,14 +291,14 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
         void main() {
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
           gl_Position = projectionMatrix * mv;
-          gl_PointSize = clamp(1.2 + 8.0 / max(1.0, -mv.z), 1.3, 3.0) * pixelRatio;
+          gl_PointSize = clamp(3.0 + 12.0 / max(1.0, -mv.z), 3.0, 5.5) * pixelRatio;
         }
       `,
       fragmentShader: `
         uniform float alpha;
         uniform vec3 tint;
         void main() {
-          float dotMask = 1.0 - smoothstep(0.22, 0.5, length(gl_PointCoord - 0.5));
+          float dotMask = 1.0 - smoothstep(0.34, 0.5, length(gl_PointCoord - 0.5));
           gl_FragColor = vec4(tint, alpha * dotMask);
           #include <colorspace_fragment>
         }
@@ -480,14 +480,20 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     camera.rotateZ(pose.roll + pointer.x * 0.003);
 
     starfield.points.rotation.z = -p * 0.28;
-    const loopTravel = reducedMotion ? 0 : p * 52;
+    // Opening arrival only: finish fading before the About beat (1/22).
+    const openingEnd = 1 / 22;
+    const openingAlpha = 1 - THREE.MathUtils.smoothstep(p, openingEnd * 0.65, openingEnd);
+    loopGroup.visible = openingAlpha > 0;
+    const darkTheme = document.documentElement.dataset.theme === 'dark';
+    const loopTravel = reducedMotion ? 0 : Math.min(p / openingEnd, 1) * 16;
     const loopSpan = loopCount * loopSpacing;
     loopGroup.children.forEach((ring, i) => {
       const depth = 1 + ((i * loopSpacing + 9 - loopTravel) % loopSpan + loopSpan) % loopSpan;
       ring.position.z = -depth;
       const near = THREE.MathUtils.smoothstep(depth, 2.5, 6);
       const far = 1 - THREE.MathUtils.smoothstep(depth, 25, 36);
-      ring.material.uniforms.alpha.value = 0.46 * near * far;
+      ring.material.uniforms.tint.value.setHex(darkTheme ? 0xff795e : 0x9b382b);
+      ring.material.uniforms.alpha.value = 0.92 * near * far * openingAlpha;
       ring.material.uniforms.pixelRatio.value = renderer.getPixelRatio();
     });
     worlds.forEach(({ group, spec }, index) => {
