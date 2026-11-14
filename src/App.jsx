@@ -195,7 +195,7 @@ export default function App() {
           </div>
         </header>
 
-        <ChapterNav chapters={chapters} active={activeChapter} onSelect={goToChapter} />
+        <ChapterNav chapters={chapters} active={activeChapter} progress={progress} positions={chapters.map((_, index) => beats.findIndex((item) => item.nav === index) / (beats.length - 1))} onSelect={goToChapter} />
 
         <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": beats.length * 6 }}>
           <section className="journey-stage" aria-label="dmn.dev portfolio journey">
