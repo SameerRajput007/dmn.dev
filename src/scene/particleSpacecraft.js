@@ -37,7 +37,6 @@ export function createSpacecraftData(surface, count = 60000) {
 export const flightWindows = [[0.015, 0.30], [0.335, 0.605], [0.64, 0.91]];
 const flightModels = [0, 1, 0];
 const phase = (t, a, b) => THREE.MathUtils.clamp((t - a) / (b - a), 0, 1);
-const powerInOut = t => t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 const mix = THREE.MathUtils.lerp;
 
 export function spacecraftPose(progress, compact = false, reduced = false) {
@@ -51,27 +50,32 @@ export function spacecraftPose(progress, compact = false, reduced = false) {
   const routeIndex = flightWindows.findIndex(([a, b]) => p >= a && p <= b);
   const window = flightWindows[routeIndex];
   const t = window ? phase(p, ...window) : 0;
-  const approach = powerInOut(phase(t, 0, 0.64));
-  const turn = powerInOut(phase(t, 0.08, 0.62));
-  const pass = phase(t, 0.72, 1) ** 2;
-  const dolly = ease(t, 0.40, 0.90);
+  // Reference screen-space choreography: distant upper-left, diagonal
+  // approach, large three-quarter hull, then a near-plane fly-through.
+  // Keep the hull heading stable; perspective changes through translation.
+  const travel = t * t * (2.2 - 1.2 * t);
+  const depth = mix(180, 3.2, travel);
+  const screenX = mix(-0.62, 0.24, ease(t, 0.08, 0.96));
+  const screenY = mix(0.48, -0.22, ease(t, 0.08, 0.96));
+  const halfHeight = depth * Math.tan(55 * Math.PI / 360);
+  const settle = ease(t, 0.12, 0.52);
   return {
     model: flightModels[Math.max(0, routeIndex)],
-    // World units in the spacecraft camera's frame, not viewport coordinates.
-    x: mix(-53, 0, approach),
-    y: mix(35, 0, approach),
-    shipZ: mix(-180, -14, approach) + pass * 22,
-    cameraZ: -2.2 * dolly,
-    fov: 55 + 16 * ease(t, 0.14, 0.48) - 16 * ease(t, 0.48, 0.86),
-    // Baked noses point along -Z; a half-turn faces the camera at +Z.
-    yaw: mix(-0.20, -Math.PI, turn),
-    pitch: mix(0.12, 0, turn),
-    roll: mix(0.55, 0, turn),
-    wrapperYaw: 0.18 * (1 - turn),
+    x: screenX * halfHeight * (compact ? 1.0 : 1.65),
+    y: screenY * halfHeight,
+    shipZ: -depth,
+    cameraZ: 0,
+    fov: 55,
+    yaw: mix(-1.95, -2.18, settle),
+    pitch: mix(0.24, 0.38, settle),
+    roll: mix(-0.36, -0.22, settle),
+    wrapperYaw: 0,
     wrapperRoll: 0,
-    focusNear: 4 + 4 * ease(t, 0.86, 1), focusFar: 75,
-    nearFade: 4, farFade: 150,
-    opacity: window ? 1 : 0,
+    focusNear: mix(2.0, 12.0, ease(t, 0.77, 1)),
+    focusFar: 105,
+    nearFade: 8,
+    farFade: 100,
+    opacity: window ? ease(t, 0, 0.16) * (1 - ease(t, 0.79, 1)) : 0,
   };
 }
 
@@ -112,10 +116,10 @@ export function createParticleSpacecraft(compact) {
         float focus = smoothstep(focusNear - nearFade, focusNear, depth)
           * (1.0 - smoothstep(focusFar, focusFar + farFade, depth));
         vBlur = 1.0 - focus;
-        vAlpha = focus * (0.40 + aDetail * 0.42);
+        vAlpha = focus * (0.40 + aDetail * 0.42) * (1.0 - smoothstep(0.0, 1.0, vBlur) * 0.35);
         vColor = color;
         gl_Position = shipProjection * mv;
-        gl_PointSize = (clamp(22.0 / max(1.0, depth), 1.05, 3.0)
+        gl_PointSize = (clamp(22.0 / max(1.0, depth), 0.75, 2.5)
           + vBlur * 4.5) * pixelRatio;
         // Cull points behind the isolated camera and outside its focus range.
         if (depth < 0.1 || focus < 0.001) {
