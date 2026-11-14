@@ -148,7 +148,7 @@ function createParticlePlanet(count = 4200, blueColor = 0x78bfff, emberColor = 0
 
 function createPandora(scale) {
   const group = createTravelPlanet(scale, 0x64cfff, 0x57e5ac, 0x79cfff);
-  for (const child of group.children.slice(0, 3)) {
+  for (const child of [...group.children]) {
     group.remove(child); child.geometry.dispose(); child.material.dispose();
   }
   const noise = `
