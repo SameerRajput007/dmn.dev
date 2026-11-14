@@ -289,6 +289,78 @@ function createParticleAstronaut(compact) {
   }};
 }
 
+// Shared particle relay: the same point IDs travel between sampled hull and suit.
+function createParticleRelay(compact) {
+  const count = compact ? 9000 : 24000;
+  const geometry = new THREE.BufferGeometry();
+  const material = new THREE.ShaderMaterial({
+    transparent:true, depthWrite:false, depthTest:false, vertexColors:true,
+    uniforms:{phase:{value:0},alpha:{value:0},pixelRatio:{value:1}},
+    vertexShader:`
+      attribute vec3 target; attribute vec3 targetColor; attribute float seed;
+      uniform float phase, pixelRatio; varying vec3 tint; varying float opacity;
+      void main(){
+        float t=smoothstep(0.,1.,phase);
+        float arc=sin(t*3.14159265);
+        vec3 q=mix(position,target,t);
+        float angle=seed*6.2831853+t*6.2831853;
+        q.xy+=arc*vec2(cos(angle),sin(angle))*(.5+seed*3.5);
+        q.z+=arc*sin(angle*2.)*3.;
+        tint=mix(color,targetColor,t);
+        opacity=.35+.65*seed;
+        vec4 mv=modelViewMatrix*vec4(q,1.);
+        gl_Position=projectionMatrix*mv;
+        gl_PointSize=clamp(24./max(1.,-mv.z),1.,2.4)*pixelRatio;
+      }`,
+    fragmentShader:`
+      uniform float alpha; varying vec3 tint; varying float opacity;
+      void main(){
+        float d=length(gl_PointCoord-.5);
+        if(d>.5)discard;
+        gl_FragColor=vec4(tint,alpha*opacity*(1.-smoothstep(.15,.5,d)));
+        #include <colorspace_fragment>
+      }`
+  });
+  const points=new THREE.Points(geometry,material);
+  points.frustumCulled=false; points.visible=false;
+  let prepared=false;
+  function prepare(source,destination){
+    if(!source?.attributes.position || !destination?.attributes.position)return false;
+    const from=source.attributes.position, to=destination.attributes.position;
+    const a=source.attributes.color,b=destination.attributes.color;
+    if(!a||!b||!from.count||!to.count)return false;
+    const xyz=[],end=[],rgb=[],endRgb=[],seeds=[];
+    const v=new THREE.Vector3();
+    const normalize=(attr)=>{const box=new THREE.Box3().setFromBufferAttribute(attr);return {center:box.getCenter(new THREE.Vector3()),scale:5/Math.max(...box.getSize(new THREE.Vector3()).toArray(),.001)};};
+    const A=normalize(from),B=normalize(to);
+    for(let i=0;i<count;i++){
+      const j=Math.floor(i*from.count/count),k=Math.floor(i*to.count/count);
+      v.fromBufferAttribute(from,j).sub(A.center).multiplyScalar(A.scale);xyz.push(v.x,v.y,v.z);
+      v.fromBufferAttribute(to,k).sub(B.center).multiplyScalar(B.scale);end.push(v.x,v.y,v.z);
+      rgb.push(a.getX(j),a.getY(j),a.getZ(j));endRgb.push(b.getX(k),b.getY(k),b.getZ(k));
+      seeds.push(((i*16807)%65521)/65521);
+    }
+    for(const [name,data,size] of [['position',xyz,3],['target',end,3],['color',rgb,3],['targetColor',endRgb,3],['seed',seeds,1]])geometry.setAttribute(name,new THREE.Float32BufferAttribute(data,size));
+    return true;
+  }
+  return {points,update(p,aspect,reduced,pixelRatio,source,destination){
+    points.visible=false;
+    if(reduced||p<=.56||p>=.64)return;
+    if(!prepared)prepared=prepare(source,destination);
+    if(!prepared)return;
+    const t=(p-.56)/.08;
+    // Keep the intervening planet dominant: the relay is a peripheral dust stream.
+    const envelope=THREE.MathUtils.smoothstep(t,0,.12)*(1-THREE.MathUtils.smoothstep(t,.86,1));
+    const mid=Math.sin(Math.PI*t);
+    points.position.set(aspect<1?0:5.5,aspect<1?-3.2:-2.2,-26);
+    points.scale.setScalar((aspect<1?.48:.72)*(1-.35*mid));
+    material.uniforms.phase.value=t;
+    material.uniforms.alpha.value=envelope*(.65-.40*mid);
+    material.uniforms.pixelRatio.value=pixelRatio;
+    points.visible=true;
+  }};
+}
+
 export function createJourneyScene(canvas, onAssetError = () => {}) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -423,6 +495,8 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
   camera.add(ship.group);
   const astronaut=createParticleAstronaut(window.innerWidth<720);
   camera.add(astronaut.group);
+  const relay=createParticleRelay(window.innerWidth<720);
+  camera.add(relay.points);
   const destinations = createSpaceDestinations(window.innerWidth < 720);
   camera.add(destinations.group);
   scene.add(camera);
@@ -583,6 +657,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     ship.update(shipPose, camera.aspect, renderer.getPixelRatio());
     astronaut.update(p,camera.aspect,reducedMotion,camera.fov,renderer.getPixelRatio());
     destinations.update(p, camera.aspect, reducedMotion);
+    relay.update(p,camera.aspect,reducedMotion,renderer.getPixelRatio(),ship.group.children[1]?.geometry,astronaut.group.children[0]?.geometry);
     const dust = smoothWindow(p,0.20,0.24,0.004);
     const belt = THREE.MathUtils.clamp((p-0.20)/0.04,0,1);
     debris.visible = dust > 0;
