@@ -28,9 +28,7 @@ void main(){
  vec2 uv=.5+d.xy/max(.01,-d.z)*.43;
  float mask=(1.-smoothstep(.43,.52,max(abs(uv.x-.5),abs(uv.y-.5))))*smoothstep(.05,.55,-d.z);
  vec3 eye=texture2D(photo,clamp(uv,0.,1.)).rgb;
- col=mix(col,eye,mask*ready);
- float pupil=1.-smoothstep(.075,.12,length(d.xy));
- col=mix(col,vec3(.002,.008,.025),pupil*smoothstep(.8,1.,-d.z)*(1.-ready));
+ // Preserve the continuous cosmic background in the forward direction too.
  col*=1.-smoothstep(.78,1.,travel);
  gl_FragColor=vec4(col,1.);
 }`;
