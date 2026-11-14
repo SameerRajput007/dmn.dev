@@ -315,9 +315,10 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
   let rockSeed = 813;
   const rockRandom = () => { rockSeed = rockSeed * 16807 % 2147483647; return (rockSeed-1)/2147483646; };
   const cold = new THREE.Color('#487cc1'), hot = new THREE.Color('#e69a42');
-  for (let i=0;i<12;i++) {
+  for (let i=0;i<18;i++) {
+    const giant = i >= 12 && i < 15;
     const xyz=[], rgb=[];
-    const shape = new THREE.IcosahedronGeometry(1,1);
+    const shape = new THREE.IcosahedronGeometry(1,giant ? 2 : 1);
     const v=shape.attributes.position;
     const tint=new THREE.Color();
     const deform=(x,y,z)=> {
@@ -328,7 +329,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       const a=deform(v.getX(k),v.getY(k),v.getZ(k));
       const b=deform(v.getX(k+1),v.getY(k+1),v.getZ(k+1));
       const c=deform(v.getX(k+2),v.getY(k+2),v.getZ(k+2));
-      for(let n=0;n<70;n++){
+      for(let n=0;n<(giant ? (window.innerWidth < 720 ? 12 : 24) : (window.innerWidth < 720 ? 28 : 48));n++){
         const u=Math.sqrt(rockRandom()), w=rockRandom();
         const x=a[0]*(1-u)+b[0]*u*(1-w)+c[0]*u*w;
         const y=a[1]*(1-u)+b[1]*u*(1-w)+c[1]*u*w;
@@ -340,7 +341,8 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     }
     shape.dispose();
     const rock=makePointCloud(xyz,rgb,0.018);
-    rock.scale.setScalar(0.48+(i%5)*0.23);
+    rock.scale.setScalar(giant ? [3.1, 3.8, 2.8][i-12] : 0.48+(i%5)*0.23);
+    rock.userData.giant = giant;
     debris.add(rock);
   }
   camera.add(debris);
@@ -529,14 +531,21 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     // its background choreography remain untouched.
     ship.update(shipPose, camera.aspect, renderer.getPixelRatio());
     destinations.update(p, camera.aspect, reducedMotion);
-    const dust = smoothWindow(p,0.20,0.24,0.008);
+    const dust = smoothWindow(p,0.20,0.24,0.004);
+    const belt = THREE.MathUtils.clamp((p-0.20)/0.04,0,1);
     debris.visible = dust > 0;
     debris.children.forEach((rock,i) => {
+      const giant = rock.userData.giant;
       const angle = i * 2.39996;
-      const depth = 8 + i * 2.8 - (p-0.20)*210;
-      rock.position.set(Math.cos(angle)*(2.5+i%5),Math.sin(angle)*(2+i%4),-depth);
-      rock.rotation.set(p*8+i, p*5+i, i);
-      rock.material.opacity = dust * 0.95 * THREE.MathUtils.smoothstep(depth,4,8) * (1-THREE.MathUtils.smoothstep(depth,32,40));
+      const wave = giant ? [0.24,0.51,0.79][i-12] : 0.08+(i%9)*0.105;
+      const depth = 9 + (wave-belt)*42;
+      const side = giant ? (i%2===0?-1:1) : Math.cos(angle);
+      const x = giant ? side*(compact?3.1:5.0) : side*(2.5+i%5);
+      const y = giant ? (i===13?1.6:-1.0) : Math.sin(angle)*(2+i%4);
+      rock.position.set(x,y,-depth);
+      rock.rotation.set(i+belt*1.8, i*0.7+belt*2.5, i+belt*0.9);
+      rock.material.opacity = dust * 0.95 * THREE.MathUtils.smoothstep(depth,3.5,8) * (1-THREE.MathUtils.smoothstep(depth,30,40));
+      rock.visible = rock.material.opacity > 0;
     });
     starfield.points.material.opacity = 0.9 * THREE.MathUtils.smoothstep(p,0.005,0.065);
 
