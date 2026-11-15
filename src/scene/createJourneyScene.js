@@ -374,7 +374,7 @@ export function createPandora(scale) {
   return group;
 }
 
-function createInkfall(scale) {
+export function createInkfall(scale) {
   const group = createTravelPlanet(scale, 0xffffff, 0x222222, 0xc9c9c9);
   // Replace only the surface and wireframe; keep the original ring geometry.
   for (const child of group.children.slice(0, 2)) {
@@ -941,12 +941,13 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     if (mixer && avatarAction) mixer.update(delta);
     // Project the Aetheris encounter into the HTML overlay each frame.
     const stage = canvas.closest(".journey-stage");
-    if (stage && p > .425 && p < .485) {
+    if (stage && ((p > .17 && p < .24) || (p > .425 && p < .485))) {
       camera.updateMatrixWorld(true);
-      const planet = worlds[1].group;
+      const inkfall = p < .24;
+      const planet = worlds[inkfall ? 0 : 1].group;
       planet.updateWorldMatrix(true, true);
       const center = planet.getWorldPosition(new THREE.Vector3()).applyMatrix4(camera.matrixWorldInverse);
-      const radius = 2.48 * planet.children[2].getWorldScale(new THREE.Vector3()).x;
+      const radius = inkfall ? 2.35 * worlds[0].spec.size : 2.48 * planet.children[2].getWorldScale(new THREE.Vector3()).x;
       // Upper-right limb in camera space, independent of planet screen position.
       const distance = center.length();
       const axis = center.clone().normalize();
