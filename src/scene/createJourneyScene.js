@@ -42,8 +42,7 @@ const fragmentShader = `
     uv += shift;
     float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
     float edge = smoothstep(0.0, 0.12, uv.x) * (1.0 - smoothstep(0.90, 1.0, uv.x));
-    vec4 texel = texture2D(photo, uv);
-    return vec4(texel.rgb, inside * edge * texel.a);
+    return vec4(texture2D(photo, uv).rgb, inside * edge);
   }
 
   void main() {
@@ -70,19 +69,13 @@ const fragmentShader = `
     float reveal = smoothstep(grain - 0.11, grain + 0.11, assemble);
     float leftFade = aspect < 0.85 ? 1.0 : smoothstep(0.04, 0.18, uv.x) * (1.0 - smoothstep(0.52, 0.74, uv.x));
     float vertical = smoothstep(0.04, 0.15, uv.y) * (1.0 - smoothstep(0.94, 1.0, uv.y));
-    // Real image alpha, no geometric cutout or repeating dot grid.
-    float assembled = smoothstep(0.55, 0.98, assemble);
-    float grainFine = hash(floor(gl_FragCoord.xy));
-    float density = mix(reveal, 1.0, assembled);
+    vec2 stippleUv = floor(uv * vec2(360.0, 360.0));
+    float stipple = step(hash(stippleUv), mix(0.58, 0.94, 1.0 - dot(portrait.rgb, vec3(0.299, 0.587, 0.114))));
     float tone = dot(portrait.rgb, vec3(0.299, 0.587, 0.114));
-    float earlyMask = smoothstep(0.018, 0.18, tone);
-    float alpha = portrait.a * leftFade * vertical * density * mix(earlyMask, 1.0, assembled);
-    vec3 photoColor = pow(max(portrait.rgb, vec3(0.0)), vec3(0.4545));
-    vec3 redInk = mix(vec3(0.12,0.012,0.018), vec3(1.0,0.19,0.12), sqrt(clamp(tone,0.0,1.0)));
-    vec3 color = mix(redInk, photoColor, assembled);
-    // Subpixel irregular luminosity, never transparent holes across the face.
-    color *= mix(0.94, 1.06, grainFine);
-    gl_FragColor = vec4(clamp(color,0.0,1.0), alpha);
+    float ember = clamp(smoothstep(0.67, 0.97, uv.y) * 0.76 + smoothstep(0.63, 0.93, tone) * 0.24, 0.0, 1.0);
+    vec3 ink = mix(vec3(0.15, 0.42, 0.78), vec3(1.0, 0.28, 0.11), ember);
+    float alpha = portrait.a * reveal * stipple * leftFade * vertical * smoothstep(0.02, 0.3, tone);
+    gl_FragColor = vec4(ink, alpha);
   }
 `;
 
