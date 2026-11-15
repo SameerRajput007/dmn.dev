@@ -193,7 +193,7 @@ export function createArcadia(scale) {
   group.userData.arcadia=[surface,clouds,air];return group;
 }
 
-function createEquinox(scale) {
+export function createEquinox(scale) {
   const group=new THREE.Group();group.scale.setScalar(scale);
   const noise=`
   float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
@@ -960,15 +960,16 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
         stage.style.setProperty("--horizon-y", ((-edge.y * .5 + .5) * 100) + "%");
       }
     }
-    if (stage && ((p > .10 && p < .20) || (p > .425 && p < .485) || (p > .57 && p < .63) || (p > .77 && p < .83))) {
+    if (stage && ((p > .10 && p < .20) || (p > .425 && p < .485) || (p > .57 && p < .63) || (p > .77 && p < .83) || (p > .83 && p < .89))) {
       camera.updateMatrixWorld(true);
       const inkfall = p < .20;
-      const arcadia = p > .77;
+      const equinox = p > .83;
+      const arcadia = p > .77 && !equinox;
       const moonfall = p > .57 && !arcadia;
-      const planet = worlds[arcadia ? 3 : moonfall ? 2 : inkfall ? 0 : 1].group;
+      const planet = worlds[equinox ? 4 : arcadia ? 3 : moonfall ? 2 : inkfall ? 0 : 1].group;
       planet.updateWorldMatrix(true, true);
       const center = planet.getWorldPosition(new THREE.Vector3()).applyMatrix4(camera.matrixWorldInverse);
-      const radius = arcadia ? 2.48 * worlds[3].spec.size : moonfall ? 2.47 * worlds[2].spec.size : inkfall ? 2.35 * worlds[0].spec.size : 2.48 * planet.children[2].getWorldScale(new THREE.Vector3()).x;
+      const radius = equinox ? 2.49 * worlds[4].spec.size : arcadia ? 2.48 * worlds[3].spec.size : moonfall ? 2.47 * worlds[2].spec.size : inkfall ? 2.35 * worlds[0].spec.size : 2.48 * planet.children[2].getWorldScale(new THREE.Vector3()).x;
       // Upper-right limb in camera space, independent of planet screen position.
       const distance = center.length();
       const axis = center.clone().normalize();
