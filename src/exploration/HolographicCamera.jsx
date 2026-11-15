@@ -23,10 +23,6 @@ export default function HolographicCamera({planet="aetheris",area,sector,camera,
  useEffect(()=>{
  const el=host.current;
  let renderer;
- try{renderer=new THREE.WebGLRenderer({antialias:false});}catch{el.textContent="WEBGL UNAVAILABLE";return;}
- renderer.setPixelRatio(preview?1:Math.min(window.devicePixelRatio,1.25));
- renderer.setClearColor(0x020a10);
- el.appendChild(renderer.domElement);
  const scene=new THREE.Scene();
  const cam=new THREE.PerspectiveCamera(75,1,.1,350);
  cam.rotation.order="YXZ";
@@ -38,10 +34,13 @@ export default function HolographicCamera({planet="aetheris",area,sector,camera,
  let cancelRequest=null,disposed=false,cleanupScene=null;
  const mount=data=>{
  if(disposed)return;
+ try{renderer=new THREE.WebGLRenderer({antialias:false});}catch{el.dataset.cloudError="true";return;}
+ renderer.setPixelRatio(preview?1:Math.min(window.devicePixelRatio,1.25));
+ renderer.setClearColor(0x020a10);
+ el.appendChild(renderer.domElement);
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(data.position,3));geo.setAttribute("color",new THREE.BufferAttribute(data.color,3));geo.setAttribute("kind",new THREE.BufferAttribute(data.kind,1));
  const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:true,blending:THREE.NormalBlending,vertexColors:true,uniforms:{time:{value:0},pixel:{value:renderer.getPixelRatio()}},vertexShader:`attribute float kind;uniform float time;uniform float pixel;varying vec3 tint;varying float glow;void main(){vec3 p=position;if(kind==7.){float q=p.x*.25+sin(p.z*.045)*1.4-time*2.;float w=pow(max(0.,sin(q)),5.);p.y+=w*3.4+sin(p.x*.11+p.z*.08-time)*.65;glow=w;}if(kind==8.){p.x+=sin(time*.12+p.z*.025)*12.;p.y+=sin(time*.3+p.x*.03)*.8;}if(kind==4.){float q=p.x*.25+sin(p.z*.045)*1.4-time*2.;float w=pow(max(0.,sin(q)),5.);p.y+=w*3.4+sin(p.x*.11+p.z*.08-time)*.65;p.x+=w*1.4;tint=mix(color,vec3(.95),smoothstep(.45,.95,w));}if(kind==5.){float a=time*(.18+.6/(1.+p.y*.08));p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;}if(kind==6.)p.x+=sin(time*.15+p.z*.02)*8.;if(kind==1.)p.y+=sin(p.z*.6-time*2.)*.22;if(kind==2.)p.x+=sin(time+p.y*.2)*.24;if(kind==3.)p.y-=fract(time*.45+position.x*.73)*2.;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(145./max(1.,-mv.z),1.35,4.5)*pixel;if(kind!=4.)tint=color;glow=(kind==7.?smoothstep(.35,.85,pow(max(0.,sin(position.x*.25+sin(position.z*.045)*1.4-time*2.)),5.)):kind==8.?.12:kind==6.?.35:1.)*(.85+.15*exp(-(16.*sin(length(p.xz)*.045-time*.7)*sin(length(p.xz)*.045-time*.7))));}`,fragmentShader:`varying vec3 tint;varying float glow;void main(){float d=length(gl_PointCoord-.5);if(d>.48)discard;gl_FragColor=vec4(tint,(1.-smoothstep(.1,.5,d))*glow*.95);}`});
  scene.add(new THREE.Points(geo,mat));
- const grid=new THREE.GridHelper(220,44,0x14535c,0x10313a);grid.position.y=-9;
  const angle=sector*Math.PI/2+camera*.36;const radius=overview?100:camera?32:78;const x=Math.sin(angle)*radius,z=Math.cos(angle)*radius;cam.position.set(x,ground(x,z)+(overview?65:camera?4:35),z);const targetAngle=sector*Math.PI/2;const tx=Math.sin(targetAngle)*45,tz=Math.cos(targetAngle)*45;cam.lookAt(tx,ground(tx,tz)+(camera?8:12),tz);
  if(reference===0){cam.position.set(24,6,0);cam.lookAt(-55,3,0);}
  if(reference===1){cam.position.set(12,85,12);cam.lookAt(8,0,-5);}
@@ -53,15 +52,15 @@ export default function HolographicCamera({planet="aetheris",area,sector,camera,
  let drag=null,frame;const down=e=>{drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId);};const move=e=>{if(!drag)return;cam.rotation.y-=(e.clientX-drag[0])*.004;cam.rotation.x=THREE.MathUtils.clamp(cam.rotation.x-(e.clientY-drag[1])*.004,-1.56,1.56);drag=[e.clientX,e.clientY];};const up=()=>{drag=null;};const wheel=e=>{e.preventDefault();cam.fov=THREE.MathUtils.clamp(cam.fov+e.deltaY*.04,35,105);cam.updateProjectionMatrix();};const key=e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();cam.rotation.y+=(e.key==="ArrowLeft"?.12:e.key==="ArrowRight"?-.12:0);cam.rotation.x=THREE.MathUtils.clamp(cam.rotation.x+(e.key==="ArrowUp"?.12:e.key==="ArrowDown"?-.12:0),-1.56,1.56);};
  el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("wheel",wheel,{passive:false});el.addEventListener("keydown",key);
  let lastDraw=-Infinity;let lastView="";const start=performance.now();const total=data.kind.length;if(!preview)geo.setDrawRange(0,Math.min(total,180000));const tick=now=>{mat.uniforms.time.value=motionOn?(now-start)/1000:0;if(!preview)geo.setDrawRange(0,Math.min(total,Math.floor(180000+(now-start)*1500)));const view=[cam.rotation.x,cam.rotation.y,cam.fov,el.clientWidth,el.clientHeight,geo.drawRange.count].join(":");if(!document.hidden&&(!preview||now-lastDraw>150)&&(motionOn||view!==lastView)){renderer.render(scene,cam);lastDraw=now;lastView=view;}frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);
- cleanupScene=()=>{cancelAnimationFrame(frame);ro.disconnect();el.removeEventListener("pointerdown",down);el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);el.removeEventListener("wheel",wheel);el.removeEventListener("keydown",key);geo.dispose();mat.dispose();grid.geometry.dispose();grid.material.dispose();};
+ cleanupScene=()=>{cancelAnimationFrame(frame);ro.disconnect();el.removeEventListener("pointerdown",down);el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);el.removeEventListener("wheel",wheel);el.removeEventListener("keydown",key);geo.dispose();mat.dispose();};
  };
  const options={planet,area,sector,camera,preview};
  const ready=data=>{if(disposed)return;cacheCloud(cacheKey,data);mount(data);};
- const fail=()=>{if(disposed)return;el.dataset.cloudError="true";renderer.domElement.setAttribute("aria-label","Landscape unavailable");};
+ const fail=()=>{if(disposed)return;el.dataset.cloudError="true";renderer?.domElement.setAttribute("aria-label","Landscape unavailable");};
  if(cached)mount(cached);
  else if(typeof Worker==="undefined"){try{ready(generateCloud(options));}catch{fail();}}
  else cancelRequest=requestCloud(cacheKey,options,ready,fail);
- return()=>{disposed=true;cancelRequest?.();cleanupScene?.();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();delete el.dataset.cloudError;};
+ return()=>{disposed=true;cancelRequest?.();cleanupScene?.();renderer?.dispose();renderer?.forceContextLoss();renderer?.domElement.remove();delete el.dataset.cloudError;};
  },[planet,area,sector,camera,motionOn,preview,overview]);
  return <div className={preview?"cc-holo-preview":"cc-panorama"} ref={host} tabIndex={preview?-1:0} aria-label="Interactive holographic landscape. Drag or use arrow keys to look around." style={preview?{width:"100%",height:"100%",position:"absolute",inset:0,pointerEvents:"none"}:{touchAction:"none",cursor:"grab",position:"relative",minHeight:240}}/>;
 }
