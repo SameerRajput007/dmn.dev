@@ -42,8 +42,7 @@ const fragmentShader = `
     uv += shift;
     float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
     float edge = smoothstep(0.0, 0.12, uv.x) * (1.0 - smoothstep(0.90, 1.0, uv.x));
-    vec4 texel = texture2D(photo, uv);
-    return vec4(texel.rgb, inside * edge * texel.a);
+    return vec4(texture2D(photo, uv).rgb, inside * edge);
   }
 
   void main() {
@@ -71,21 +70,12 @@ const fragmentShader = `
     float leftFade = aspect < 0.85 ? 1.0 : smoothstep(0.04, 0.18, uv.x) * (1.0 - smoothstep(0.52, 0.74, uv.x));
     float vertical = smoothstep(0.04, 0.15, uv.y) * (1.0 - smoothstep(0.94, 1.0, uv.y));
     vec2 stippleUv = floor(uv * vec2(360.0, 360.0));
-    // Preserve the original photographic color and facial shadows.
-    vec3 rgb = portrait.rgb;
-    float tone = dot(rgb, vec3(0.299, 0.587, 0.114));
-    vec2 q = frontUv + drift;
-    // Soft subject matte: hair, face, neck and shoulders; exclude the studio backdrop.
-    float head = 1.0 - smoothstep(0.94, 1.05, length((q - vec2(0.52, 0.69)) / vec2(0.29, 0.24)));
-    float neck = 1.0 - smoothstep(0.90, 1.06, length((q - vec2(0.52, 0.44)) / vec2(0.19, 0.20)));
-    float shoulders = 1.0 - smoothstep(0.91, 1.04, length((q - vec2(0.52, 0.06)) / vec2(0.56, 0.43)));
-    float subject = max(head, max(neck, shoulders));
-    float redRim = smoothstep(0.06, 0.38, rgb.r - max(rgb.g, rgb.b));
-    float stipple = mix(step(hash(stippleUv), 0.72), 1.0, smoothstep(0.65, 1.0, assemble));
-    float alpha = portrait.a * reveal * stipple * leftFade * vertical * subject;
-    vec3 ink = rgb * (1.0 + 0.12 * redRim);
+    float stipple = step(hash(stippleUv), mix(0.58, 0.94, 1.0 - dot(portrait.rgb, vec3(0.299, 0.587, 0.114))));
+    float tone = dot(portrait.rgb, vec3(0.299, 0.587, 0.114));
+    float ember = clamp(smoothstep(0.67, 0.97, uv.y) * 0.76 + smoothstep(0.63, 0.93, tone) * 0.24, 0.0, 1.0);
+    vec3 ink = mix(vec3(0.15, 0.42, 0.78), vec3(1.0, 0.28, 0.11), ember);
+    float alpha = portrait.a * reveal * stipple * leftFade * vertical * smoothstep(0.02, 0.3, tone);
     gl_FragColor = vec4(ink, alpha);
-    #include <colorspace_fragment>
   }
 `;
 
