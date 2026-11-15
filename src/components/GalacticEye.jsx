@@ -59,7 +59,7 @@ export default function GalacticEye({onEnter}){
  const center=e=>{const b=el.getBoundingClientRect();ndc.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);camera.updateMatrixWorld();ray.setFromCamera(ndc,camera);return ray.ray.direction.dot(portal)>.994;};
  const enter=()=>{if(departure!==null)return;if(reduced){action.current();return;}departure=performance.now();setEntering(true);};
  const down=e=>{if(e.button!==0||departure!==null)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,distance:0,center:center(e)};el.setPointerCapture(e.pointerId);};
- const move=e=>{if(departure!==null)return;const hit=center(e);hx=ndc.x;hy=ndc.y;if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.distance+=Math.hypot(dx,dy);yaw-=dx*.004;pitch=THREE.MathUtils.clamp(pitch-dy*.004,-1.55,1.55);drag.x=e.clientX;drag.y=e.clientY;}el.style.cursor=drag?"grabbing":"pointer";};
+ const move=e=>{if(departure!==null)return;center(e);hx=ndc.x;hy=ndc.y;if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.distance+=Math.hypot(dx,dy);yaw-=dx*.004;pitch=THREE.MathUtils.clamp(pitch-dy*.004,-1.55,1.55);drag.x=e.clientX;drag.y=e.clientY;}el.style.cursor=drag?"grabbing":"pointer";};
  const up=e=>{if(!drag||drag.id!==e.pointerId)return;const click=drag.distance<7;drag=null;if(el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId);if(click)enter();};
  const cancel=()=>{drag=null;};
  el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",cancel);
