@@ -939,6 +939,17 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     const delta = previousAnimationTime ? Math.min(0.05, Math.max(0, time - previousAnimationTime)) : 0;
     previousAnimationTime = time;
     if (mixer && avatarAction) mixer.update(delta);
+    // Project the Aetheris encounter into the HTML overlay each frame.
+    const stage = canvas.closest(".journey-stage");
+    if (stage && p > .425 && p < .485) {
+      camera.updateMatrixWorld(true);
+      const point = worlds[1].group.getWorldPosition(new THREE.Vector3());
+      point.project(camera);
+      const x = Math.max(8, Math.min(85, (point.x * .5 + .5) * 100));
+      const y = Math.max(12, Math.min(83, (-point.y * .5 + .5) * 100));
+      stage.style.setProperty("--explore-x", x + "%");
+      stage.style.setProperty("--explore-y", y + "%");
+    }
     renderer.render(scene, camera);
   };
 
