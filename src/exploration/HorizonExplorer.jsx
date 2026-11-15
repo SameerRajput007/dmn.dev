@@ -23,19 +23,13 @@ float turbulence=noise(vec2(d*36.,phi*9.-clock*.55/max(d,.4)));
 float threads=.5+.5*sin(d*83.+noise(vec2(phi*8.,d*13.))*8.-clock*.7);
 float heat=band*(.18+.82*turbulence)*(.4+.6*threads)*(.65+.35*cos(phi));
 vec3 fire=mix(vec3(.65,.12,.025),vec3(1.,.83,.47),clamp(1.6-d,0.,1.));
-float arcDistance=(r-.60)*42.;
-float arc=exp(-arcDistance*arcDistance)*(.22+.78*abs(sin(a)))*(.72+.28*cos(a));
-float glow=exp(-abs(r-.60)*13.)*.07;
-// Approximate the far side of the disk bent over the shadow.
-float bentRadius=length(vec2(p.x,p.y*.85));
-float bent=exp(-abs(bentRadius-.72)*24.)*smoothstep(.02,.32,p.y)*(.35+.65*noise(vec2(a*18.,clock*.12)));
-col+=vec3(1.,.43,.12)*bent*.65;
+float arc=exp(-pow((r-.60)*28.,2.))*(.35+.65*abs(sin(a)));
+float glow=exp(-abs(r-.60)*8.)*.15;
 col+=fire*heat*2.+vec3(1.,.56,.22)*(arc+glow);
-
+if(r<.53 && p.y>0.)col=vec3(.001);
+if(r<.53 && p.y<=0.)col=vec3(.001)+fire*heat*1.4;
 if(mode>1.5 && mode<2.5)col+=vec3(.05,.12,.19)*exp(-abs(r-.85)*15.);
-// The apparent shadow must occlude all emission, including probe overlays.
 col=1.-exp(-col*1.5);
-col*=smoothstep(.53,.545,r);
 gl_FragColor=vec4(col,1.);
 }`;
 export default function HorizonExplorer({onClose,motionOn=true}){
