@@ -10,12 +10,14 @@ try {
  for(const [name,value] of Object.entries({'x-content-type-options':'nosniff','x-frame-options':'DENY','referrer-policy':'strict-origin-when-cross-origin','permissions-policy':'camera=(), microphone=(), geolocation=()'}))assert.equal(headers[name],value,name);
  assert.ok(headers['content-security-policy-report-only']);
  console.log('Security headers verified');
- await page.getByRole('button',{name:'Enter the website'}).click();
+ await page.getByRole('button',{name:'Enter the website'}).focus();
+ await page.keyboard.press('Enter');
  await page.locator('.galactic-eye').waitFor({state:'detached',timeout:30000});
  await page.evaluate(()=>{const el=document.querySelector('.journey');document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,el.offsetTop+16.0888889/37.2*(el.offsetHeight-innerHeight));});
  await page.getByRole('button',{name:/aetheris · EXPLORE WORLD/i}).click({timeout:30000});
  const dialog=page.getByRole('dialog',{name:'Planetary command center'});
- await dialog.locator('.cc-areas .cc-screen').first().click();
+ await dialog.locator('.cc-areas .cc-screen').first().focus();
+ await page.keyboard.press('Enter');
  await dialog.locator('.cc-fixed-cameras .cc-feed').first().click();
  await dialog.locator('.cc-view canvas').waitFor({timeout:120000});
  await page.waitForTimeout(3000);
