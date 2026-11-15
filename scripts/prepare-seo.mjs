@@ -1,0 +1,12 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { profile, projects, skills, services } from '../src/content/portfolio.js';
+const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const list = items => items.map(item => '<li>'+escape(item)+'</li>').join('');
+const fallback = '<main><h1>'+escape(profile.name)+'</h1><p>'+escape(profile.role+' · '+profile.focus)+'</p><p>A real-time interactive portfolio built with React and Three.js.</p><h2>Selected work</h2>'+projects.map(p=>'<article><h3>'+escape(p.title)+'</h3><p>'+escape(p.description)+'</p><p>'+escape(p.stack.join(', '))+'</p>'+(p.href?'<a href="'+escape(p.href)+'">'+escape(p.linkLabel)+'</a>':'')+'</article>').join('')+'<h2>Skills</h2><ul>'+list(skills.map(s=>s.name))+'</ul><h2>Services</h2><ul>'+list(services.map(s=>s.title+': '+s.text))+'</ul><h2>Contact</h2><p><a href="mailto:'+escape(profile.email)+'">Email</a> · <a href="'+escape(profile.github)+'">GitHub</a> · <a href="/resume/">Resume</a></p><p>Enable JavaScript for the interactive journey.</p></main>';
+const graph={'@context':'https://schema.org','@graph':[{'@type':'Person','@id':'#person',name:profile.name,jobTitle:profile.role,sameAs:[profile.github],knowsAbout:skills.map(s=>s.name)},{'@type':'WebSite',name:'dmn.dev',author:{'@id':'#person'},description:'A cinematic interactive developer portfolio.'}]};
+const file=new URL('../dist/index.html',import.meta.url);
+let html=await readFile(file,'utf8');
+if(!html.includes('<div id="root"></div>'))throw Error('Missing root placeholder');
+html=html.replace('<div id="root"></div>','<div id="root">'+fallback+'</div>').replace(/<noscript>[\s\S]*?<\/noscript>/,'').replace('</head>','<script type="application/ld+json">'+JSON.stringify(graph).replace(/</g,'\\u003c')+'</script>\n</head>');
+await writeFile(file,html);
+console.log('SEO: static portfolio content and Person/WebSite structured data generated');
