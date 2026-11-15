@@ -74,23 +74,28 @@ const fragmentShader = `
     float tone = dot(portrait.rgb, vec3(0.299, 0.587, 0.114));
     float ember = clamp(smoothstep(0.67, 0.97, uv.y) * 0.76 + smoothstep(0.63, 0.93, tone) * 0.24, 0.0, 1.0);
     vec3 ink = mix(vec3(0.36, 0.025, 0.045), vec3(1.0, 0.16, 0.09), clamp(tone * 1.2 + ember * 0.25, 0.0, 1.0));
-    // A subject silhouette, independent of luminance: black glasses and hair remain opaque.
+    // Fine circular samples, not rectangular holes or a solid photograph.
     vec2 q = frontUv + drift;
-    float y = q.y;
-    float halfWidth = 0.0;
-    if(y < 0.38) halfWidth = mix(0.53, 0.46, smoothstep(0.30,0.38,y));
-    else if(y < 0.49) halfWidth = mix(0.46,0.19,smoothstep(0.38,0.49,y));
-    else if(y < 0.57) halfWidth = mix(0.19,0.23,smoothstep(0.49,0.57,y));
-    else if(y < 0.78) halfWidth = mix(0.23,0.28,smoothstep(0.57,0.78,y));
-    else halfWidth = 0.28 * sqrt(max(0.0,1.0-pow((y-0.78)/0.125,2.0)));
-    float matte = (1.0-smoothstep(halfWidth-0.012,halfWidth+0.012,abs(q.x-0.52))) * (1.0-smoothstep(0.895,0.91,y));
-    float assembled = smoothstep(0.55,0.94,assemble);
-    float silhouette = mix(smoothstep(0.025,0.20,tone),matte,assembled);
-    float alpha = portrait.a * mix(reveal*stipple,1.0,assembled) * leftFade * vertical * silhouette;
-    // Texture is linear sRGB; restore display color rather than crushing shadows.
-    vec3 photoColor = pow(max(portrait.rgb,vec3(0.0)),vec3(0.4545));
-    vec3 finalColor = clamp(photoColor * vec3(1.18,1.03,1.03),0.0,1.0);
-    gl_FragColor = vec4(mix(ink,finalColor,assembled),alpha);
+    vec2 cell = q * vec2(420.0,690.0);
+    vec2 local = fract(cell)-0.5;
+    vec2 sampleUv = (floor(cell)+0.5)/vec2(420.0,690.0);
+    vec3 sampled = texture2D(frontPhoto,sampleUv).rgb;
+    float y = sampleUv.y;
+    float w = 0.0;
+    if(y<0.32) w=0.50;
+    else if(y<0.43) w=mix(0.50,0.16,smoothstep(0.32,0.43,y));
+    else if(y<0.53) w=mix(0.16,0.21,smoothstep(0.43,0.53,y));
+    else if(y<0.66) w=0.23;
+    else if(y<0.79) w=0.27;
+    else w=0.27*sqrt(max(0.0,1.0-pow((y-0.79)/0.105,2.0)));
+    float matte=(1.0-smoothstep(w-0.008,w+0.006,abs(sampleUv.x-0.52)))*(1.0-smoothstep(0.89,0.90,y));
+    float assembled=smoothstep(0.55,0.96,assemble);
+    float dots=1.0-smoothstep(0.47,0.61,length(local));
+    vec3 photoColor=pow(max(sampled,vec3(0.0)),vec3(0.4545));
+    float luminance=dot(photoColor,vec3(0.299,0.587,0.114));
+    vec3 finalColor=clamp(mix(photoColor,vec3(luminance*1.45,luminance*0.36,luminance*0.30),0.24)*1.22,0.0,1.0);
+    float alpha=portrait.a*leftFade*vertical*mix(reveal*stipple*smoothstep(0.025,0.20,tone),matte*dots,assembled);
+    gl_FragColor=vec4(mix(ink,finalColor,assembled),alpha);
   }
 `;
 
