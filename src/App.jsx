@@ -248,7 +248,7 @@ export default function App() {
         <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": (scrollUnits + 1) / 1.25 }}>
           <section className="journey-stage" aria-label="dmn.dev portfolio journey">
             <WorldScene progress={progress} motionOn={motionOn && !reducedPreference && !exploring} />
-            {entered && progress > .425 && progress < .485 && <button ref={exploreButton} className="planet-hotspot" onClick={()=>setExploring(true)}>02 / AETHERIS · EXPLORE WORLD ↗</button>}
+            {entered && ((progress > .17 && progress < .24) || (progress > .425 && progress < .485)) && <button ref={exploreButton} className="planet-hotspot" onClick={()=>setExploring(progress < .24 ? "inkfall" : "aetheris")}>{progress < .24 ? "01 / INKFALL" : "02 / AETHERIS"} · EXPLORE WORLD ↗</button>}
             <div className="scene-vignette" aria-hidden="true" />
             <article className="stage-copy" key={beat.id} data-beat-id={beat.id} aria-labelledby={`beat-title-${beat.id}`}>
               <SectionLabel number={beat.number}>{beat.eyebrow}</SectionLabel>
@@ -271,7 +271,7 @@ export default function App() {
         <div className="scene-status" aria-hidden="true"><span className="scene-status__light" /> WORLD SYSTEMS ONLINE <span className="scene-status__separator">/</span> {chapters[activeChapter].eyebrow.toUpperCase()}</div>
       </div>
       </div>
-      {exploring && <Suspense fallback={<section className="planet-explorer" role="dialog" aria-label="Loading Aetheris"><header>ENTERING AETHERIS… <button onClick={()=>setExploring(false)}>RETURN TO ORBIT</button></header></section>}><PlanetExplorer motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} /></Suspense>}
+      {exploring && <Suspense fallback={<section className="planet-explorer" role="dialog" aria-label="Loading planet"><header>ENTERING {exploring.toUpperCase()}… <button onClick={()=>setExploring(false)}>RETURN TO ORBIT</button></header></section>}><PlanetExplorer planet={exploring} motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} /></Suspense>}
     </>
   );
 }
