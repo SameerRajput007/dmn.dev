@@ -941,9 +941,9 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     if (mixer && avatarAction) mixer.update(delta);
     // Project the Aetheris encounter into the HTML overlay each frame.
     const stage = canvas.closest(".journey-stage");
-    if (stage && ((p > .17 && p < .24) || (p > .425 && p < .485))) {
+    if (stage && ((p > .10 && p < .20) || (p > .425 && p < .485))) {
       camera.updateMatrixWorld(true);
-      const inkfall = p < .24;
+      const inkfall = p < .20;
       const planet = worlds[inkfall ? 0 : 1].group;
       planet.updateWorldMatrix(true, true);
       const center = planet.getWorldPosition(new THREE.Vector3()).applyMatrix4(camera.matrixWorldInverse);
