@@ -31,14 +31,14 @@ export default function HolographicCamera({planet="aetheris",area,sector,camera,
  const ground=(x,z)=>{const d=Math.hypot(x,z),f=p.form,h=p.hill;switch(f){case "coast":return Math.max(-5,(x-river(z))*.4)+h*.7*Math.max(0,Math.sin(z*.055))*Math.min(1,Math.max(0,(x-river(z))/15));case "crater":return h*Math.exp(-((d-48)**2)/130)-9*Math.exp(-d*d/900)+3*Math.sin(x*.18)*Math.cos(z*.16);case "dunes":return h*(.5+.5*Math.sin(x*.085+Math.sin(z*.045)*2)) +2*Math.sin(z*.17);case "canyon":return h*Math.min(1,Math.abs(x-river(z))/18)**.45+4*Math.sin(z*.12);case "ice":return h*(.35+.3*Math.sin(x*.06)+.25*Math.cos(z*.07))+3*Math.abs(Math.sin(x*.22+z*.1));case "lava":return h*(.4+.4*Math.sin(x*.07)*Math.cos(z*.06))+4*Math.sin(x*.3+z*.22);case "divide":return originalGround(x,z)+6*Math.tanh(x*.1);case "sea":case "lagoon":return Math.max(-4,(d-p.water)*.22)+3*Math.sin(x*.13)*Math.cos(z*.1);default:return originalGround(x,z);}};
  const pos=[],colors=[],types=[];let sampleIndex=0;
  const color=new THREE.Color(),base=new THREE.Color(p.rock),high=new THREE.Color(0xe4fff4);
- function point(x,y,z,t,c){if(preview&&sampleIndex++%10!==0)return;pos.push(x,y,z);color.setHex(c);const shade=.66+.34*Math.sin(x*.31+z*.23+y*.6)**2;colors.push(color.r*shade,color.g*shade,color.b*shade);types.push(t);}
+ function point(x,y,z,t,c){if(preview&&sampleIndex++%6!==0)return;pos.push(x,y,z);color.setHex(c);const shade=.66+.34*Math.sin(x*.31+z*.23+y*.6)**2;colors.push(color.r*shade,color.g*shade,color.b*shade);types.push(t);}
  const terrainColor=y=>base.clone().lerp(high,Math.max(0,Math.min(.65,y/65))).getHex();
  const reference=planet==="inkfall"&&area===0?sector*2+camera:-1;
  if(reference>=0&&reference<6){
- const n=preview?180000:1100000;
+ const n=preview?650000:1800000;
  // Reference-specific spatial surfaces; all coordinates are world-space.
  for(let i=0;i<n;i++){
- const x=(rnd()-.5)*300,z=(rnd()-.5)*300,u=rnd(),v=rnd();
+ const x=(rnd()-.5)*460,z=(rnd()-.5)*460,u=rnd(),v=rnd();
  if(reference===0||reference===1){
  const shore=12+5*Math.sin(z*.035)+2*Math.sin(z*.12);
  if(reference===1&&x>shore){point(x,.06*(x-shore)+.4*Math.sin(z*.13+x*.22),z,0,0x34383c);}
@@ -55,13 +55,28 @@ export default function HolographicCamera({planet="aetheris",area,sector,camera,
  const peak=(cx,cz,h,w)=>h*Math.max(0,1-Math.hypot((x-cx)/w,(z-cz)/(w*1.5)))**1.4;
  const y=Math.max(peak(-28,-40,95,62),peak(12,5,68,48),peak(-75,-90,83,52),peak(75,-100,65,65))+4*Math.sin(x*.24)*Math.sin(z*.18);
  if(i%3===0)point(x,18+12*Math.sin(x*.035+z*.04)+v*9,z,6,0xbec5ca);
- else point(x,y,z,0,0x858b91);
+ else point(x,y,z,0,Math.sin(x*.24)*Math.sin(z*.18)>.1?0xb8c0c5:0x646b73);
  }else{
  const a=u*6.283,h=v*48,rr=40+5*Math.sin(a*7+h*.17)+3*Math.cos(a*13-h*.23);
  if(i%3===0)point(x*.25,0,z*.25,4,0x698b9c);
  else if(i%3===1)point(Math.cos(a)*rr,h,Math.sin(a)*rr,0,0x92999c);
  else{const rad=Math.sqrt(v)*40;if(rad>10||Math.cos(a)<.5)point(Math.cos(a)*rad,44-15*Math.abs(Math.sin(a*13+rad*.38))**8,Math.sin(a)*rad,0,0xc2c7c9);}
  }
+ }
+ // Surrounding atmosphere and near-field detail, not a flat background.
+ if(reference===0||reference===1){
+ for(let i=0;i<180000;i++){const x=(rnd()-.5)*420,z=(rnd()-.5)*420;if(reference===1&&x>12+5*Math.sin(z*.035))continue;point(x,rnd()*.8,z,7,0xcbdde0);}
+ for(let i=0;i<90000;i++){const x=(rnd()-.5)*450,z=(rnd()-.5)*450;point(x,12+rnd()*18,z,8,0x64777e);}
+ }else if(reference===2){
+ for(let i=0;i<240000;i++){const a=rnd()*6.283,r=35+rnd()*105,h=76+8*Math.sin(a*5+r*.13)+rnd()*12;point(Math.cos(a)*r,h,Math.sin(a)*r,5,0xaeb5be);}
+ for(let i=0;i<100000;i++){const a=rnd()*6.283,r=8+rnd()*80;point(Math.cos(a)*r,rnd()*7,Math.sin(a)*r,5,0x777b80);}
+ }else if(reference===3){
+ for(let i=0;i<150000;i++){const x=(rnd()-.5)*420,z=(rnd()-.5)*420,phase=x*.065+2*Math.sin(z*.025)+.4*Math.sin(z*.11),y=24*Math.pow(.5+.5*Math.sin(phase),2.5)+7*Math.sin(z*.04+x*.023);point(x,y+rnd()*1.8,z,8,0xaaa8a2);}
+ }else if(reference===4){
+ for(let i=0;i<240000;i++){const x=(rnd()-.5)*430,z=(rnd()-.5)*430,y=20+9*Math.sin(x*.045+z*.025)+5*Math.sin(z*.13)+rnd()*8;point(x,y,z,6,0xc4cbd1);}
+ }else if(reference===5){
+ for(let k=0;k<85;k++){const a=rnd()*6.283,r=8+rnd()*28,x=Math.cos(a)*r,z=Math.sin(a)*r,h=4+rnd()*17;for(let j=0;j<2200;j++){const v=rnd(),u=rnd()*6.283,rr=(1-v)*(1.2+r*.04);point(x+Math.cos(u)*rr,44-v*h,z+Math.sin(u)*rr,0,0xa5adb1);}}
+ for(let i=0;i<100000;i++){const a=rnd()*6.283,r=Math.sqrt(rnd())*37;point(Math.cos(a)*r,.1,Math.sin(a)*r,7,0xb8cbd0);}
  }
  }else{
  for(let iz=0;iz<820;iz++)for(let ix=0;ix<820;ix++){const x=(ix/819-.5)*220+(rnd()-.5)*.18,z=(iz/819-.5)*220+(rnd()-.5)*.18,y=ground(x,z);if(!wet(x,z))point(x,y,z,0,p.form==="divide"&&x>0?0xb66a48:terrainColor(y));}
@@ -80,7 +95,7 @@ export default function HolographicCamera({planet="aetheris",area,sector,camera,
  for(let q=0;q<4;q++){const a=q*Math.PI/2,x=Math.sin(a)*45,z=Math.cos(a)*45,y=ground(x,z);for(let j=0;j<35000;j++){const u=rnd()*6.283,v=rnd(),rr=(q===2?12:7)*Math.sqrt(1-v*v);const h=q===3?24:q===2?8:14;point(x+Math.cos(u)*rr*(1+.18*Math.sin(u*9)),y+v*h,z+Math.sin(u)*rr,0,q===3?0xc9efff:p.rock);}}
  }
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));geo.setAttribute("kind",new THREE.Float32BufferAttribute(types,1));
- const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:true,blending:THREE.NormalBlending,vertexColors:true,uniforms:{time:{value:0},pixel:{value:renderer.getPixelRatio()}},vertexShader:`attribute float kind;uniform float time;uniform float pixel;varying vec3 tint;varying float glow;void main(){vec3 p=position;if(kind==4.){float q=p.x*.25+sin(p.z*.045)*1.4-time*2.;float w=pow(max(0.,sin(q)),5.);p.y+=w*3.4+sin(p.x*.11+p.z*.08-time)*.65;p.x+=w*1.4;tint=mix(color,vec3(.95),smoothstep(.45,.95,w));}if(kind==5.){float a=time*(.18+.6/(1.+p.y*.08));p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;}if(kind==6.)p.x+=sin(time*.15+p.z*.02)*8.;if(kind==1.)p.y+=sin(p.z*.6-time*2.)*.22;if(kind==2.)p.x+=sin(time+p.y*.2)*.24;if(kind==3.)p.y-=fract(time*.45+position.x*.73)*2.;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(145./max(1.,-mv.z),1.35,4.5)*pixel;if(kind!=4.)tint=color;glow=.85+.15*exp(-(16.*sin(length(p.xz)*.045-time*.7)*sin(length(p.xz)*.045-time*.7)));}`,fragmentShader:`varying vec3 tint;varying float glow;void main(){float d=length(gl_PointCoord-.5);if(d>.48)discard;gl_FragColor=vec4(tint,(1.-smoothstep(.1,.5,d))*glow*.95);}`});
+ const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:true,blending:THREE.NormalBlending,vertexColors:true,uniforms:{time:{value:0},pixel:{value:renderer.getPixelRatio()}},vertexShader:`attribute float kind;uniform float time;uniform float pixel;varying vec3 tint;varying float glow;void main(){vec3 p=position;if(kind==7.){float q=p.x*.25+sin(p.z*.045)*1.4-time*2.;float w=pow(max(0.,sin(q)),5.);p.y+=w*3.4+sin(p.x*.11+p.z*.08-time)*.65;glow=w;}if(kind==8.){p.x+=sin(time*.12+p.z*.025)*12.;p.y+=sin(time*.3+p.x*.03)*.8;}if(kind==4.){float q=p.x*.25+sin(p.z*.045)*1.4-time*2.;float w=pow(max(0.,sin(q)),5.);p.y+=w*3.4+sin(p.x*.11+p.z*.08-time)*.65;p.x+=w*1.4;tint=mix(color,vec3(.95),smoothstep(.45,.95,w));}if(kind==5.){float a=time*(.18+.6/(1.+p.y*.08));p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;}if(kind==6.)p.x+=sin(time*.15+p.z*.02)*8.;if(kind==1.)p.y+=sin(p.z*.6-time*2.)*.22;if(kind==2.)p.x+=sin(time+p.y*.2)*.24;if(kind==3.)p.y-=fract(time*.45+position.x*.73)*2.;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(145./max(1.,-mv.z),1.35,4.5)*pixel;if(kind!=4.)tint=color;glow=(kind==7.?smoothstep(.35,.85,pow(max(0.,sin(position.x*.25+sin(position.z*.045)*1.4-time*2.)),5.)):kind==8.?.12:kind==6.?.35:1.)*(.85+.15*exp(-(16.*sin(length(p.xz)*.045-time*.7)*sin(length(p.xz)*.045-time*.7))));}`,fragmentShader:`varying vec3 tint;varying float glow;void main(){float d=length(gl_PointCoord-.5);if(d>.48)discard;gl_FragColor=vec4(tint,(1.-smoothstep(.1,.5,d))*glow*.95);}`});
  scene.add(new THREE.Points(geo,mat));
  const grid=new THREE.GridHelper(220,44,0x14535c,0x10313a);grid.position.y=-9;
  const angle=sector*Math.PI/2+camera*.36;const radius=overview?100:camera?32:78;const x=Math.sin(angle)*radius,z=Math.cos(angle)*radius;cam.position.set(x,ground(x,z)+(overview?65:camera?4:35),z);const targetAngle=sector*Math.PI/2;const tx=Math.sin(targetAngle)*45,tz=Math.cos(targetAngle)*45;cam.lookAt(tx,ground(tx,tz)+(camera?8:12),tz);
