@@ -16,6 +16,11 @@ try {
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(process.env.REVIEW_URL || 'http://localhost:5173');
+  // Enter through the current opening using its keyboard-accessible control.
+  const entry = page.getByRole('button', { name: 'Enter the website' });
+  await entry.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('.galactic-eye').waitFor({ state: 'detached', timeout: 30000 });
   await page.waitForTimeout(1800);
   for (const name of ['capital', 'fighter']) {
     const response = await page.request.get(new URL(`/models/spacecraft/${name}.bin`, page.url()).href);
