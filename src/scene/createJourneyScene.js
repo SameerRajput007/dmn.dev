@@ -299,7 +299,7 @@ function createBloodmoon(scale) {
   group.userData.bloodmoon=[surface,clouds,air];return group;
 }
 
-function createPandora(scale) {
+export function createPandora(scale) {
   const group = createTravelPlanet(scale, 0x64cfff, 0x57e5ac, 0x79cfff);
   for (const child of [...group.children]) {
     group.remove(child); child.geometry.dispose(); child.material.dispose();
