@@ -42,7 +42,8 @@ const fragmentShader = `
     uv += shift;
     float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
     float edge = smoothstep(0.0, 0.12, uv.x) * (1.0 - smoothstep(0.90, 1.0, uv.x));
-    return vec4(texture2D(photo, uv).rgb, inside * edge);
+    vec4 texel = texture2D(photo, uv);
+    return vec4(texel.rgb, inside * edge * texel.a);
   }
 
   void main() {
@@ -69,33 +70,19 @@ const fragmentShader = `
     float reveal = smoothstep(grain - 0.11, grain + 0.11, assemble);
     float leftFade = aspect < 0.85 ? 1.0 : smoothstep(0.04, 0.18, uv.x) * (1.0 - smoothstep(0.52, 0.74, uv.x));
     float vertical = smoothstep(0.04, 0.15, uv.y) * (1.0 - smoothstep(0.94, 1.0, uv.y));
-    vec2 stippleUv = floor(uv * vec2(360.0, 360.0));
-    float stipple = mix(step(hash(stippleUv), mix(0.58, 0.94, 1.0 - dot(portrait.rgb, vec3(0.299, 0.587, 0.114)))), 1.0, smoothstep(0.55, 0.96, assemble));
+    // Real image alpha, no geometric cutout or repeating dot grid.
+    float assembled = smoothstep(0.55, 0.98, assemble);
+    float grainFine = hash(floor(gl_FragCoord.xy));
+    float density = mix(reveal, 1.0, assembled);
     float tone = dot(portrait.rgb, vec3(0.299, 0.587, 0.114));
-    float ember = clamp(smoothstep(0.67, 0.97, uv.y) * 0.76 + smoothstep(0.63, 0.93, tone) * 0.24, 0.0, 1.0);
-    vec3 ink = mix(vec3(0.36, 0.025, 0.045), vec3(1.0, 0.16, 0.09), clamp(tone * 1.2 + ember * 0.25, 0.0, 1.0));
-    // Fine circular samples, not rectangular holes or a solid photograph.
-    vec2 q = frontUv + drift;
-    vec2 cell = q * vec2(420.0,690.0);
-    vec2 local = fract(cell)-0.5;
-    vec2 sampleUv = (floor(cell)+0.5)/vec2(420.0,690.0);
-    vec3 sampled = texture2D(frontPhoto,sampleUv).rgb;
-    float y = sampleUv.y;
-    float w = 0.0;
-    if(y<0.32) w=0.50;
-    else if(y<0.43) w=mix(0.50,0.16,smoothstep(0.32,0.43,y));
-    else if(y<0.53) w=mix(0.16,0.21,smoothstep(0.43,0.53,y));
-    else if(y<0.66) w=0.23;
-    else if(y<0.79) w=0.27;
-    else w=0.27*sqrt(max(0.0,1.0-pow((y-0.79)/0.105,2.0)));
-    float matte=(1.0-smoothstep(w-0.008,w+0.006,abs(sampleUv.x-0.52)))*(1.0-smoothstep(0.89,0.90,y));
-    float assembled=smoothstep(0.55,0.96,assemble);
-    float dots=1.0-smoothstep(0.47,0.61,length(local));
-    vec3 photoColor=pow(max(sampled,vec3(0.0)),vec3(0.4545));
-    float luminance=dot(photoColor,vec3(0.299,0.587,0.114));
-    vec3 finalColor=clamp(mix(photoColor,vec3(luminance*1.45,luminance*0.36,luminance*0.30),0.24)*1.22,0.0,1.0);
-    float alpha=portrait.a*leftFade*vertical*mix(reveal*stipple*smoothstep(0.025,0.20,tone),matte*dots,assembled);
-    gl_FragColor=vec4(mix(ink,finalColor,assembled),alpha);
+    float earlyMask = smoothstep(0.018, 0.18, tone);
+    float alpha = portrait.a * leftFade * vertical * density * mix(earlyMask, 1.0, assembled);
+    vec3 photoColor = pow(max(portrait.rgb, vec3(0.0)), vec3(0.4545));
+    vec3 redInk = mix(vec3(0.12,0.012,0.018), vec3(1.0,0.19,0.12), sqrt(clamp(tone,0.0,1.0)));
+    vec3 color = mix(redInk, photoColor, assembled);
+    // Subpixel irregular luminosity, never transparent holes across the face.
+    color *= mix(0.94, 1.06, grainFine);
+    gl_FragColor = vec4(clamp(color,0.0,1.0), alpha);
   }
 `;
 
