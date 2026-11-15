@@ -152,3 +152,14 @@ Production Chromium desktop/mobile suite passes, including reverse scrolling, re
 - Extended scroll length by 25%; preserved content and existing spacecraft.
 - Lint, nine existing regression tests and build pass. Existing bundle warning remains.
 - Reviewed station screenshot at 35% progress; first visual prototype, not a reproduction of the generated concept image.
+
+## Next visual upgrade — Project Hail Mary inspiration
+
+After the current animated 360-degree camera footage task:
+- [ ] Upgrade galaxy with emerald/teal nebulae, layered stars, illuminated dust and depth.
+- [ ] Upgrade Aetheris first with realistic atmospheric scattering, cloud layers, lighting and orbital surface detail; extend to other planets while preserving their distinct identities.
+- [ ] Refine cinematic planetary approaches while preserving scroll timing, spacecraft, Explore World interactions and command center layout.
+- [ ] Use original visuals, free assets/tools only, and verify browser performance on the existing MacBook Air M1 target. No movie footage reuse required.
+- [ ] Verify visual approval, lint, tests, build and browser performance before marking complete.
+
+Current priority remains Inkfall / Obsidian Coast animated spherical camera footage. Colab Blender 4.0.2 CUDA T4 test rendered a 1024x512 panorama successfully; production landscape and animation remain pending.
