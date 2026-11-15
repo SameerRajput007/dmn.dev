@@ -8,7 +8,7 @@ try {
  const response=await page.goto(url);
  const headers=response.headers();
  for(const [name,value] of Object.entries({'x-content-type-options':'nosniff','x-frame-options':'DENY','referrer-policy':'strict-origin-when-cross-origin','permissions-policy':'camera=(), microphone=(), geolocation=()'}))assert.equal(headers[name],value,name);
- assert.ok(headers['content-security-policy-report-only']);
+ assert.ok(headers[process.env.CSP_ENFORCE==='1'?'content-security-policy':'content-security-policy-report-only']);
  console.log('Security headers verified');
  await page.getByRole('button',{name:'Enter the website'}).focus();
  await page.keyboard.press('Enter');
