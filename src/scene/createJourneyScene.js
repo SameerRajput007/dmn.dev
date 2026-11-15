@@ -249,7 +249,7 @@ function createEquinox(scale) {
   group.userData.equinox=[surface,storm,air];return group;
 }
 
-function createBloodmoon(scale) {
+export function createBloodmoon(scale) {
   const group=new THREE.Group();group.scale.setScalar(scale);
   const noise=`
     float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
@@ -941,13 +941,14 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     if (mixer && avatarAction) mixer.update(delta);
     // Project the Aetheris encounter into the HTML overlay each frame.
     const stage = canvas.closest(".journey-stage");
-    if (stage && ((p > .10 && p < .20) || (p > .425 && p < .485))) {
+    if (stage && ((p > .10 && p < .20) || (p > .425 && p < .485) || (p > .57 && p < .63))) {
       camera.updateMatrixWorld(true);
       const inkfall = p < .20;
-      const planet = worlds[inkfall ? 0 : 1].group;
+      const moonfall = p > .57;
+      const planet = worlds[moonfall ? 2 : inkfall ? 0 : 1].group;
       planet.updateWorldMatrix(true, true);
       const center = planet.getWorldPosition(new THREE.Vector3()).applyMatrix4(camera.matrixWorldInverse);
-      const radius = inkfall ? 2.35 * worlds[0].spec.size : 2.48 * planet.children[2].getWorldScale(new THREE.Vector3()).x;
+      const radius = moonfall ? 2.47 * worlds[2].spec.size : inkfall ? 2.35 * worlds[0].spec.size : 2.48 * planet.children[2].getWorldScale(new THREE.Vector3()).x;
       // Upper-right limb in camera space, independent of planet screen position.
       const distance = center.length();
       const axis = center.clone().normalize();
