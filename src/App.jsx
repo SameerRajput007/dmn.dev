@@ -130,7 +130,7 @@ function makeBeats() {
       signal: "Questions  ·  answers  ·  ways to connect",
       content: <>
         <div className="stage-faq-list"><details><summary>Does this site store contact messages?<span aria-hidden="true">＋</span></summary><p>No. The contact form prepares an email in your mail application rather than sending or storing messages on a server.</p></details><details><summary>Where are task manager entries saved?<span aria-hidden="true">＋</span></summary><p>Tasks are saved locally in the browser, not in an online account.</p></details></div>
-        <div className="stage-footer"><a className="wordmark" href="#arrival"><span className="wordmark__mark">d<span>.</span></span><span className="wordmark__name">dmn.dev</span></a><a className="text-link" href={`mailto:${profile.email}`}>{profile.email} <Arrow diagonal /></a></div>
+        <div className="stage-footer"><a className="wordmark" href="#arrival"><span className="wordmark__mark" aria-hidden="true">d<span>.</span></span><span className="wordmark__name">dmn.dev</span></a><a className="text-link" href={`mailto:${profile.email}`}>{profile.email} <Arrow diagonal /></a></div>
       </>,
     },
   ];
@@ -231,7 +231,7 @@ export default function App() {
       <div className="site-shell" data-motion={motionOn && !reducedPreference ? "on" : "off"}>
         <header className="topbar">
           <a className="wordmark" href="#arrival" aria-label="dmn.dev, back to the beginning" onClick={(event) => { event.preventDefault(); goToBeat("arrival"); }}>
-            <span className="wordmark__mark">d<span>.</span></span><span className="wordmark__name">dmn.dev</span>
+            <span className="wordmark__mark" aria-hidden="true">d<span>.</span></span><span className="wordmark__name">dmn.dev</span>
           </a>
           <div className="topbar__right">
             <span className="topbar__status"><span /> {profile.availability.toUpperCase()}</span>
@@ -256,7 +256,7 @@ export default function App() {
               <SectionLabel number={beat.number}>{beat.eyebrow}</SectionLabel>
               <h1 id={`beat-title-${beat.id}`} className="sr-only" aria-live="polite">{beat.headline.replace("\n", " ")}</h1>
               <div className="stage-copy__body">{beat.content}</div>
-              <button className="stage-continue" type="button" onClick={() => goToBeat(nextBeat.id)} aria-label={activeBeat === beats.length - 1 ? "At the end of the journey" : `Continue to ${nextBeat.eyebrow}`} disabled={activeBeat === beats.length - 1}>
+              <button className="stage-continue" type="button" onClick={() => goToBeat(nextBeat.id)} aria-label={activeBeat === beats.length - 1 ? "Journey complete" : `Continue the journey to ${nextBeat.eyebrow}`} disabled={activeBeat === beats.length - 1}>
                 <span>{activeBeat === beats.length - 1 ? "JOURNEY COMPLETE" : "CONTINUE THE JOURNEY"}</span><span aria-hidden="true">↓</span>
               </button>
             </article>
