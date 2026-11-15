@@ -70,11 +70,13 @@ const fragmentShader = `
     float leftFade = aspect < 0.85 ? 1.0 : smoothstep(0.04, 0.18, uv.x) * (1.0 - smoothstep(0.52, 0.74, uv.x));
     float vertical = smoothstep(0.04, 0.15, uv.y) * (1.0 - smoothstep(0.94, 1.0, uv.y));
     vec2 stippleUv = floor(uv * vec2(360.0, 360.0));
-    float stipple = step(hash(stippleUv), mix(0.58, 0.94, 1.0 - dot(portrait.rgb, vec3(0.299, 0.587, 0.114))));
+    float stipple = mix(step(hash(stippleUv), mix(0.58, 0.94, 1.0 - dot(portrait.rgb, vec3(0.299, 0.587, 0.114)))), 1.0, smoothstep(0.55, 0.96, assemble));
     float tone = dot(portrait.rgb, vec3(0.299, 0.587, 0.114));
     float ember = clamp(smoothstep(0.67, 0.97, uv.y) * 0.76 + smoothstep(0.63, 0.93, tone) * 0.24, 0.0, 1.0);
     vec3 ink = mix(vec3(0.36, 0.025, 0.045), vec3(1.0, 0.16, 0.09), clamp(tone * 1.2 + ember * 0.25, 0.0, 1.0));
-    float alpha = portrait.a * reveal * stipple * leftFade * vertical * smoothstep(0.012, 0.19, tone);
+    float silhouette = smoothstep(0.008, 0.065, max(portrait.r, max(portrait.g, portrait.b)));
+    float alpha = portrait.a * reveal * stipple * leftFade * vertical * silhouette;
+    ink = mix(vec3(0.035, 0.008, 0.012), ink, smoothstep(0.015, 0.24, tone));
     gl_FragColor = vec4(ink, alpha);
   }
 `;
