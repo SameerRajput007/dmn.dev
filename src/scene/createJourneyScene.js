@@ -947,13 +947,19 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       planet.updateWorldMatrix(true, true);
       const center = planet.getWorldPosition(new THREE.Vector3()).applyMatrix4(camera.matrixWorldInverse);
       const radius = 2.48 * planet.children[2].getWorldScale(new THREE.Vector3()).x;
-      const projected = center.clone().applyMatrix4(camera.projectionMatrix);
-      const side = projected.x > .25 ? -1 : 1;
-      const angle = Math.atan2(center.x, -center.z) + side * Math.asin(Math.min(.99, radius / Math.hypot(center.x, center.z)));
-      const edge = new THREE.Vector3(Math.tan(angle) * -center.z, center.y, center.z).applyMatrix4(camera.projectionMatrix);
+      // Upper-right limb in camera space, independent of planet screen position.
+      const distance = center.length();
+      const axis = center.clone().normalize();
+      const diagonal = new THREE.Vector3(1, 1, 0);
+      diagonal.addScaledVector(axis, -diagonal.dot(axis)).normalize();
+      const r = Math.min(radius, distance * .99);
+      const edge = center.clone()
+        .addScaledVector(axis, -r * r / distance)
+        .addScaledVector(diagonal, r * Math.sqrt(1 - (r / distance) ** 2))
+        .applyMatrix4(camera.projectionMatrix);
       const x = (edge.x * .5 + .5) * 100;
       const y = (-edge.y * .5 + .5) * 100;
-      stage.dataset.exploreSide = side === 1 ? "right" : "left";
+      stage.dataset.exploreSide = "right";
       stage.style.setProperty("--explore-x", x + "%");
       stage.style.setProperty("--explore-y", y + "%");
     }
