@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import WorldScene from "./WorldScene.jsx";
 import "./exploration/exploration.css";
+const HorizonExplorer = lazy(() => import("./exploration/HorizonExplorer.jsx"));
 const PlanetExplorer = lazy(() => import("./exploration/PlanetExplorer.jsx"));
 import GalacticEye from "./components/GalacticEye.jsx";
 import ChapterNav from "./components/ChapterNav.jsx";
@@ -248,6 +249,7 @@ export default function App() {
         <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": (scrollUnits + 1) / 1.25 }}>
           <section className="journey-stage" aria-label="dmn.dev portfolio journey">
             <WorldScene progress={progress} motionOn={motionOn && !reducedPreference && !exploring} />
+            {entered && progress > .89 && progress < .91 && <button ref={exploreButton} className="planet-hotspot" style={{left:"50%",top:"65%",transform:"translateX(-50%)"}} onClick={()=>setExploring("horizon")}>04 / EVENT HORIZON · EXPLORE ↗</button>}
             {entered && ((progress > .10 && progress < .20) || (progress > .425 && progress < .485) || (progress > .57 && progress < .63)) && <button ref={exploreButton} className="planet-hotspot" onClick={()=>setExploring(progress > .57 ? "moonfall" : progress < .20 ? "inkfall" : "aetheris")}>{progress > .57 ? "03 / MOONFALL" : progress < .20 ? "01 / INKFALL" : "02 / AETHERIS"} · EXPLORE WORLD ↗</button>}
             <div className="scene-vignette" aria-hidden="true" />
             <article className="stage-copy" key={beat.id} data-beat-id={beat.id} aria-labelledby={`beat-title-${beat.id}`}>
@@ -271,7 +273,7 @@ export default function App() {
         <div className="scene-status" aria-hidden="true"><span className="scene-status__light" /> WORLD SYSTEMS ONLINE <span className="scene-status__separator">/</span> {chapters[activeChapter].eyebrow.toUpperCase()}</div>
       </div>
       </div>
-      {exploring && <Suspense fallback={<section className="planet-explorer" role="dialog" aria-label="Loading planet"><header>ENTERING {exploring.toUpperCase()}… <button onClick={()=>setExploring(false)}>RETURN TO ORBIT</button></header></section>}><PlanetExplorer planet={exploring} motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} /></Suspense>}
+      {exploring && <Suspense fallback={<section className="planet-explorer" role="dialog" aria-label="Loading planet"><header>ENTERING {exploring.toUpperCase()}… <button onClick={()=>setExploring(false)}>RETURN TO ORBIT</button></header></section>}>{exploring === "horizon" ? <HorizonExplorer motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} /> : <PlanetExplorer planet={exploring} motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} />}</Suspense>}
     </>
   );
 }
