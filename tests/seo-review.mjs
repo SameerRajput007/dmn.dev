@@ -15,6 +15,18 @@ try {
  assert.ok(data['@graph'].some(x=>x['@type']==='WebSite'&&x.name==='dmn.dev'));
  assert.equal(await page.locator('a[href="/resume/"]').count(),1);
  assert.equal((await page.request.get(new URL('/resume/',url).href)).status(),200);
+ const person=data['@graph'].find(x=>x['@type']==='Person');
+ const website=data['@graph'].find(x=>x['@type']==='WebSite');
+ assert.equal(website.author['@id'],person['@id']);
+ assert.equal(website.hasPart.length,projects.length);
+ for(const project of projects){
+  const entity=data['@graph'].find(x=>x['@type']==='CreativeWork'&&x.name===project.title);
+  assert.ok(entity,project.title);
+  assert.equal(entity.description,project.description);
+  assert.equal(entity.creator['@id'],person['@id']);
+  assert.ok(website.hasPart.some(part=>part['@id']===entity['@id']));
+ }
+ console.log('GEO verified: all project entities, author references and website relationships');
  if(process.env.SITE_URL){
   const home=new URL('/',process.env.SITE_URL).href;
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),home);
