@@ -943,10 +943,17 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     const stage = canvas.closest(".journey-stage");
     if (stage && p > .425 && p < .485) {
       camera.updateMatrixWorld(true);
-      const point = worlds[1].group.getWorldPosition(new THREE.Vector3());
-      point.project(camera);
-      const x = Math.max(8, Math.min(85, (point.x * .5 + .5) * 100));
-      const y = Math.max(12, Math.min(83, (-point.y * .5 + .5) * 100));
+      const planet = worlds[1].group;
+      planet.updateWorldMatrix(true, true);
+      const center = planet.getWorldPosition(new THREE.Vector3()).applyMatrix4(camera.matrixWorldInverse);
+      const radius = 2.48 * planet.children[2].getWorldScale(new THREE.Vector3()).x;
+      const projected = center.clone().applyMatrix4(camera.projectionMatrix);
+      const side = projected.x > .25 ? -1 : 1;
+      const angle = Math.atan2(center.x, -center.z) + side * Math.asin(Math.min(.99, radius / Math.hypot(center.x, center.z)));
+      const edge = new THREE.Vector3(Math.tan(angle) * -center.z, center.y, center.z).applyMatrix4(camera.projectionMatrix);
+      const x = (edge.x * .5 + .5) * 100;
+      const y = (-edge.y * .5 + .5) * 100;
+      stage.dataset.exploreSide = side === 1 ? "right" : "left";
       stage.style.setProperty("--explore-x", x + "%");
       stage.style.setProperty("--explore-y", y + "%");
     }
