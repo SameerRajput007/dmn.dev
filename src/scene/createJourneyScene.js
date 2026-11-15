@@ -970,10 +970,11 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       planet.updateWorldMatrix(true, true);
       const center = planet.getWorldPosition(new THREE.Vector3()).applyMatrix4(camera.matrixWorldInverse);
       const radius = equinox ? 2.49 * worlds[4].spec.size : arcadia ? 2.48 * worlds[3].spec.size : moonfall ? 2.47 * worlds[2].spec.size : inkfall ? 2.35 * worlds[0].spec.size : 2.48 * planet.children[2].getWorldScale(new THREE.Vector3()).x;
-      // Equinox uses the upper-left limb; other planets retain the upper-right limb.
+      // Inkfall and Equinox use the upper-left limb to avoid overlapping content.
+      const exploreLeft = inkfall || equinox;
       const distance = center.length();
       const axis = center.clone().normalize();
-      const diagonal = new THREE.Vector3(equinox ? -1 : 1, 1, 0);
+      const diagonal = new THREE.Vector3(exploreLeft ? -1 : 1, 1, 0);
       diagonal.addScaledVector(axis, -diagonal.dot(axis)).normalize();
       const r = Math.min(radius, distance * .99);
       const edge = center.clone()
@@ -982,7 +983,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
         .applyMatrix4(camera.projectionMatrix);
       const x = (edge.x * .5 + .5) * 100;
       const y = (-edge.y * .5 + .5) * 100;
-      stage.dataset.exploreSide = equinox ? "left" : "right";
+      stage.dataset.exploreSide = exploreLeft ? "left" : "right";
       stage.style.setProperty("--explore-x", x + "%");
       stage.style.setProperty("--explore-y", y + "%");
     }
