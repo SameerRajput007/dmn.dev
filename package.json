@@ -11,7 +11,8 @@
     "test": "node --test tests/*.test.js",
     "test:browser": "node tests/browser-review.mjs",
     "predev": "node scripts/prepare-astronaut.mjs",
-    "prebuild": "node scripts/prepare-astronaut.mjs"
+    "prebuild": "node scripts/prepare-astronaut.mjs",
+    "postbuild": "node scripts/prepare-seo.mjs"
   },
   "dependencies": {
     "react": "^19.2.8",
