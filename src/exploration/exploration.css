@@ -5,3 +5,11 @@
 .planet-hotspot:hover,.planet-hotspot:focus-visible{background:#ff754d18;box-shadow:0 0 24px #ff754d55;outline:1px solid #ff754d;outline-offset:5px}
 @keyframes exploreAppear{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.planet-hotspot{animation:none}}
+
+/* Limb callout: the circle touches the atmosphere, not the planet center. */
+.planet-hotspot{width:clamp(30px,4vw,48px);transform:translate(0,-50%)}
+.planet-hotspot::before{left:85%;top:15%;width:clamp(24px,4vw,56px);transform:rotate(-40deg)}
+.planet-hotspot::after{left:calc(85% + clamp(20px,3.1vw,45px));top:calc(15% - clamp(20px,2.6vw,37px))}
+[data-explore-side="left"] .planet-hotspot{transform:translate(-100%,-50%)}
+[data-explore-side="left"] .planet-hotspot::before{left:15%;transform:rotate(-140deg)}
+[data-explore-side="left"] .planet-hotspot::after{left:auto;right:calc(85% + clamp(20px,3.1vw,45px))}
