@@ -15,5 +15,24 @@ try {
  assert.ok(data['@graph'].some(x=>x['@type']==='WebSite'&&x.name==='dmn.dev'));
  assert.equal(await page.locator('a[href="/resume/"]').count(),1);
  assert.equal((await page.request.get(new URL('/resume/',url).href)).status(),200);
+ if(process.env.SITE_URL){
+  const home=new URL('/',process.env.SITE_URL).href;
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),home);
+  assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'),home);
+  for(const selector of ['meta[property="og:image"]','meta[name="twitter:image"]'])assert.equal(await page.locator(selector).getAttribute('content'),home+'images/social-preview.jpg');
+  const image=await page.request.get(new URL('/images/social-preview.jpg',url).href);
+  assert.equal(image.status(),200);
+  assert.match(image.headers()['content-type'],/^image\//);
+  const sitemap=await page.request.get(new URL('/sitemap.xml',url).href);
+  assert.equal(sitemap.status(),200);
+  const xml=await sitemap.text();
+  for(const address of [home,home+'resume/'])assert.ok(xml.includes('<loc>'+address+'</loc>'));
+  const robots=await page.request.get(new URL('/robots.txt',url).href);
+  assert.ok((await robots.text()).includes('Sitemap: '+home+'sitemap.xml'));
+  await page.goto(new URL('/resume/',url).href);
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),home+'resume/');
+  assert.ok(data['@graph'].some(x=>x['@type']==='WebSite'&&x.url===home));
+  console.log('Advanced SEO verified: canonical URLs, social image, sitemap, robots and structured data');
+ }
  console.log('SEO verified: JavaScript-free portfolio, projects, skills, structured data and resume response');
 } finally {await browser.close();}
