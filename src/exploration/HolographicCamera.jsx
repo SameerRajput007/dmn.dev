@@ -3,6 +3,18 @@ import * as THREE from "three";
 
 const cloudCache=new Map();
 const CACHE_LIMIT=8;
+const CACHE_BYTES=96*1024*1024;
+const cloudBytes=data=>data.position.byteLength+data.color.byteLength+data.kind.byteLength;
+function cacheCloud(key,data){
+ cloudCache.delete(key);
+ if(cloudBytes(data)>CACHE_BYTES)return;
+ cloudCache.set(key,data);
+ let bytes=0;for(const value of cloudCache.values())bytes+=cloudBytes(value);
+ while(cloudCache.size>CACHE_LIMIT||bytes>CACHE_BYTES){
+  const oldest=cloudCache.keys().next().value;
+  bytes-=cloudBytes(cloudCache.get(oldest));cloudCache.delete(oldest);
+ }
+}
 export default function HolographicCamera({planet="aetheris",area,sector,camera,motionOn,preview=false,overview=false}){
  const host=useRef(null);
  useEffect(()=>{
@@ -33,6 +45,7 @@ export default function HolographicCamera({planet="aetheris",area,sector,camera,
  const ground=(x,z)=>{const d=Math.hypot(x,z),f=p.form,h=p.hill;switch(f){case "coast":return Math.max(-5,(x-river(z))*.4)+h*.7*Math.max(0,Math.sin(z*.055))*Math.min(1,Math.max(0,(x-river(z))/15));case "crater":return h*Math.exp(-((d-48)**2)/130)-9*Math.exp(-d*d/900)+3*Math.sin(x*.18)*Math.cos(z*.16);case "dunes":return h*(.5+.5*Math.sin(x*.085+Math.sin(z*.045)*2)) +2*Math.sin(z*.17);case "canyon":return h*Math.min(1,Math.abs(x-river(z))/18)**.45+4*Math.sin(z*.12);case "ice":return h*(.35+.3*Math.sin(x*.06)+.25*Math.cos(z*.07))+3*Math.abs(Math.sin(x*.22+z*.1));case "lava":return h*(.4+.4*Math.sin(x*.07)*Math.cos(z*.06))+4*Math.sin(x*.3+z*.22);case "divide":return originalGround(x,z)+6*Math.tanh(x*.1);case "sea":case "lagoon":return Math.max(-4,(d-p.water)*.22)+3*Math.sin(x*.13)*Math.cos(z*.1);default:return originalGround(x,z);}};
  const cacheKey=[planet,area,preview,planet==="inkfall"&&area===0?sector*2+camera:-1].join(":");
  const cached=cloudCache.get(cacheKey);
+ if(cached){cloudCache.delete(cacheKey);cloudCache.set(cacheKey,cached);}
  const pos=[],colors=[],types=[];let sampleIndex=0;
  const color=new THREE.Color(),base=new THREE.Color(p.rock),high=new THREE.Color(0xe4fff4);
  function point(x,y,z,t,c){if(preview&&sampleIndex++%6!==0)return;pos.push(x,y,z);color.setHex(c);const shade=.66+.34*Math.sin(x*.31+z*.23+y*.6)**2;colors.push(color.r*shade,color.g*shade,color.b*shade);types.push(t);}
@@ -101,7 +114,7 @@ export default function HolographicCamera({planet="aetheris",area,sector,camera,
  }
  }
  const data=cached||{position:new Float32Array(pos),color:new Float32Array(colors),kind:new Float32Array(types)};
- if(!cached){cloudCache.set(cacheKey,data);while(cloudCache.size>CACHE_LIMIT)cloudCache.delete(cloudCache.keys().next().value);}
+ if(!cached)cacheCloud(cacheKey,data);
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(data.position,3));geo.setAttribute("color",new THREE.BufferAttribute(data.color,3));geo.setAttribute("kind",new THREE.BufferAttribute(data.kind,1));
  const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:true,blending:THREE.NormalBlending,vertexColors:true,uniforms:{time:{value:0},pixel:{value:renderer.getPixelRatio()}},vertexShader:`attribute float kind;uniform float time;uniform float pixel;varying vec3 tint;varying float glow;void main(){vec3 p=position;if(kind==7.){float q=p.x*.25+sin(p.z*.045)*1.4-time*2.;float w=pow(max(0.,sin(q)),5.);p.y+=w*3.4+sin(p.x*.11+p.z*.08-time)*.65;glow=w;}if(kind==8.){p.x+=sin(time*.12+p.z*.025)*12.;p.y+=sin(time*.3+p.x*.03)*.8;}if(kind==4.){float q=p.x*.25+sin(p.z*.045)*1.4-time*2.;float w=pow(max(0.,sin(q)),5.);p.y+=w*3.4+sin(p.x*.11+p.z*.08-time)*.65;p.x+=w*1.4;tint=mix(color,vec3(.95),smoothstep(.45,.95,w));}if(kind==5.){float a=time*(.18+.6/(1.+p.y*.08));p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;}if(kind==6.)p.x+=sin(time*.15+p.z*.02)*8.;if(kind==1.)p.y+=sin(p.z*.6-time*2.)*.22;if(kind==2.)p.x+=sin(time+p.y*.2)*.24;if(kind==3.)p.y-=fract(time*.45+position.x*.73)*2.;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(145./max(1.,-mv.z),1.35,4.5)*pixel;if(kind!=4.)tint=color;glow=(kind==7.?smoothstep(.35,.85,pow(max(0.,sin(position.x*.25+sin(position.z*.045)*1.4-time*2.)),5.)):kind==8.?.12:kind==6.?.35:1.)*(.85+.15*exp(-(16.*sin(length(p.xz)*.045-time*.7)*sin(length(p.xz)*.045-time*.7))));}`,fragmentShader:`varying vec3 tint;varying float glow;void main(){float d=length(gl_PointCoord-.5);if(d>.48)discard;gl_FragColor=vec4(tint,(1.-smoothstep(.1,.5,d))*glow*.95);}`});
  scene.add(new THREE.Points(geo,mat));
@@ -116,7 +129,7 @@ export default function HolographicCamera({planet="aetheris",area,sector,camera,
  const resize=()=>{renderer.setSize(el.clientWidth,Math.max(1,el.clientHeight));cam.aspect=el.clientWidth/Math.max(1,el.clientHeight);cam.updateProjectionMatrix();};const ro=new ResizeObserver(resize);ro.observe(el);resize();
  let drag=null,frame;const down=e=>{drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId);};const move=e=>{if(!drag)return;cam.rotation.y-=(e.clientX-drag[0])*.004;cam.rotation.x=THREE.MathUtils.clamp(cam.rotation.x-(e.clientY-drag[1])*.004,-1.56,1.56);drag=[e.clientX,e.clientY];};const up=()=>{drag=null;};const wheel=e=>{e.preventDefault();cam.fov=THREE.MathUtils.clamp(cam.fov+e.deltaY*.04,35,105);cam.updateProjectionMatrix();};const key=e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();cam.rotation.y+=(e.key==="ArrowLeft"?.12:e.key==="ArrowRight"?-.12:0);cam.rotation.x=THREE.MathUtils.clamp(cam.rotation.x+(e.key==="ArrowUp"?.12:e.key==="ArrowDown"?-.12:0),-1.56,1.56);};
  el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("wheel",wheel,{passive:false});el.addEventListener("keydown",key);
- let lastDraw=-Infinity;const start=performance.now();const total=data.kind.length;if(!preview)geo.setDrawRange(0,Math.min(total,180000));const tick=now=>{mat.uniforms.time.value=motionOn?(now-start)/1000:0;if(!preview)geo.setDrawRange(0,Math.min(total,Math.floor(180000+(now-start)*1500)));if(!preview||now-lastDraw>150){renderer.render(scene,cam);lastDraw=now;}frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);
+ let lastDraw=-Infinity;let lastView="";const start=performance.now();const total=data.kind.length;if(!preview)geo.setDrawRange(0,Math.min(total,180000));const tick=now=>{mat.uniforms.time.value=motionOn?(now-start)/1000:0;if(!preview)geo.setDrawRange(0,Math.min(total,Math.floor(180000+(now-start)*1500)));const view=[cam.rotation.x,cam.rotation.y,cam.fov,el.clientWidth,el.clientHeight,geo.drawRange.count].join(":");if(!document.hidden&&(!preview||now-lastDraw>150)&&(motionOn||view!==lastView)){renderer.render(scene,cam);lastDraw=now;lastView=view;}frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);
  return()=>{cancelAnimationFrame(frame);ro.disconnect();el.removeEventListener("pointerdown",down);el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);el.removeEventListener("wheel",wheel);el.removeEventListener("keydown",key);geo.dispose();mat.dispose();grid.geometry.dispose();grid.material.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();};
  },[planet,area,sector,camera,motionOn,preview,overview]);
  return <div className={preview?"cc-holo-preview":"cc-panorama"} ref={host} tabIndex={preview?-1:0} aria-label="Interactive holographic landscape. Drag or use arrow keys to look around." style={preview?{width:"100%",height:"100%",position:"absolute",inset:0,pointerEvents:"none"}:{touchAction:"none",cursor:"grab",position:"relative",minHeight:240}}/>;
