@@ -75,5 +75,5 @@ export default function HolographicCamera({planet="aetheris",area,sector,camera,
  else cancelRequest=requestCloud(cacheKey,options,ready,fail);
  return()=>{disposed=true;cancelRequest?.();cleanupScene?.();renderer?.dispose();renderer?.forceContextLoss();renderer?.domElement.remove();delete el.dataset.cloudError;};
  },[planet,area,sector,camera,motionOn,preview,overview]);
- return <div className={preview?"cc-holo-preview":"cc-panorama"} ref={host} tabIndex={preview?-1:0} aria-label="Interactive holographic landscape. Drag or use arrow keys to look around." style={preview?{width:"100%",height:"100%",position:"absolute",inset:0,pointerEvents:"none"}:{touchAction:"none",cursor:"grab",position:"relative",minHeight:240}}/>;
+ return <div className={preview?"cc-holo-preview":"cc-panorama"} ref={host} tabIndex={preview?undefined:0} role={preview?undefined:"group"} aria-hidden={preview?true:undefined} aria-label={preview?undefined:"Interactive holographic landscape. Drag or use arrow keys to look around."} style={preview?{width:"100%",height:"100%",position:"absolute",inset:0,pointerEvents:"none"}:{touchAction:"none",cursor:"grab",position:"relative",minHeight:240}}/>;
 }
