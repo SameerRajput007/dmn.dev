@@ -16,3 +16,7 @@
 
 /* Upper-right limb: circle touches at its lower-left edge. */
 [data-explore-side="right"] .planet-hotspot{transform:translate(-14.65%,-85.35%)}
+
+/* Event Horizon follows the rendered Saturn, never the raw scroll position. */
+.horizon-hotspot{visibility:hidden;pointer-events:none}
+[data-horizon-visible="true"] .horizon-hotspot{visibility:visible;pointer-events:auto}
