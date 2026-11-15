@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import * as THREE from "three";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {Sky} from "three/addons/objects/Sky.js";
 import "./exploration.css";
 
 export default function PlanetExplorer({onClose,motionOn}){
@@ -10,10 +11,13 @@ export default function PlanetExplorer({onClose,motionOn}){
  useEffect(()=>{
   const el=host.current;let renderer;
   try{renderer=new THREE.WebGLRenderer({antialias:true});}catch{setStatus("WebGL unavailable");return;}
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+  let pixelRatio=Math.min(devicePixelRatio,1);renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
   el.appendChild(renderer.domElement);
-  const scene=new THREE.Scene();scene.background=new THREE.Color(0x9abac5);scene.fog=new THREE.FogExp2(0x9abac5,.008);
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x9abac5);scene.fog=new THREE.FogExp2(0x9abac5,.012);
+  const sky=new Sky();sky.scale.setScalar(850);scene.add(sky);const u=sky.material.uniforms;u.turbidity.value=5;u.rayleigh.value=2.2;u.mieCoefficient.value=.006;u.mieDirectionalG.value=.78;u.sunPosition.value.set(-.5,.65,.35);
+  const horizon=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),new THREE.MeshStandardMaterial({color:0x294d39,roughness:1}));horizon.rotation.x=-Math.PI/2;horizon.position.y=-12;scene.add(horizon);
+  const ridgeGeo=new THREE.ConeGeometry(1,1,7);const ridgeMat=new THREE.MeshStandardMaterial({color:0x476d62,roughness:1});const ridges=new THREE.InstancedMesh(ridgeGeo,ridgeMat,64);const dummy=new THREE.Object3D();for(let i=0;i<64;i++){const a=i*2.399963;const radius=150+(i%7)*22;const h=35+Math.sin(i*4.13)*18;dummy.position.set(Math.cos(a)*radius,h*.5-12,Math.sin(a)*radius);dummy.scale.set(25+(i%5)*9,h,25+(i%4)*8);dummy.rotation.y=a;dummy.updateMatrix();ridges.setMatrixAt(i,dummy.matrix);}scene.add(ridges);
   const camera=new THREE.PerspectiveCamera(70,1,.08,1000);camera.rotation.order="YXZ";camera.position.set(1,2.4,15);
   scene.add(new THREE.HemisphereLight(0xd5efff,0x526348,2));
   const sun=new THREE.DirectionalLight(0xffe5b9,2.5);sun.position.set(-30,65,20);scene.add(sun);
@@ -23,6 +27,7 @@ export default function PlanetExplorer({onClose,motionOn}){
   new GLTFLoader().load(import.meta.env.BASE_URL+"worlds/aetheris.glb",g=>{
    if(disposed){release(g.scene);return;}
    world=g.scene;scene.add(world);bounds.setFromObject(world);
+   world.traverse(o=>{if(o.isMesh){for(const m of (Array.isArray(o.material)?o.material:[o.material])){if(!m)continue;if(m.map&&m.transparent&&m.opacity===1){m.alphaTest=Math.max(m.alphaTest,.35);m.transparent=false;m.depthWrite=true;m.needsUpdate=true;}}}});
    const spawn=world.getObjectByName("AetherisSpawn");
    if(spawn){spawn.getWorldPosition(camera.position);const d=new THREE.Vector3(0,0,-1).applyQuaternion(spawn.getWorldQuaternion(new THREE.Quaternion()));yaw=Math.atan2(-d.x,-d.z);pitch=Math.asin(THREE.MathUtils.clamp(d.y,-1,1));}
    mixer=new THREE.AnimationMixer(world);for(const clip of g.animations)mixer.clipAction(clip).play();
@@ -37,7 +42,8 @@ export default function PlanetExplorer({onClose,motionOn}){
   canvas.addEventListener("pointerdown",pd);canvas.addEventListener("pointermove",pm);canvas.addEventListener("pointerup",pu);canvas.addEventListener("pointercancel",pu);
   window.addEventListener("keydown",down);window.addEventListener("keyup",up);window.addEventListener("blur",blur);
   const resize=()=>{renderer.setSize(el.clientWidth,el.clientHeight);camera.aspect=el.clientWidth/Math.max(1,el.clientHeight);camera.updateProjectionMatrix();};resize();window.addEventListener("resize",resize);
-  function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;camera.rotation.set(pitch,yaw,0);camera.getWorldDirection(forward);right.crossVectors(forward,camera.up).normalize();const speed=dt*7;
+  let avg=16.7,frames=0;
+  function tick(now){const realDt=Math.min(.15,(now-last)/1000);const dt=Math.min(.05,realDt);last=now;avg=avg*.96+realDt*1000*.04;if(++frames%90===0&&avg>28&&pixelRatio>.65){pixelRatio=Math.max(.65,pixelRatio-.1);renderer.setPixelRatio(pixelRatio);resize();}camera.rotation.set(pitch,yaw,0);camera.getWorldDirection(forward);right.crossVectors(forward,camera.up).normalize();const speed=dt*7;
    if(keys.has("KeyW")||keys.has("ArrowUp"))camera.position.addScaledVector(forward,speed);
    if(keys.has("KeyS")||keys.has("ArrowDown"))camera.position.addScaledVector(forward,-speed);
    if(keys.has("KeyD")||keys.has("ArrowRight"))camera.position.addScaledVector(right,speed);
@@ -45,10 +51,10 @@ export default function PlanetExplorer({onClose,motionOn}){
    if(keys.has("Space"))camera.position.y+=speed;
    if(keys.has("ShiftLeft")||keys.has("ShiftRight"))camera.position.y-=speed;
    if(world){camera.position.x=THREE.MathUtils.clamp(camera.position.x,bounds.min.x-10,bounds.max.x+10);camera.position.z=THREE.MathUtils.clamp(camera.position.z,bounds.min.z-10,bounds.max.z+10);camera.position.y=THREE.MathUtils.clamp(camera.position.y,bounds.min.y+.5,bounds.max.y+30);}
-   if(motionOn)mixer?.update(dt);renderer.render(scene,camera);frame=requestAnimationFrame(tick);
+   if(motionOn)mixer?.update(realDt);sky.position.copy(camera.position);renderer.render(scene,camera);frame=requestAnimationFrame(tick);
   }
   frame=requestAnimationFrame(tick);exit.current?.focus();
-  return()=>{disposed=true;cancelAnimationFrame(frame);window.removeEventListener("resize",resize);window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",blur);mixer?.stopAllAction();if(world)release(world);renderer.dispose();canvas.remove();};
+  return()=>{disposed=true;cancelAnimationFrame(frame);window.removeEventListener("resize",resize);window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",blur);mixer?.stopAllAction();release(scene);renderer.dispose();canvas.remove();};
  },[motionOn]);
  return <section className="planet-explorer" role="dialog" aria-modal="true" aria-label="Aetheris exploration"><div ref={host} className="planet-explorer__canvas"/><header><div><small>02 / SURFACE EXPLORATION</small><h2>AETHERIS</h2></div><button ref={exit} onClick={onClose}>RETURN TO ORBIT ↗</button></header>{status&&<p role="status" style={{position:"absolute",top:"45%",left:"10%",right:"10%",textAlign:"center",color:"white",background:"#10252c",padding:"1rem"}}>{status}</p>}<footer>DRAG TO LOOK · WASD TO FLY · SPACE / SHIFT TO ASCEND / DESCEND · ESC TO EXIT</footer></section>;
 }
