@@ -941,6 +941,25 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     if (mixer && avatarAction) mixer.update(delta);
     // Project the Aetheris encounter into the HTML overlay each frame.
     const stage = canvas.closest(".journey-stage");
+    if (stage) {
+      const saturn = destinations.saturn;
+      const alpha = saturn.material.uniforms.alpha.value / .82;
+      stage.style.setProperty("--horizon-alpha", String(alpha));
+      stage.dataset.horizonVisible = alpha > .03 && saturn.visible ? "true" : "false";
+      if (saturn.visible) {
+        camera.updateMatrixWorld(true);
+        saturn.updateWorldMatrix(true, false);
+        const center = saturn.getWorldPosition(new THREE.Vector3()).applyMatrix4(camera.matrixWorldInverse);
+        const distance = center.length();
+        const axis = center.clone().normalize();
+        const diagonal = new THREE.Vector3(1, 1, 0);
+        diagonal.addScaledVector(axis, -diagonal.dot(axis)).normalize();
+        const radius = Math.min(saturn.getWorldScale(new THREE.Vector3()).x, distance * .99);
+        const edge = center.clone().addScaledVector(axis, -radius * radius / distance).addScaledVector(diagonal, radius * Math.sqrt(1 - (radius / distance) ** 2)).applyMatrix4(camera.projectionMatrix);
+        stage.style.setProperty("--horizon-x", ((edge.x * .5 + .5) * 100) + "%");
+        stage.style.setProperty("--horizon-y", ((-edge.y * .5 + .5) * 100) + "%");
+      }
+    }
     if (stage && ((p > .10 && p < .20) || (p > .425 && p < .485) || (p > .57 && p < .63))) {
       camera.updateMatrixWorld(true);
       const inkfall = p < .20;
