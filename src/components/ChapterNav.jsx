@@ -18,7 +18,7 @@ export default function ChapterNav({ chapters, active, progress = 0, positions =
         {chapters.map((chapter, index) => (
           <li key={chapter.id} style={{ "--stop": stops[index] * 100 + "%" }}>
             <a href={`#${chapter.id}`}
-              aria-label={`Chapter ${chapter.number}: ${chapter.name}`}
+              aria-label={`${active === index ? `${index + 1} ` : ""}${chapter.name}`}
               aria-current={active === index ? "step" : undefined}
               className={active === index ? "is-active" : index < active ? "is-passed" : ""}
               onClick={(event) => { event.preventDefault(); onSelect(index); }}>
