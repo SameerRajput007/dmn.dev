@@ -18,3 +18,23 @@
 .cc-sector-selector{display:flex;align-items:center;gap:5px;touch-action:pan-y;user-select:none}.cc-sector-selector>button{flex:none;padding:8px}.cc-sector-window{flex:1;min-width:0;overflow:hidden;cursor:grab}.cc-sector-track{display:flex;transition:transform .42s cubic-bezier(.22,1,.36,1)}.cc-sector-title{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;gap:6px;text-align:center;padding:8px 0}.cc-sector-title strong{font-size:13px;font-weight:400;color:inherit}.cc-fixed-cameras{display:grid;gap:12px}.cc-fixed-cameras .cc-feed{width:100%;display:block}.cc-fixed-cameras .cc-feed video,.cc-fixed-cameras .cc-offline{aspect-ratio:1.65;object-fit:cover;width:100%}
 
 .cc-sector-survey{min-width:0}.cc-sector-survey-head{display:flex;justify-content:space-between;align-items:center;font-size:12px}.cc-sector-survey-head button{padding:5px 9px}.cc-sector-survey-stage{display:flex;align-items:center;justify-content:center;perspective:750px;overflow:hidden;touch-action:pan-y;cursor:grab}.cc-sector-survey-ring{position:relative;transform-style:preserve-3d;will-change:transform}.cc .cc-sector-survey-face{position:absolute;inset:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0!important;backface-visibility:hidden;gap:5px}.cc-sector-survey-face .cc-monitor-image{width:100%;aspect-ratio:1.65;flex:1;min-height:0;overflow:hidden}.cc-sector-survey-face>span{font-size:11px;text-align:center;line-height:1.3}.cc-sector-survey-stage:focus-visible{outline:2px solid currentColor}
+
+/* Fit sector intelligence and both optical feeds within the desktop viewport. */
+@media(min-width:851px){
+.cc{overflow:hidden}
+.cc-header,.cc-footer{flex:none;padding:clamp(8px,1.5vh,16px) 3vw}
+.cc-header h2{margin:4px 0;font-size:clamp(24px,5vh,48px)}
+.cc-body{min-height:0;grid-template-rows:minmax(0,1fr);padding:8px 3vw}
+.cc-core{min-height:0}
+.cc-monitor{align-self:stretch;min-height:0;max-height:none;overflow:visible;padding:8px 0;gap:6px;display:grid;grid-template-rows:auto minmax(0,1fr) minmax(0,2fr)}
+.cc-monitor>.cc-sector-survey{min-height:0;display:flex;flex-direction:column;gap:3px}
+.cc-sector-survey-head{flex:none}
+.cc-monitor .cc-sector-survey-stage{flex:1;min-height:0;height:auto!important}
+.cc-monitor .cc-sector-survey-ring{height:100%!important;max-height:190px}
+.cc-monitor .cc-sector-survey-face .cc-monitor-image{aspect-ratio:auto!important}
+.cc-fixed-cameras{min-height:0;display:grid;grid-template-rows:auto repeat(2,minmax(0,1fr));gap:5px}
+.cc-fixed-cameras .cc-feed{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.cc-fixed-cameras .cc-feed>.cc-monitor-image,.cc-fixed-cameras .cc-feed>video,.cc-fixed-cameras .cc-feed>.cc-offline{flex:1;min-height:0;height:0;aspect-ratio:auto!important;width:100%;object-fit:cover}
+.cc-fixed-cameras .cc-feed>span{flex:none;padding:4px 0;font-size:10px;line-height:1.2}
+.cc-holo-preview canvas{display:block;width:100%;height:100%}
+}
