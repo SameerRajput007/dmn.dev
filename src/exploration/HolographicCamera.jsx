@@ -51,7 +51,20 @@ export default function HolographicCamera({planet="aetheris",area,sector,camera,
  const resize=()=>{renderer.setSize(el.clientWidth,Math.max(1,el.clientHeight));cam.aspect=el.clientWidth/Math.max(1,el.clientHeight);cam.updateProjectionMatrix();};const ro=new ResizeObserver(resize);ro.observe(el);resize();
  let drag=null,frame;const down=e=>{drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId);};const move=e=>{if(!drag)return;cam.rotation.y-=(e.clientX-drag[0])*.004;cam.rotation.x=THREE.MathUtils.clamp(cam.rotation.x-(e.clientY-drag[1])*.004,-1.56,1.56);drag=[e.clientX,e.clientY];};const up=()=>{drag=null;};const wheel=e=>{e.preventDefault();cam.fov=THREE.MathUtils.clamp(cam.fov+e.deltaY*.04,35,105);cam.updateProjectionMatrix();};const key=e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();cam.rotation.y+=(e.key==="ArrowLeft"?.12:e.key==="ArrowRight"?-.12:0);cam.rotation.x=THREE.MathUtils.clamp(cam.rotation.x+(e.key==="ArrowUp"?.12:e.key==="ArrowDown"?-.12:0),-1.56,1.56);};
  el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("wheel",wheel,{passive:false});el.addEventListener("keydown",key);
- let lastDraw=-Infinity;let lastView="";const start=performance.now();const total=data.kind.length;if(!preview)geo.setDrawRange(0,Math.min(total,180000));const tick=now=>{mat.uniforms.time.value=motionOn?(now-start)/1000:0;if(!preview)geo.setDrawRange(0,Math.min(total,Math.floor(180000+(now-start)*1500)));const view=[cam.rotation.x,cam.rotation.y,cam.fov,el.clientWidth,el.clientHeight,geo.drawRange.count].join(":");if(!document.hidden&&(!preview||now-lastDraw>150)&&(motionOn||view!==lastView)){renderer.render(scene,cam);lastDraw=now;lastView=view;}frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);
+ let lastDraw=-Infinity;let lastView="";
+ let previousFrame=0,frameAverage=16.7,samples=0,lastAdjustment=0;
+ const maxPixel=Math.min(window.devicePixelRatio||1,1.25),minPixel=Math.min(maxPixel,.75);
+ function adapt(now){
+  if(preview||!motionOn||document.hidden){previousFrame=0;return;}
+  if(previousFrame){const dt=now-previousFrame;if(dt<100){frameAverage=frameAverage*.95+dt*.05;samples++;}}
+  previousFrame=now;
+  if(samples<60||now-lastAdjustment<2500)return;
+  const current=renderer.getPixelRatio();
+  const next=frameAverage>25?Math.max(minPixel,current-.15):frameAverage<18?Math.min(maxPixel,current+.1):current;
+  if(Math.abs(next-current)>.01){renderer.setPixelRatio(next);resize();mat.uniforms.pixel.value=next;}
+  lastAdjustment=now;samples=0;
+ }
+ const start=performance.now();const total=data.kind.length;if(!preview)geo.setDrawRange(0,Math.min(total,180000));const tick=now=>{adapt(now);mat.uniforms.time.value=motionOn?(now-start)/1000:0;if(!preview)geo.setDrawRange(0,Math.min(total,Math.floor(180000+(now-start)*1500)));const view=[cam.rotation.x,cam.rotation.y,cam.fov,el.clientWidth,el.clientHeight,geo.drawRange.count].join(":");if(!document.hidden&&(!preview||now-lastDraw>150)&&(motionOn||view!==lastView)){renderer.render(scene,cam);lastDraw=now;lastView=view;}frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);
  cleanupScene=()=>{cancelAnimationFrame(frame);ro.disconnect();el.removeEventListener("pointerdown",down);el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",up);el.removeEventListener("wheel",wheel);el.removeEventListener("keydown",key);geo.dispose();mat.dispose();};
  };
  const options={planet,area,sector,camera,preview};
