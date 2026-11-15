@@ -33,6 +33,37 @@ export default function HolographicCamera({planet="aetheris",area,sector,camera,
  const color=new THREE.Color(),base=new THREE.Color(p.rock),high=new THREE.Color(0xe4fff4);
  function point(x,y,z,t,c){if(preview&&sampleIndex++%10!==0)return;pos.push(x,y,z);color.setHex(c);const shade=.66+.34*Math.sin(x*.31+z*.23+y*.6)**2;colors.push(color.r*shade,color.g*shade,color.b*shade);types.push(t);}
  const terrainColor=y=>base.clone().lerp(high,Math.max(0,Math.min(.65,y/65))).getHex();
+ const reference=planet==="inkfall"&&area===0?sector*2+camera:-1;
+ if(reference>=0&&reference<6){
+ const n=preview?180000:1100000;
+ // Reference-specific spatial surfaces; all coordinates are world-space.
+ for(let i=0;i<n;i++){
+ const x=(rnd()-.5)*300,z=(rnd()-.5)*300,u=rnd(),v=rnd();
+ if(reference===0||reference===1){
+ const shore=12+5*Math.sin(z*.035)+2*Math.sin(z*.12);
+ if(reference===1&&x>shore){point(x,.06*(x-shore)+.4*Math.sin(z*.13+x*.22),z,0,0x34383c);}
+ else{point(x,0,z,4,0x63777e);}
+ }else if(reference===2){
+ const h=u*85,a=v*6.283+u*12,rr=(4+60*u**2.6)*(0.8+.2*rnd());
+ if(i%8===0)point(x,-3,z,0,0x50535a);
+ else point(Math.cos(a)*rr,h,Math.sin(a)*rr,5,u>.8?0xf4e8ce:0x777a80);
+ }else if(reference===3){
+ const phase=x*.065+2*Math.sin(z*.025)+.4*Math.sin(z*.11);
+ const y=24*Math.pow(.5+.5*Math.sin(phase),2.5)+7*Math.sin(z*.04+x*.023);
+ point(x,y,z,0,Math.cos(phase)>.1?0xb5b1a8:0x62605d);
+ }else if(reference===4){
+ const peak=(cx,cz,h,w)=>h*Math.max(0,1-Math.hypot((x-cx)/w,(z-cz)/(w*1.5)))**1.4;
+ const y=Math.max(peak(-28,-40,95,62),peak(12,5,68,48),peak(-75,-90,83,52),peak(75,-100,65,65))+4*Math.sin(x*.24)*Math.sin(z*.18);
+ if(i%3===0)point(x,18+12*Math.sin(x*.035+z*.04)+v*9,z,6,0xbec5ca);
+ else point(x,y,z,0,0x858b91);
+ }else{
+ const a=u*6.283,h=v*48,rr=40+5*Math.sin(a*7+h*.17)+3*Math.cos(a*13-h*.23);
+ if(i%3===0)point(x*.25,0,z*.25,4,0x698b9c);
+ else if(i%3===1)point(Math.cos(a)*rr,h,Math.sin(a)*rr,0,0x92999c);
+ else{const rad=Math.sqrt(v)*40;if(rad>10||Math.cos(a)<.5)point(Math.cos(a)*rad,44-15*Math.abs(Math.sin(a*13+rad*.38))**8,Math.sin(a)*rad,0,0xc2c7c9);}
+ }
+ }
+ }else{
  for(let iz=0;iz<820;iz++)for(let ix=0;ix<820;ix++){const x=(ix/819-.5)*220+(rnd()-.5)*.18,z=(iz/819-.5)*220+(rnd()-.5)*.18,y=ground(x,z);if(!wet(x,z))point(x,y,z,0,p.form==="divide"&&x>0?0xb66a48:terrainColor(y));}
  if(p.water>0)for(let i=0;i<230000;i++){const z=(rnd()-.5)*215,x=(rnd()-.5)*215;if(wet(x,z))point(x,-2.6,z,1,p.waterColor); }
  function branch(x,y,z,dx,dy,dz,r,depth){
@@ -47,11 +78,18 @@ export default function HolographicCamera({planet="aetheris",area,sector,camera,
  if(p.form==="vortex"){for(let j=0;j<160000;j++){const v=rnd(),a=rnd()*6.283+v*13,r=8+v*38+rnd()*5;point(Math.cos(a)*r,8+v*65,Math.sin(a)*r,2,p.leaf);}}
  // Four geographically distinct landmarks, one per sector.
  for(let q=0;q<4;q++){const a=q*Math.PI/2,x=Math.sin(a)*45,z=Math.cos(a)*45,y=ground(x,z);for(let j=0;j<35000;j++){const u=rnd()*6.283,v=rnd(),rr=(q===2?12:7)*Math.sqrt(1-v*v);const h=q===3?24:q===2?8:14;point(x+Math.cos(u)*rr*(1+.18*Math.sin(u*9)),y+v*h,z+Math.sin(u)*rr,0,q===3?0xc9efff:p.rock);}}
+ }
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));geo.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));geo.setAttribute("kind",new THREE.Float32BufferAttribute(types,1));
- const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:true,blending:THREE.NormalBlending,vertexColors:true,uniforms:{time:{value:0},pixel:{value:renderer.getPixelRatio()}},vertexShader:`attribute float kind;uniform float time;uniform float pixel;varying vec3 tint;varying float glow;void main(){vec3 p=position;if(kind==1.)p.y+=sin(p.z*.6-time*2.)*.22;if(kind==2.)p.x+=sin(time+p.y*.2)*.24;if(kind==3.)p.y-=fract(time*.45+position.x*.73)*2.;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(145./max(1.,-mv.z),1.35,4.5)*pixel;tint=color;glow=.85+.15*exp(-pow(sin(length(p.xz)*.045-time*.7)*4.,2.));}`,fragmentShader:`varying vec3 tint;varying float glow;void main(){float d=length(gl_PointCoord-.5);if(d>.48)discard;gl_FragColor=vec4(tint,(1.-smoothstep(.1,.5,d))*glow*.95);}`});
+ const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:true,blending:THREE.NormalBlending,vertexColors:true,uniforms:{time:{value:0},pixel:{value:renderer.getPixelRatio()}},vertexShader:`attribute float kind;uniform float time;uniform float pixel;varying vec3 tint;varying float glow;void main(){vec3 p=position;if(kind==4.){float q=p.x*.25+sin(p.z*.045)*1.4-time*2.;float w=pow(max(0.,sin(q)),5.);p.y+=w*3.4+sin(p.x*.11+p.z*.08-time)*.65;p.x+=w*1.4;tint=mix(color,vec3(.95),smoothstep(.45,.95,w));}if(kind==5.){float a=time*(.18+.6/(1.+p.y*.08));p.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*p.xz;}if(kind==6.)p.x+=sin(time*.15+p.z*.02)*8.;if(kind==1.)p.y+=sin(p.z*.6-time*2.)*.22;if(kind==2.)p.x+=sin(time+p.y*.2)*.24;if(kind==3.)p.y-=fract(time*.45+position.x*.73)*2.;vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(145./max(1.,-mv.z),1.35,4.5)*pixel;if(kind!=4.)tint=color;glow=.85+.15*exp(-(16.*sin(length(p.xz)*.045-time*.7)*sin(length(p.xz)*.045-time*.7)));}`,fragmentShader:`varying vec3 tint;varying float glow;void main(){float d=length(gl_PointCoord-.5);if(d>.48)discard;gl_FragColor=vec4(tint,(1.-smoothstep(.1,.5,d))*glow*.95);}`});
  scene.add(new THREE.Points(geo,mat));
  const grid=new THREE.GridHelper(220,44,0x14535c,0x10313a);grid.position.y=-9;
  const angle=sector*Math.PI/2+camera*.36;const radius=overview?100:camera?32:78;const x=Math.sin(angle)*radius,z=Math.cos(angle)*radius;cam.position.set(x,ground(x,z)+(overview?65:camera?4:35),z);const targetAngle=sector*Math.PI/2;const tx=Math.sin(targetAngle)*45,tz=Math.cos(targetAngle)*45;cam.lookAt(tx,ground(tx,tz)+(camera?8:12),tz);
+ if(reference===0){cam.position.set(24,6,0);cam.lookAt(-55,3,0);}
+ if(reference===1){cam.position.set(12,85,12);cam.lookAt(8,0,-5);}
+ if(reference===2){cam.position.set(0,12,115);cam.lookAt(0,43,0);}
+ if(reference===3){cam.position.set(55,42,65);cam.lookAt(-15,15,-30);}
+ if(reference===4){cam.position.set(45,65,95);cam.lookAt(-25,52,-40);}
+ if(reference===5){cam.position.set(0,4,24);cam.lookAt(0,13,-20);}
  const resize=()=>{renderer.setSize(el.clientWidth,Math.max(1,el.clientHeight));cam.aspect=el.clientWidth/Math.max(1,el.clientHeight);cam.updateProjectionMatrix();};const ro=new ResizeObserver(resize);ro.observe(el);resize();
  let drag=null,frame;const down=e=>{drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId);};const move=e=>{if(!drag)return;cam.rotation.y-=(e.clientX-drag[0])*.004;cam.rotation.x=THREE.MathUtils.clamp(cam.rotation.x-(e.clientY-drag[1])*.004,-1.56,1.56);drag=[e.clientX,e.clientY];};const up=()=>{drag=null;};const wheel=e=>{e.preventDefault();cam.fov=THREE.MathUtils.clamp(cam.fov+e.deltaY*.04,35,105);cam.updateProjectionMatrix();};const key=e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();cam.rotation.y+=(e.key==="ArrowLeft"?.12:e.key==="ArrowRight"?-.12:0);cam.rotation.x=THREE.MathUtils.clamp(cam.rotation.x+(e.key==="ArrowUp"?.12:e.key==="ArrowDown"?-.12:0),-1.56,1.56);};
  el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("wheel",wheel,{passive:false});el.addEventListener("keydown",key);
