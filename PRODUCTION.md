@@ -1,0 +1,20 @@
+# Production release gate
+
+Preserve approved UI, portrait, motion choreography and exploration layout. No visual changes without before/after review.
+
+## Required evidence before public launch
+- [ ] Clean npm ci, lint, unit tests and production build on Node 22 (22.12+).
+- [ ] Review npm audit --omit=dev and full dependency audit; resolve or document findings.
+- [ ] Update browser review for current opening and command center; test all five planets, both themes, keyboard, reduced motion, mobile, WebGL loss and navigation.
+- [ ] Capture visual baselines and compare on Chromium, Firefox and WebKit; review actual mobile devices.
+- [ ] WCAG 2.2 AA automated and manual review, including focus, contrast, dialogs and motion.
+- [ ] Measure LCP <=2.5s, INP <=200ms, CLS <=0.1 at 75th percentile once field data exists; use lab tests before launch.
+- [ ] Profile first camera open, repeat open, GPU memory, frame times and context count on M1 and mobile; move expensive generation off main thread and bound caches.
+- [ ] Audit assets, licenses, download sizes, fallback and CDN caching.
+- [ ] Confirm actual production domain and hosting provider; configure HTTPS, redirects, canonical URL, sitemap and absolute social URLs.
+- [ ] Verify crawlable HTML and accurate Person/WebSite structured data; no invented credentials. GEO means clear factual content, not guaranteed AI citations.
+- [ ] Review CSP in report-only mode before enforcement, security headers, secrets, dependency supply chain, privacy and contact flow.
+- [ ] Verify deployment preview, production smoke tests, monitoring, rollback and ownership of DNS.
+- [ ] Record test outputs, unresolved risks and explicit launch approval.
+
+No checklist item is a pass without evidence. The existing email-compose flow is not a server contact service. Do not add analytics or collection without approval.
