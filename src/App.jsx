@@ -248,7 +248,7 @@ export default function App() {
         <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": (scrollUnits + 1) / 1.25 }}>
           <section className="journey-stage" aria-label="dmn.dev portfolio journey">
             <WorldScene progress={progress} motionOn={motionOn && !reducedPreference && !exploring} />
-            {entered && ((progress > .10 && progress < .20) || (progress > .425 && progress < .485)) && <button ref={exploreButton} className="planet-hotspot" onClick={()=>setExploring(progress < .20 ? "inkfall" : "aetheris")}>{progress < .20 ? "01 / INKFALL" : "02 / AETHERIS"} · EXPLORE WORLD ↗</button>}
+            {entered && ((progress > .10 && progress < .20) || (progress > .425 && progress < .485) || (progress > .57 && progress < .63)) && <button ref={exploreButton} className="planet-hotspot" onClick={()=>setExploring(progress > .57 ? "moonfall" : progress < .20 ? "inkfall" : "aetheris")}>{progress > .57 ? "03 / MOONFALL" : progress < .20 ? "01 / INKFALL" : "02 / AETHERIS"} · EXPLORE WORLD ↗</button>}
             <div className="scene-vignette" aria-hidden="true" />
             <article className="stage-copy" key={beat.id} data-beat-id={beat.id} aria-labelledby={`beat-title-${beat.id}`}>
               <SectionLabel number={beat.number}>{beat.eyebrow}</SectionLabel>
