@@ -2,6 +2,8 @@ import {useEffect,useRef} from "react";
 import * as THREE from "three";
 import {landscapeProfile,generateCloud} from "./holographicCloud.js";
 
+import {createCloudScheduler} from "./cloudScheduler.js";
+const requestCloud=createCloudScheduler(()=>new Worker(new URL("./holographicCloud.worker.js",import.meta.url),{type:"module"}),2);
 const cloudCache=new Map();
 const CACHE_LIMIT=8;
 const CACHE_BYTES=96*1024*1024;
@@ -33,7 +35,7 @@ export default function HolographicCamera({planet="aetheris",area,sector,camera,
  const cacheKey=[planet,area,preview,planet==="inkfall"&&area===0?sector*2+camera:-1].join(":");
  const cached=cloudCache.get(cacheKey);
  if(cached){cloudCache.delete(cacheKey);cloudCache.set(cacheKey,cached);}
- let worker=null,disposed=false,cleanupScene=null;
+ let cancelRequest=null,disposed=false,cleanupScene=null;
  const mount=data=>{
  if(disposed)return;
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(data.position,3));geo.setAttribute("color",new THREE.BufferAttribute(data.color,3));geo.setAttribute("kind",new THREE.BufferAttribute(data.kind,1));
@@ -58,15 +60,8 @@ export default function HolographicCamera({planet="aetheris",area,sector,camera,
  const fail=()=>{if(disposed)return;el.dataset.cloudError="true";renderer.domElement.setAttribute("aria-label","Landscape unavailable");};
  if(cached)mount(cached);
  else if(typeof Worker==="undefined"){try{ready(generateCloud(options));}catch{fail();}}
- else{
-  try{
-   worker=new Worker(new URL("./holographicCloud.worker.js",import.meta.url),{type:"module"});
-   worker.onmessage=({data})=>{worker?.terminate();worker=null;if(data.cloud)ready(data.cloud);else fail();};
-   worker.onerror=()=>{worker?.terminate();worker=null;fail();};
-   worker.postMessage(options);
-  }catch{fail();}
- }
- return()=>{disposed=true;worker?.terminate();cleanupScene?.();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();delete el.dataset.cloudError;};
+ else cancelRequest=requestCloud(cacheKey,options,ready,fail);
+ return()=>{disposed=true;cancelRequest?.();cleanupScene?.();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();delete el.dataset.cloudError;};
  },[planet,area,sector,camera,motionOn,preview,overview]);
  return <div className={preview?"cc-holo-preview":"cc-panorama"} ref={host} tabIndex={preview?-1:0} aria-label="Interactive holographic landscape. Drag or use arrow keys to look around." style={preview?{width:"100%",height:"100%",position:"absolute",inset:0,pointerEvents:"none"}:{touchAction:"none",cursor:"grab",position:"relative",minHeight:240}}/>;
 }
