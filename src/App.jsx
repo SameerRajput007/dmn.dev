@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import WorldScene from "./WorldScene.jsx";
 import "./exploration/exploration.css";
 const HorizonExplorer = lazy(() => import("./exploration/HorizonExplorer.jsx"));
-const PlanetExplorer = lazy(() => import("./exploration/PlanetExplorer.jsx"));
+const PlanetExplorer = lazy(() => import("./exploration/CommandCenter.jsx"));
 import GalacticEye from "./components/GalacticEye.jsx";
 import ChapterNav from "./components/ChapterNav.jsx";
 import SectionLabel from "./components/SectionLabel.jsx";
