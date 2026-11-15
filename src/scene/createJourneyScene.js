@@ -74,10 +74,23 @@ const fragmentShader = `
     float tone = dot(portrait.rgb, vec3(0.299, 0.587, 0.114));
     float ember = clamp(smoothstep(0.67, 0.97, uv.y) * 0.76 + smoothstep(0.63, 0.93, tone) * 0.24, 0.0, 1.0);
     vec3 ink = mix(vec3(0.36, 0.025, 0.045), vec3(1.0, 0.16, 0.09), clamp(tone * 1.2 + ember * 0.25, 0.0, 1.0));
-    float silhouette = smoothstep(0.008, 0.065, max(portrait.r, max(portrait.g, portrait.b)));
-    float alpha = portrait.a * reveal * stipple * leftFade * vertical * silhouette;
-    ink = mix(vec3(0.035, 0.008, 0.012), ink, smoothstep(0.015, 0.24, tone));
-    gl_FragColor = vec4(ink, alpha);
+    // A subject silhouette, independent of luminance: black glasses and hair remain opaque.
+    vec2 q = frontUv + drift;
+    float y = q.y;
+    float halfWidth = 0.0;
+    if(y < 0.38) halfWidth = mix(0.53, 0.46, smoothstep(0.30,0.38,y));
+    else if(y < 0.49) halfWidth = mix(0.46,0.19,smoothstep(0.38,0.49,y));
+    else if(y < 0.57) halfWidth = mix(0.19,0.23,smoothstep(0.49,0.57,y));
+    else if(y < 0.78) halfWidth = mix(0.23,0.28,smoothstep(0.57,0.78,y));
+    else halfWidth = 0.28 * sqrt(max(0.0,1.0-pow((y-0.78)/0.125,2.0)));
+    float matte = (1.0-smoothstep(halfWidth-0.012,halfWidth+0.012,abs(q.x-0.52))) * (1.0-smoothstep(0.895,0.91,y));
+    float assembled = smoothstep(0.55,0.94,assemble);
+    float silhouette = mix(smoothstep(0.025,0.20,tone),matte,assembled);
+    float alpha = portrait.a * mix(reveal*stipple,1.0,assembled) * leftFade * vertical * silhouette;
+    // Texture is linear sRGB; restore display color rather than crushing shadows.
+    vec3 photoColor = pow(max(portrait.rgb,vec3(0.0)),vec3(0.4545));
+    vec3 finalColor = clamp(photoColor * vec3(1.18,1.03,1.03),0.0,1.0);
+    gl_FragColor = vec4(mix(ink,finalColor,assembled),alpha);
   }
 `;
 
