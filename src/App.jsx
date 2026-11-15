@@ -230,7 +230,7 @@ export default function App() {
       <a className="skip-link" href="#arrival">Skip to content</a>
       <div className="site-shell" data-motion={motionOn && !reducedPreference ? "on" : "off"}>
         <header className="topbar">
-          <a className="wordmark" href="#arrival" aria-label="dmn.dev, back to the beginning" onClick={(event) => { event.preventDefault(); goToBeat("arrival"); }}>
+          <a className="wordmark" href="#arrival" aria-label="d. dmn.dev, back to the beginning" onClick={(event) => { event.preventDefault(); goToBeat("arrival"); }}>
             <span className="wordmark__mark" aria-hidden="true">d<span>.</span></span><span className="wordmark__name">dmn.dev</span>
           </a>
           <div className="topbar__right">
