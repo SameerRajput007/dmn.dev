@@ -230,10 +230,7 @@ export function createSpaceDestinations(compact = false) {
     hole.visible=h>0;
     hole.position.set(0,0,-15);
     accretion.material.opacity=h*0.8;
-    shadow.visible=h>0;
-    shadow.material.color.setHex(0x020204);
-    accretion.rotation.y=reduced?0:clock*.22;
-    hole.scale.setScalar(aspect<1?.75:1.15);
+    shadow.visible=false;
     group.position.x=0;
   };
   return {group,update};
