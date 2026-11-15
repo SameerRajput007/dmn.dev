@@ -163,3 +163,7 @@ After the current animated 360-degree camera footage task:
 - [ ] Verify visual approval, lint, tests, build and browser performance before marking complete.
 
 Current priority remains Inkfall / Obsidian Coast animated spherical camera footage. Colab Blender 4.0.2 CUDA T4 test rendered a 1024x512 panorama successfully; production landscape and animation remain pending.
+
+## Production release gate
+
+- [ ] Complete and record evidence for every applicable gate in [PRODUCTION.md](PRODUCTION.md) before public launch. Preserve the approved visual design.
