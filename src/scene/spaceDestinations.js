@@ -233,5 +233,5 @@ export function createSpaceDestinations(compact = false) {
     shadow.visible=false;
     group.position.x=0;
   };
-  return {group,update};
+  return {group,update,saturn};
 }
