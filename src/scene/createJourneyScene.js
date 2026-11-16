@@ -568,14 +568,14 @@ export function createParticleAstronaut(compact) {
   }};
 }
 
-export function createJourneyScene(canvas, onAssetError = () => {}) {
+export function createJourneyScene(canvas, onAssetError = () => {}, { mobile = false } = {}) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
     antialias: false,
     powerPreference: "low-power",
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 720 ? 1.25 : 1.6));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1 : window.innerWidth < 720 ? 1.25 : 1.6));
   renderer.setClearColor(0x030406, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -903,6 +903,18 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
       camera.updateMatrixWorld(true);
     }
 
+    if (mobile) {
+      const windows = [[.09,.20],[.42,.49],[.57,.63],[.77,.83],[.83,.89]];
+      const index = windows.findIndex(([a,b]) => p > a && p < b);
+      if (index >= 0) {
+        const [a,b] = windows[index];
+        const weight = smoothWindow(p,a,b,.018);
+        const target = worlds[index].group.position;
+        const forward = camera.getWorldDirection(new THREE.Vector3());
+        const direction = target.clone().sub(camera.position).normalize();
+        camera.lookAt(camera.position.clone().add(forward.lerp(direction,weight).normalize()));
+      }
+    }
     const compact = camera.aspect < 1;
     const shipWindows = [[0.24,0.34,0.015,0.30],[0.50,0.56,0.335,0.605]];
     const leg = shipWindows.find(([a,b]) => p > a && p < b);
@@ -912,6 +924,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}) {
     // The ship owns its projection, dolly and depth focus. The world camera and
     // its background choreography remain untouched.
     ship.update(shipPose, camera.aspect, renderer.getPixelRatio());
+    if (mobile) { ship.group.position.y += 2; ship.group.scale.multiplyScalar(1.45); }
     astronaut.update(p,camera.aspect,reducedMotion,camera.fov,renderer.getPixelRatio());
     destinations.update(p, camera.aspect, reducedMotion);
     const dust = smoothWindow(p,0.20,0.24,0.004);
