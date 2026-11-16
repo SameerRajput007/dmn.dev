@@ -11,3 +11,7 @@ coverage/
 *.log
 
 work/
+
+# Generated model assets
+/public/draco/
+/public/models/astronaut-emu.glb
