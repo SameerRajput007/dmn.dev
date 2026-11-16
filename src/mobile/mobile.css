@@ -154,3 +154,13 @@
   .mobile-encounter--cinematic .mobile-planet-scene { position: sticky; top: 12svh; height: 62svh; }
   .mobile-encounter--cinematic figcaption { position: absolute; bottom: 16px; left: 16px; right: 16px; }
 }
+
+@media (max-width: 767px) {
+  .mobile-shared-world { position: relative; isolation: isolate; }
+  .mobile-shared-world > .world-scene { z-index: -1; }
+  .mobile-shared-world > .mobile-chapter { position: relative; background: var(--bg); }
+  .mobile-shared-world .mobile-world-runway { min-height: 110svh; overflow: visible; padding: 0 16px; }
+  .mobile-world-runway figcaption { position: sticky; top: calc(100svh - 170px - env(safe-area-inset-bottom)); background: var(--bg); padding: 8px; }
+  .mobile-static-explore { display: block; position: relative; margin: 12px 20px; min-height: 44px; background: var(--bg); color: var(--paper); border: 1px solid var(--line); }
+  .topbar { background: var(--bg); }
+}
