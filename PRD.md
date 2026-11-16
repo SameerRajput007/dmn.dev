@@ -128,3 +128,9 @@ Below 768px, dmn.dev uses a natural vertical document instead of a pinned scroll
 Planetary command on mobile follows Region → Sector → Optical Monitoring, with native horizontal card rails, one active camera, camera switching, look/zoom controls and an expanded camera view. Touch look and Otis stretching are explicit opt-ins so ordinary vertical gestures scroll. Light/dark styling and reduced-motion behavior are mobile-specific.
 
 The approved desktop baseline is `feature/aetheris-living-observatory` at `8b91cf5b28ece388358cdccbd5f23e70ac6051ff`. Implementation belongs only to `feature/mobile-experience`. Do not merge, deploy, or change the `dmn-dev.vercel.app` alias without explicit approval.
+
+## Accepted mobile baseline and performance refinement — 2026-11-16
+
+Physical mobile testing accepted commit `53f5a50` as the mobile baseline. Preserve it as recovery tag `mobile-baseline-53f5a50`. The next pass improves measured resource churn, frame pacing, scrolling and command interactions only below 768px. The layout, assets, controls, cinematic identity, particle budgets and resolution remain accepted requirements. Desktop stays at the approved `8b91cf5` baseline.
+
+The user now authorizes pushing `feature/mobile-experience` and creating a separate Vercel preview for review. This supersedes earlier local-only/no-push instructions; production deployment, merges into main or the approved desktop branch, and modification of `dmn-dev.vercel.app` remain prohibited pending final approval.

@@ -117,3 +117,9 @@ Use a continuous readable document below 768px. Place fitted orbital scenes and 
 The bottom navigation retains diamond markers and shows all six compact labels. Reserve content padding for navigation, browser height changes and safe areas. The portrait laboratory uses a fitted image viewport and 44px effect/view controls; no selectors are removed. Form inputs are at least 16px to avoid unintended mobile browser zoom.
 
 Command Center presents an independent globe, region label, statistics, instructions and numbered Region / Sector / Optical Monitoring stages. Native horizontal cards support swiping while preserving vertical scroll. Show one camera with explicit switching, look and zoom buttons, expanded view and an opt-in for full touch manipulation. Light mode uses dark ink and trajectory dots; dark mode uses illuminated dots and readable pale text. Desktop art direction remains the approved baseline.
+
+## Performance refinement without visual redesign — 2026-11-16
+
+The accepted mobile design is commit `53f5a50`. No layout, typography, navigation, controls, assets, colors, trajectory styling or rendering-quality cuts are included in this pass. Preserve the exact mobile shaders and existing terrain camera presets.
+
+Reuse recently visible orbital scenes so reverse scrolling does not rebuild a planet from a blank canvas. Pause their clocks offscreen. Preserve the previous optical frame while different terrain data loads; reuse the existing geometry for same-region sector/camera changes. Ease region turns and camera poses using time-based interpolation, with direct manipulation remaining responsive. Reduced motion uses immediate poses and static draws. All new renderer behavior is mobile-only; desktop retains its original composition and motion.

@@ -1,0 +1,472 @@
+{
+  "environment": "Chromium headless SwiftShader on Mac; 390x844 DPR2; no CPU throttle; not physical-device GPU timings",
+  "results": [
+    {
+      "run": 0,
+      "orbitCadence": {
+        "contexts": 0,
+        "uploads": 0,
+        "uploadBytes": 0,
+        "compiles": 0,
+        "rects": 0,
+        "queries": 0,
+        "longTasks": [],
+        "cadence": {
+          "equinox": {
+            "frames": 67,
+            "p50": 50,
+            "p95": 50.5
+          }
+        }
+      },
+      "orbitReentry": {
+        "contexts": 3,
+        "uploads": 39,
+        "uploadBytes": 1654704,
+        "compiles": 24,
+        "rects": 45,
+        "queries": 6,
+        "longTasks": [
+          {
+            "at": 6440,
+            "ms": 122
+          },
+          {
+            "at": 6562.9000000059605,
+            "ms": 1384
+          },
+          {
+            "at": 8237.60000000894,
+            "ms": 113
+          },
+          {
+            "at": 8351.29999999702,
+            "ms": 1409
+          },
+          {
+            "at": 10074.10000000894,
+            "ms": 124
+          },
+          {
+            "at": 10198.29999999702,
+            "ms": 1379
+          }
+        ],
+        "cadence": {
+          "equinox": {
+            "frames": 17,
+            "p50": 34,
+            "p95": 68.90000000596046
+          }
+        }
+      },
+      "scroll": {
+        "contexts": 0,
+        "uploads": 0,
+        "uploadBytes": 0,
+        "compiles": 0,
+        "rects": 662,
+        "queries": 60,
+        "longTasks": [],
+        "cadence": {}
+      },
+      "cameraSwitch": {
+        "contexts": 6,
+        "uploads": 18,
+        "uploadBytes": 26880000,
+        "compiles": 12,
+        "rects": 0,
+        "queries": 0,
+        "longTasks": [
+          {
+            "at": 16377.5,
+            "ms": 357
+          },
+          {
+            "at": 17022.29999999702,
+            "ms": 193
+          },
+          {
+            "at": 17511.20000000298,
+            "ms": 157
+          },
+          {
+            "at": 17952.10000000894,
+            "ms": 145
+          },
+          {
+            "at": 18184.5,
+            "ms": 140
+          },
+          {
+            "at": 18585.40000000596,
+            "ms": 148
+          }
+        ],
+        "cadence": {
+          "cc-panorama": {
+            "frames": 51,
+            "p50": 33.29999999701977,
+            "p95": 143.5
+          }
+        }
+      },
+      "sectorSwitch": {
+        "contexts": 1,
+        "uploads": 3,
+        "uploadBytes": 4480000,
+        "compiles": 2,
+        "rects": 0,
+        "queries": 0,
+        "longTasks": [
+          {
+            "at": 18818.5,
+            "ms": 148
+          }
+        ],
+        "cadence": {
+          "cc-panorama": {
+            "frames": 8,
+            "p50": 33.29999999701977,
+            "p95": 144
+          }
+        }
+      },
+      "switchMs": [
+        744.3374580000018,
+        485.0747909999991,
+        437.63787500000035,
+        242.4501249999994,
+        394.69179200000144,
+        239.16929199999868
+      ],
+      "heapBytes": 8656128
+    },
+    {
+      "run": 1,
+      "orbitCadence": {
+        "contexts": 0,
+        "uploads": 0,
+        "uploadBytes": 0,
+        "compiles": 0,
+        "rects": 0,
+        "queries": 0,
+        "longTasks": [],
+        "cadence": {
+          "equinox": {
+            "frames": 67,
+            "p50": 49.900000005960464,
+            "p95": 50.900000005960464
+          }
+        }
+      },
+      "orbitReentry": {
+        "contexts": 3,
+        "uploads": 39,
+        "uploadBytes": 1654704,
+        "compiles": 24,
+        "rects": 45,
+        "queries": 6,
+        "longTasks": [
+          {
+            "at": 6247.5999999940395,
+            "ms": 115
+          },
+          {
+            "at": 6363,
+            "ms": 1384
+          },
+          {
+            "at": 8105.5999999940395,
+            "ms": 50
+          },
+          {
+            "at": 8469.89999999106,
+            "ms": 134
+          },
+          {
+            "at": 8604.29999999702,
+            "ms": 1431
+          },
+          {
+            "at": 10602.20000000298,
+            "ms": 150
+          },
+          {
+            "at": 10752.79999999702,
+            "ms": 1432
+          }
+        ],
+        "cadence": {
+          "equinox": {
+            "frames": 15,
+            "p50": 35.599999994039536,
+            "p95": 87.09999999403954
+          },
+          "otis-playground": {
+            "frames": 49,
+            "p50": 31.799999997019768,
+            "p95": 46.599999994039536
+          }
+        }
+      },
+      "scroll": {
+        "contexts": 0,
+        "uploads": 0,
+        "uploadBytes": 0,
+        "compiles": 0,
+        "rects": 662,
+        "queries": 60,
+        "longTasks": [
+          {
+            "at": 12472.09999999404,
+            "ms": 51
+          },
+          {
+            "at": 12525.09999999404,
+            "ms": 51
+          },
+          {
+            "at": 12577.89999999106,
+            "ms": 50
+          }
+        ],
+        "cadence": {
+          "equinox": {
+            "frames": 1,
+            "p50": 0,
+            "p95": 0
+          },
+          "otis-playground": {
+            "frames": 59,
+            "p50": 37.5,
+            "p95": 50.70000000298023
+          }
+        }
+      },
+      "cameraSwitch": {
+        "contexts": 6,
+        "uploads": 18,
+        "uploadBytes": 26880000,
+        "compiles": 12,
+        "rects": 15,
+        "queries": 5,
+        "longTasks": [
+          {
+            "at": 19658.79999999702,
+            "ms": 152
+          },
+          {
+            "at": 20073.5,
+            "ms": 147
+          },
+          {
+            "at": 20306.79999999702,
+            "ms": 141
+          },
+          {
+            "at": 20706.89999999106,
+            "ms": 148
+          },
+          {
+            "at": 20940.20000000298,
+            "ms": 141
+          },
+          {
+            "at": 21306.89999999106,
+            "ms": 147
+          }
+        ],
+        "cadence": {
+          "cc-panorama": {
+            "frames": 38,
+            "p50": 33.3999999910593,
+            "p95": 144.80000001192093
+          }
+        }
+      },
+      "sectorSwitch": {
+        "contexts": 1,
+        "uploads": 3,
+        "uploadBytes": 4480000,
+        "compiles": 2,
+        "rects": 3,
+        "queries": 1,
+        "longTasks": [
+          {
+            "at": 21540.20000000298,
+            "ms": 148
+          }
+        ],
+        "cadence": {
+          "cc-panorama": {
+            "frames": 8,
+            "p50": 33.3999999910593,
+            "p95": 144.09999999403954
+          }
+        }
+      },
+      "switchMs": [
+        400.890916999997,
+        234.89304199999606,
+        396.2747090000048,
+        236.11741699999402,
+        379.9872499999983,
+        219.85391600000003
+      ],
+      "heapBytes": 8054444
+    },
+    {
+      "run": 2,
+      "orbitCadence": {
+        "contexts": 0,
+        "uploads": 0,
+        "uploadBytes": 0,
+        "compiles": 0,
+        "rects": 0,
+        "queries": 0,
+        "longTasks": [],
+        "cadence": {
+          "equinox": {
+            "frames": 68,
+            "p50": 49.900000005960464,
+            "p95": 50.70000000298023
+          }
+        }
+      },
+      "orbitReentry": {
+        "contexts": 3,
+        "uploads": 39,
+        "uploadBytes": 1654704,
+        "compiles": 24,
+        "rects": 45,
+        "queries": 6,
+        "longTasks": [
+          {
+            "at": 6348.29999999702,
+            "ms": 114
+          },
+          {
+            "at": 6463,
+            "ms": 1437
+          },
+          {
+            "at": 8557.29999999702,
+            "ms": 147
+          },
+          {
+            "at": 8704.79999999702,
+            "ms": 1424
+          },
+          {
+            "at": 10796.70000000298,
+            "ms": 142
+          },
+          {
+            "at": 10939.59999999404,
+            "ms": 1429
+          }
+        ],
+        "cadence": {
+          "equinox": {
+            "frames": 15,
+            "p50": 36.5,
+            "p95": 83.59999999403954
+          },
+          "otis-playground": {
+            "frames": 51,
+            "p50": 31.200000002980232,
+            "p95": 42.099999994039536
+          }
+        }
+      },
+      "scroll": {
+        "contexts": 0,
+        "uploads": 0,
+        "uploadBytes": 0,
+        "compiles": 0,
+        "rects": 662,
+        "queries": 60,
+        "longTasks": [],
+        "cadence": {
+          "otis-playground": {
+            "frames": 59,
+            "p50": 37.29999999701977,
+            "p95": 43.6000000089407
+          }
+        }
+      },
+      "cameraSwitch": {
+        "contexts": 6,
+        "uploads": 18,
+        "uploadBytes": 26880000,
+        "compiles": 12,
+        "rects": 15,
+        "queries": 5,
+        "longTasks": [
+          {
+            "at": 19759.70000000298,
+            "ms": 141
+          },
+          {
+            "at": 20160.59999999404,
+            "ms": 146
+          },
+          {
+            "at": 20393.89999999106,
+            "ms": 139
+          },
+          {
+            "at": 20627.20000000298,
+            "ms": 147
+          },
+          {
+            "at": 20859.79999999702,
+            "ms": 141
+          },
+          {
+            "at": 21260.59999999404,
+            "ms": 147
+          }
+        ],
+        "cadence": {
+          "cc-panorama": {
+            "frames": 34,
+            "p50": 33.29999999701977,
+            "p95": 143.09999999403954
+          }
+        }
+      },
+      "sectorSwitch": {
+        "contexts": 1,
+        "uploads": 3,
+        "uploadBytes": 4480000,
+        "compiles": 2,
+        "rects": 3,
+        "queries": 1,
+        "longTasks": [
+          {
+            "at": 21493.89999999106,
+            "ms": 147
+          }
+        ],
+        "cadence": {
+          "cc-panorama": {
+            "frames": 8,
+            "p50": 33.30000001192093,
+            "p95": 142.90000000596046
+          }
+        }
+      },
+      "switchMs": [
+        379.8249579999974,
+        238.2337090000001,
+        237.67645800000173,
+        228.28949999999895,
+        394.9403750000056,
+        238.9725000000035
+      ],
+      "heapBytes": 8062324
+    }
+  ]
+}

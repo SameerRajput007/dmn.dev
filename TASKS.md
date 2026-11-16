@@ -202,3 +202,18 @@ No merge, deployment or Vercel alias change is included.
 - User approved committing the completed implementation locally with message `Optimize mobile experience while preserving desktop baseline`.
 - LAN Vite testing command and concise physical-device checklist are in `docs/mobile-implementation.md`.
 - Wait for user physical-device feedback before proceeding toward deployment. No push, merge, production deployment or alias modification is authorized.
+
+## Measured mobile performance refinement — 2026-11-16
+
+- [x] Verify initially clean `feature/mobile-experience`, accepted mobile HEAD `53f5a50`, and approved desktop ref `8b91cf5`.
+- [x] Preserve recovery checkpoint with local tag `mobile-baseline-53f5a50`.
+- [x] Profile the accepted production build in three identical mobile runs before editing implementation.
+- [x] Remove measured context/shader/buffer churn from warm orbital revisits and same-region optical switches.
+- [x] Fix fractional frame-budget loss; cache section measurements and stabilize mobile content/card renders.
+- [x] Preserve layout, assets, accepted shaders, camera presets, resolution and sample counts.
+- [x] Add deterministic frame pacing, lifecycle/eviction, shader parity and camera-preset regression tests.
+- [x] Record final full validation and before/after performance results in `docs/mobile-performance.md`.
+- Preview delivery is authorized after validation: commit/push only the feature branch, create a separate preview and compare live alias identity. Deployment evidence is recorded in `work/mobile-performance/` and the final handoff.
+- [ ] Await final physical mobile and desktop approval; no production deployment or merge is authorized.
+
+Second-pass validation: lint, 19 unit tests, build, all seven mobile widths, 30 exact desktop screenshots, all five planetary flows, existing/mobile accessibility (zero audited findings), component, SEO/GEO and security checks pass. Chromium and WebKit pass. The all-review runner reports Firefox's existing profile-folder launch failure; no universal browser pass is claimed. Three-run medians: orbit p50 49.9→33.3ms, six same-region switches 6→0 contexts and 26.88→0 MB attribute uploads, 60-step scrolling 662→0 section bounds reads. Warm JS heap sample increased 8.06→11.37 MB with bounded retention; detailed limitations and raw measurements are in the report.

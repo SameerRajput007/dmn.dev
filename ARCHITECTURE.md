@@ -157,3 +157,13 @@ exact pixel parity with the original ship is not claimed.
 `CommandCenter` routes mobile visitors to `MobileCommandCenter`, preserving its desktop component. Native horizontal rails replace mobile carousel animation loops. The shared globe and holographic camera accept explicit mobile options; desktop defaults retain existing camera positions and rendering. Mobile clouds have a separate cache key and sampling budget, with one optical viewport, visibility gating and explicit touch-look opt-in. Otis also defaults to scroll-friendly touch behavior on mobile.
 
 All mobile CSS lives inside the sub-768px media query in `src/mobile/mobile.css`, loaded after the original stylesheet. SEO generation, content identity, security headers, dependencies and deployment configuration are preserved.
+
+## Mobile renderer lifecycle refinement — 2026-11-16
+
+Profiled accepted commit `53f5a50` before implementation: repeated orbital visits recreated contexts/programs; same-region camera switches reuploaded identical cloud data; the scroll observer measured every section each frame; resetting frame timestamps lost fractional budget on 60Hz displays.
+
+`src/mobile/frameLoop.js` provides a fractional-time 30fps scheduler, immediate invalidation for interactions, static reduced-motion draws, visibility suspension and a paused clock. A mobile-only retention manager keeps at most two idle orbital scenes and evicts oldest idle resources, disposing contexts on eviction/unmount. Active scenes are never evicted mid-frame.
+
+`MobileGlobe` and `MobileOpticalCamera` are lazily loaded mobile adapters. They reuse original world factories, accepted optical shader calculations and camera presets. One optical renderer survives camera/sector/theme/motion updates; cloud changes keep the last valid frame until data arrives, cancel stale requests and retain at most two GPU geometries. CPU cloud data uses a four-entry cache; accepted compact clouds remain <=160,000 points. Globe region turns and camera changes interpolate only when motion is enabled. Default desktop exploration components are unchanged in this pass.
+
+MobileJourney caches section positions on size changes instead of measuring during scroll. Memoized content/card trees and stable callbacks prevent progress updates from rebuilding the chapter tree. The mobile progress bar receives a direct transform update; the original desktop progress/state path is preserved. No CSS, assets, desktop scene factories or deployment/security configuration changes are part of this refinement.

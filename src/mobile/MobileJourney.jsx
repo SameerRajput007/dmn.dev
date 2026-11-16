@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, memo, useEffect, useRef, useState } from 'react';
 import MobilePlanetScene from './MobilePlanetScene.jsx';
 import SectionLabel from '../components/SectionLabel.jsx';
 import OtisPortrait from '../components/otis/OtisPortrait.jsx';
@@ -26,21 +26,30 @@ function Encounter({ planet, title, motionOn, theme, enabled, onExplore }) {
     <figcaption><span>{title}</span>{!['spacecraft', 'fighter', 'station', 'astronaut'].includes(planet) && <button type="button" onClick={e => onExplore(planet, e.currentTarget)}>Explore {planet === 'horizon' ? 'Event Horizon' : planet} ↗</button>}</figcaption>
   </figure>;
 }
-export default function MobileJourney({ beats, motionOn, theme, enabled, onExplore, onPosition }) {
+function MobileJourney({ beats, motionOn, theme, enabled, onExplore, onPosition }) {
   const host = useRef(null);
   useEffect(() => {
     let frame;
+    const nodes = [...host.current.querySelectorAll('[data-mobile-beat]')];
+    let tops = [], maxScroll = 1;
+    const measure = () => {
+      tops = nodes.map(el => el.getBoundingClientRect().top + scrollY);
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      update();
+    };
     const update = () => {
-      cancelAnimationFrame(frame);
+      if (frame) return;
       frame = requestAnimationFrame(() => {
-        const nodes = [...host.current.querySelectorAll('[data-mobile-beat]')];
-        const index = Math.max(0, nodes.findLastIndex(el => el.getBoundingClientRect().top < innerHeight * .45));
-        const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-        onPosition(index, Math.min(1, Math.max(0, scrollY / max)));
+        frame = 0;
+        const threshold = scrollY + innerHeight * .45;
+        let index = 0;
+        while (index + 1 < tops.length && tops[index + 1] < threshold) index++;
+        onPosition(index, Math.min(1, Math.max(0, scrollY / maxScroll)));
       });
     };
-    update(); window.addEventListener('scroll', update, { passive: true }); window.addEventListener('resize', update);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+    const observer = new ResizeObserver(measure); observer.observe(host.current);
+    measure(); window.addEventListener('scroll', update, { passive: true }); window.addEventListener('resize', measure);
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener('scroll', update); window.removeEventListener('resize', measure); };
   }, [onPosition]);
   return <main id="main" ref={host} className="mobile-journey">
     {beats.map((beat, index) => <Fragment key={beat.id}>
@@ -54,3 +63,5 @@ export default function MobileJourney({ beats, motionOn, theme, enabled, onExplo
     </Fragment>)}
   </main>;
 }
+
+export default memo(MobileJourney);

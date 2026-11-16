@@ -81,3 +81,12 @@ These rules apply to every implementation, prototype, review, and release in thi
 - Vertical touch scrolling is the default. Explicitly enable gesture capture only for intentional manipulation.
 - Test 320, 360, 375, 390, 414, 430 and 767px, themes, touch, reduced motion, navigation and interactions. Compare desktop screenshots to the approved branch.
 - No merge, production deployment, or modification of the `dmn-dev.vercel.app` Vercel alias is authorized.
+
+## Second mobile pass / preview authorization — 2026-11-16
+
+- Recovery checkpoint: accepted mobile commit `53f5a50` and local tag `mobile-baseline-53f5a50`; never amend or overwrite it.
+- Profile before optimizing. Preserve accepted mobile layout, assets, functions, shader calculations, sample counts and resolution; do not use unmeasured quality cuts.
+- Confine refinements to the sub-768px tree. Desktop source presets, timelines and styling remain approved at `8b91cf5`; require 30-state desktop visual parity.
+- Bound retained resources, cancel stale asynchronous work and stop hidden/reduced-motion idle work. Report retained-memory tradeoffs honestly.
+- Pushing `feature/mobile-experience` and a separate **preview** deployment are now authorized. Do not merge either protected branch, deploy to production, or assign/change `dmn-dev.vercel.app`.
+- Preserve existing preview protection. Record live deployment identity before and after preview deployment. Await final physical mobile/desktop approval before production work.
