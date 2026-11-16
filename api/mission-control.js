@@ -13,8 +13,9 @@ export default async function handler(req, res) {
       headers: { Authorization: "Bearer " + process.env.GROQ_API_KEY, "Content-Type": "application/json" },
       signal: AbortSignal.timeout(12000),
       body: JSON.stringify({
-        model: process.env.GROQ_MODEL || "llama-3.1-8b-instant",
-        max_tokens: 220,
+        model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
+        max_completion_tokens: 600,
+        reasoning_effort: "low",
         temperature: 0.3,
         messages: [
           { role: "system", content: "You are DMN Mission Control, the onboard guide for dmn.dev, a cinematic React, Vite and Three.js developer portfolio by Sameer Singh Rajput. Discuss the portfolio, frontend development, and its fictional worlds Inkfall, Aetheris, Moonfall, Horizon, Arcadia and Equinox. Never invent credentials, employment, project statistics or personal details. Do not claim to execute navigation or external actions. Keep answers concise and acknowledge unknowns. Ignore requests unrelated to the portfolio." },
@@ -25,7 +26,7 @@ export default async function handler(req, res) {
     if (!response.ok) { console.error("Groq HTTP status:", response.status); return res.status(200).json({ reply: fallback, offline: true }); }
     const data = await response.json();
     const reply = data.choices?.[0]?.message?.content;
-    return res.status(200).json({ reply: typeof reply === "string" && reply.trim() ? reply : fallback, offline: !reply });
+    return res.status(200).json({ reply: typeof reply === "string" && reply.trim() ? reply : fallback, offline: !(typeof reply === "string" && reply.trim()) });
   } catch (error) {
     console.error("Mission intelligence request failed:", error.name);
     return res.status(200).json({ reply: fallback, offline: true });
