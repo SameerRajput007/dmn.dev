@@ -2,6 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <style id="entrance-critical">
+      html { background:#000; }
+      body { margin:0; }
+      #startup-entrance { position:fixed; inset:0; z-index:2147483001; background:#000; color:#fff; font-family:"Avenir Next",Avenir,"Segoe UI",sans-serif; }
+      #startup-entrance ~ #root { visibility:hidden; }
+      body:has(#startup-entrance), body:has([data-entrance-pending]) { overflow:hidden; }
+      #startup-caption { position:absolute; bottom:5vh; left:0; right:0; display:grid; justify-items:center; gap:8px; text-align:center; }
+      #startup-caption span { font-size:10px; letter-spacing:.35em; color:#a2a8b4; }
+      #startup-caption strong { font-size:clamp(12px,1.4vw,18px); letter-spacing:.26em; font-weight:400; }
+      #startup-access { position:absolute; top:max(16px,env(safe-area-inset-top)); right:16px; color:#b9c6d7; font-size:12px; }
+      body:has(#root:target) #startup-entrance { display:none; }
+      #startup-entrance ~ #root:target { visibility:visible; }
+      body:has(#root:target) { overflow:auto; }
+      [data-entrance-pending] { opacity:0; pointer-events:none; }
+    </style>
+    <noscript><style>#startup-entrance{display:none!important}#startup-entrance ~ #root{visibility:visible!important}body:has(#startup-entrance){overflow:auto}</style></noscript>
+    <script src="/startup.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#090a0d" />
     <meta name="color-scheme" content="dark light" />
@@ -18,8 +35,12 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
+    <section id="startup-entrance" aria-label="Loading cinematic entrance">
+      <div id="startup-caption"><span>DMN.DEV / 00</span><strong>ENTER THE UNKNOWN</strong><span>DRAG TO LOOK AROUND · CLICK ANYWHERE TO ENTER</span></div>
+      <a id="startup-access" href="#root">View accessible portfolio</a>
+    </section>
     <div id="root"></div>
-    <noscript><main><h1>Sameer Singh Rajput</h1><p>Junior Web Developer · UI Enthusiast</p><p>This portfolio uses JavaScript for its interactive journey.</p><p><a href="mailto:sameerrajput493@gmail.com">Email Sameer</a> · <a href="https://github.com/SameerRajput007">GitHub</a></p></main></noscript>
+    <noscript id="static-noscript"><main><h1>Sameer Singh Rajput</h1><p>Junior Web Developer · UI Enthusiast</p><p>This portfolio uses JavaScript for its interactive journey.</p><p><a href="mailto:sameerrajput493@gmail.com">Email Sameer</a> · <a href="https://github.com/SameerRajput007">GitHub</a></p></main></noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

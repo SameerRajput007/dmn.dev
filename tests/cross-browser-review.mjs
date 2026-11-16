@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium, firefox, webkit } from 'playwright';
+import {launchReviewBrowser} from './launch-review-browser.mjs';
 
 const output='work/cross-browser-review';
 await mkdir(output,{recursive:true});
 const results=[];
 for(const [name,engine] of Object.entries({chromium,firefox,webkit}).filter(([name])=>!process.env.REVIEW_BROWSERS||process.env.REVIEW_BROWSERS.split(",").includes(name))){
- let browser;
+ let browser,close;
  try{
-  browser=await engine.launch({headless:true,...(name==='chromium'?{args:['--enable-unsafe-swiftshader']}: {})});
+  const session=await launchReviewBrowser(name,engine,{headless:true,...(name==='chromium'?{args:['--enable-unsafe-swiftshader']}: {})});
+  browser=session.browser;close=session.close;
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -56,7 +58,7 @@ for(const [name,engine] of Object.entries({chromium,firefox,webkit}).filter(([na
   results.push({browser:name,status:'passed'});
  }catch(error){
   results.push({browser:name,status:'failed',error:String(error)});
- }finally{await browser?.close();}
+ }finally{await close?.();}
 }
 await writeFile(output+"/results"+(process.env.REVIEW_BROWSERS?"-"+process.env.REVIEW_BROWSERS:"")+".json",JSON.stringify(results,null,2));
 console.log(JSON.stringify(results,null,2));

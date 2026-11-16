@@ -1,0 +1,47 @@
+{
+  "candidateAppliedToAcceptedSource": false,
+  "method": "Seeded Chromium, reduced motion, identical font-positioning flags; baseline missing image request forced to the verified hosted 404; byte comparison with no masks/tolerance",
+  "results": [
+    {
+      "width": 390,
+      "theme": "light",
+      "openingPngIdentical": true,
+      "acceptedCloudRequests": 1,
+      "candidateCloudRequests": 0,
+      "entryControl": "passed"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "openingPngIdentical": true,
+      "acceptedCloudRequests": 1,
+      "candidateCloudRequests": 0,
+      "entryControl": "passed"
+    },
+    {
+      "width": 1440,
+      "theme": "light",
+      "openingPngIdentical": true,
+      "acceptedCloudRequests": 1,
+      "candidateCloudRequests": 0,
+      "entryControl": "passed"
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "openingPngIdentical": true,
+      "acceptedCloudRequests": 1,
+      "candidateCloudRequests": 0,
+      "entryControl": "passed"
+    }
+  ],
+  "desktopComparison": {
+    "referenceCommit": "8b91cf5b28ece388358cdccbd5f23e70ac6051ff",
+    "candidateBaseCommit": "c8e2097bc31d61cf39368dc9fa1d28e6130c7e33",
+    "cases": 30,
+    "pngByteIdentical": true,
+    "textFontLayoutIdentical": true,
+    "freshPagePerTheme": true,
+    "pixelMasksOrTolerance": false
+  }
+}

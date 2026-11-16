@@ -123,3 +123,12 @@ Command Center presents an independent globe, region label, statistics, instruct
 The accepted mobile design is commit `53f5a50`. No layout, typography, navigation, controls, assets, colors, trajectory styling or rendering-quality cuts are included in this pass. Preserve the exact mobile shaders and existing terrain camera presets.
 
 Reuse recently visible orbital scenes so reverse scrolling does not rebuild a planet from a blank canvas. Pause their clocks offscreen. Preserve the previous optical frame while different terrain data loads; reuse the existing geometry for same-region sector/camera changes. Ease region turns and camera poses using time-based interpolation, with direct manipulation remaining responsive. Reduced motion uses immediate poses and static draws. All new renderer behavior is mobile-only; desktop retains its original composition and motion.
+
+## Visual freeze for final verification — 2026-11-16
+
+The accepted desktop/mobile layouts, assets and cinematic identity remain frozen at the approved checkpoints. Do not restore an arbitrary cloud photograph: that would change the approved opening. A candidate neutral-sampler fallback preserves its current procedural appearance and removes the missing request; four mobile/desktop theme screenshots are identical. It remains unapplied to accepted source. No bundle-driven reduction in image quality, particles, resolution or motion is proposed.
+
+
+### First-paint entrance gate — 2026-11-16
+
+Startup-only correction: the static loading shell uses the existing black entrance background and caption typography. No nebula, camera, asset, animation-duration, chapter layout or mobile-style changes. The native loading fallback is keyboard accessible. Portfolio focus is scheduled after its visible React commit, preserving the approved focus outline.

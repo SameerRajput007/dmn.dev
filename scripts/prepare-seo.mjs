@@ -15,7 +15,7 @@ for(const p of projects){
 const file=new URL('../dist/index.html',import.meta.url);
 let html=await readFile(file,'utf8');
 if(!html.includes('<div id="root"></div>'))throw Error('Missing root placeholder');
-html=html.replace('<div id="root"></div>','<div id="root">'+fallback+'</div>').replace(/<noscript>[\s\S]*?<\/noscript>/,'').replace('</head>','<script type="application/ld+json">'+JSON.stringify(graph).replace(/</g,'\\u003c')+'</script>\n</head>');
+html=html.replace('<div id="root"></div>','<div id="root">'+fallback+'</div>').replace(/<noscript id="static-noscript">[\s\S]*?<\/noscript>/,'').replace('</head>','<script type="application/ld+json">'+JSON.stringify(graph).replace(/</g,'\\u003c')+'</script>\n</head>');
 const configured=process.env.SITE_URL?.trim();
 if(configured){
  const url=new URL(configured);

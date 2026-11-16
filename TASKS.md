@@ -219,3 +219,23 @@ No merge, deployment or Vercel alias change is included.
 Second-pass validation: lint, 19 unit tests, build, all seven mobile widths, 30 exact desktop screenshots, all five planetary flows, existing/mobile accessibility (zero audited findings), component, SEO/GEO and security checks pass. Chromium and WebKit pass. The all-review runner reports Firefox's existing profile-folder launch failure; no universal browser pass is claimed. Three-run medians: orbit p50 49.9→33.3ms, six same-region switches 6→0 contexts and 26.88→0 MB attribute uploads, 60-step scrolling 662→0 section bounds reads. Warm JS heap sample increased 8.06→11.37 MB with bounded retention; detailed limitations and raw measurements are in the report.
 
 Hosted preview handoff: implementation `ccd8862` pushed only to the feature branch; preview READY and authenticated mobile/desktop flows passed. Live alias deployment ID, main and approved desktop refs were unchanged. Preview requires Vercel sign-in. Existing `/galactic-clouds.jpg` 404 was confirmed on both live and preview; no asset replacement was made. Build also reports existing Three.js/SITE_URL and vendor npm cache-dir warnings. Detailed deployment evidence and URLs are in `docs/mobile-performance.md`; final approval remains pending.
+
+## Final release-readiness investigation — 2026-11-16
+
+- [x] Preserve desktop `8b91cf5`, initial mobile `53f5a50`, and refined mobile `c8e2097` with local recovery tags.
+- [x] Reverify live cloud 404; prepare a minimal isolated candidate and four identical opening screenshots, without applying it to accepted source.
+- [x] Reproduce default Firefox launch failure; verify isolated app-data launch and the complete Firefox review pass. Add test-only isolation and cleanup regressions.
+- [x] Review Three.js bundle/manifest without changing imports, quality or warning threshold.
+- [x] Confirm SITE_URL is unset in relevant Vercel scopes; test existing metadata generation/validation in isolated fixtures without writing environment values.
+- [x] Document bounded retention, larger warm heap sample and limits of GPU-memory inference.
+- [x] Prepare exact staged deployment, cutover, rollback and post-rollback verification procedure in `docs/deployment-runbook.md`.
+- [ ] Complete final physical mobile/desktop and manual assistive-technology sign-off; select the exact release SHA/origin before any production change.
+
+The accepted app, existing preview and live alias remain unchanged. Investigation details and final test outcomes are recorded in `docs/release-readiness.md`. Runtime cloud patch delivery remains a separate, explicitly selected action.
+
+Final readiness results: lint/build/diff checks pass; 24 unit tests pass; Chromium, Firefox and WebKit full reviews pass. The isolated cloud candidate has four identical opening captures plus 30 exact approved-desktop PNG/font/layout comparisons. The patch is unapplied and app/config/dependency source is identical to `c8e2097`. No remote/deployment/environment/alias action was taken. Final physical verification, cloud patch/release selection and origin approval remain pending.
+
+
+### First-paint entrance gate — 2026-11-16
+
+Startup flash fix: inspect prerender/createRoot handoff; add critical opaque HTML entrance gate, theme initialization, commit-based handoff, native fallback and React/WebGL failure paths. Validate frame samples/recordings, both themes, load/cache/throttle cases, existing browser/mobile suites and desktop parity. See docs/startup-entrance.md for final results. Production deployment remains on hold.

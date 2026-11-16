@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react";
 import useMobile from "./mobile/useMobile.js";
 const MobileJourney = lazy(() => import("./mobile/MobileJourney.jsx"));
 import WorldScene from "./WorldScene.jsx";
@@ -139,9 +139,19 @@ function makeBeats() {
 }
 
 export default function App() {
+  useLayoutEffect(() => {
+    // Commit-time handoff: the opaque React entrance exists before removing HTML cover.
+    document.getElementById("startup-entrance")?.remove();
+  }, []);
   const beats = useMemo(makeBeats, []);
   const mobile = useMobile();
   const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    if (!entered) return;
+    // Focus only after the portfolio is committed and visible.
+    const frame = requestAnimationFrame(() => document.querySelector(".topbar .wordmark")?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [entered]);
   const [exploring, setExploring] = useState(false);
   const exploreButton = useRef(null);
   useEffect(() => {
@@ -240,8 +250,8 @@ export default function App() {
 
   return (
     <>
-      {!entered && <GalacticEye onEnter={() => { window.scrollTo(0, 0); setEntered(true); requestAnimationFrame(() => document.querySelector(".topbar .wordmark")?.focus()); }} />}
-      <div inert={!entered || exploring} aria-hidden={!entered || exploring ? true : undefined}>
+      {!entered && <GalacticEye onEnter={() => { window.scrollTo(0, 0); setEntered(true); }} />}
+      <div style={{ opacity: entered ? 1 : 0, transitionProperty: "none" }} data-entrance-pending={!entered ? "" : undefined} inert={!entered || exploring} aria-hidden={!entered || exploring ? true : undefined}>
       <a className="skip-link" href="#arrival">Skip to content</a>
       <div className="site-shell" data-motion={motionOn && !reducedPreference ? "on" : "off"}>
         <header className="topbar">

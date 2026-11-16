@@ -134,3 +134,12 @@ The approved desktop baseline is `feature/aetheris-living-observatory` at `8b91c
 Physical mobile testing accepted commit `53f5a50` as the mobile baseline. Preserve it as recovery tag `mobile-baseline-53f5a50`. The next pass improves measured resource churn, frame pacing, scrolling and command interactions only below 768px. The layout, assets, controls, cinematic identity, particle budgets and resolution remain accepted requirements. Desktop stays at the approved `8b91cf5` baseline.
 
 The user now authorizes pushing `feature/mobile-experience` and creating a separate Vercel preview for review. This supersedes earlier local-only/no-push instructions; production deployment, merges into main or the approved desktop branch, and modification of `dmn-dev.vercel.app` remain prohibited pending final approval.
+
+## Final approval preparation — 2026-11-16
+
+The refined mobile runtime at `c8e2097` is accepted for final physical verification. Preserve recovery commits `8b91cf5`, `53f5a50` and `c8e2097`. Current work is release investigation and test/documentation maintenance, not another redesign. The missing optional cloud request has a separately validated candidate patch; it is not applied to the accepted runtime. No production, merge, environment or live-alias change is authorized before final approval.
+
+
+### First-paint entrance gate — 2026-11-16
+
+Startup must show the opaque cinematic entrance before prerendered portfolio content can paint. The existing entrance completion callback reveals the portfolio; no timed loading gate is permitted. Semantic content and an explicit native fallback remain accessible if modules fail; JavaScript-disabled visitors receive the semantic page directly.

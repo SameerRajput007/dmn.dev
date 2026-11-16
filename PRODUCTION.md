@@ -18,3 +18,7 @@ Preserve approved UI, portrait, motion choreography and exploration layout. No v
 - [ ] Record test outputs, unresolved risks and explicit launch approval.
 
 No checklist item is a pass without evidence. The existing email-compose flow is not a server contact service. Do not add analytics or collection without approval.
+
+## Prepared final release procedure — 2026-11-16
+
+Use [docs/release-readiness.md](docs/release-readiness.md) and [docs/deployment-runbook.md](docs/deployment-runbook.md) for the accepted checkpoints, investigated issues and staged release/rollback procedure. These documents do not authorize execution. Final physical mobile/desktop approval, the selected release SHA and origin, and explicit production/domain authorization remain required.

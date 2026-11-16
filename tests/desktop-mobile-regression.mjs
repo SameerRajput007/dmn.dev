@@ -7,15 +7,16 @@ await mkdir(`${root}/${baseline?'baseline':'comparison'}`,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader','--disable-font-subpixel-positioning']});
 try {
  for(const width of [768,1024,1440]){
+  // Capture each theme from a fresh page; theme switching is exercised separately
+  // by browser-review, avoiding status-text capture during a theme transition.
+  for(const theme of ['light','dark']){
   const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:'reduce'});
-  await page.addInitScript(()=>{let seed=91;Math.random=()=>((seed=seed*16807%2147483647)-1)/2147483646;});
+  await page.addInitScript(theme=>{localStorage.setItem('dmn-scroll-theme',theme);let seed=91;Math.random=()=>((seed=seed*16807%2147483647)-1)/2147483646;},theme);
   await page.goto(process.env.REVIEW_URL||'http://127.0.0.1:5173');
   await page.getByRole('button',{name:'Enter the website'}).focus();await page.keyboard.press('Enter');
   await page.locator('.galactic-eye').waitFor({state:'detached'});
   await page.evaluate(()=>document.fonts.ready);
   await page.waitForTimeout(2500);
-  for(const theme of ['light','dark']){
-   if(theme==='dark')await page.getByRole('button',{name:'Switch to dark theme'}).click();
    for(const p of [0,.14,.43,.84,.98]){
     await page.evaluate(p=>{document.documentElement.style.scrollBehavior='auto';const el=document.querySelector('.journey');window.scrollTo(0,p*(el.offsetHeight-innerHeight));},p);
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -30,8 +31,8 @@ try {
      assert.ok(shot.equals(await readFile(`${root}/baseline/${name}.png`)),`${name}: desktop screenshot differs`);
     }
    }
-  }
   await page.close();
+  }
  }
  console.log(baseline?'Desktop baselines captured (30 screenshots).':'Desktop layouts and 30 screenshots are byte-identical.');
 }finally{await browser.close();}

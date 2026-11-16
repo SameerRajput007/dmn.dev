@@ -90,3 +90,16 @@ These rules apply to every implementation, prototype, review, and release in thi
 - Bound retained resources, cancel stale asynchronous work and stop hidden/reduced-motion idle work. Report retained-memory tradeoffs honestly.
 - Pushing `feature/mobile-experience` and a separate **preview** deployment are now authorized. Do not merge either protected branch, deploy to production, or assign/change `dmn-dev.vercel.app`.
 - Preserve existing preview protection. Record live deployment identity before and after preview deployment. Await final physical mobile/desktop approval before production work.
+
+## Final deployment hold — 2026-11-16
+
+- Preserve all three checkpoint commits and recovery tags; do not amend or rewrite them.
+- Current cloud fix is a reviewable candidate patch, not an accepted runtime change. Any selected patch needs a new explicit release SHA and verification.
+- Keep Firefox app-data isolation scoped to test launches; do not alter personal profiles, OS privacy permissions or browser sandbox defaults.
+- Do not hide the bundle warning, invent a canonical origin or write Production variables during this investigation.
+- `docs/deployment-runbook.md` is preparation only. No push, merge, production deployment, promotion, rollback or live-alias assignment is performed now. Await final physical mobile/desktop approval.
+
+
+### First-paint entrance gate — 2026-11-16
+
+Keep entrance-critical CSS in the HTML head and startup theme logic in a CSP-compatible same-origin script. Never expose prerendered content during module loading, gate entry on an arbitrary timeout, or remove semantic HTML to hide a flash. Preserve native module-failure access, no-JavaScript content and reduced-motion entry. Desktop startup bug fixes must not alter approved post-entry visuals.

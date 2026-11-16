@@ -40,6 +40,8 @@ export default function GalacticEye({onEnter}){
  const el=host.current;let renderer;
  try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});}catch{setFallback(true);return;}
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));el.appendChild(renderer.domElement);
+ const failed=()=>{api.current=null;setEntering(false);setFallback(true);};
+ renderer.domElement.addEventListener("webglcontextlost",failed);
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(72,1,.05,500);
  const uniforms={photo:{value:null},cloudPhoto:{value:null},ready:{value:0},cloudReady:{value:0},time:{value:0},travel:{value:0}};
  const geometry=new THREE.SphereGeometry(100,48,32);
@@ -67,8 +69,8 @@ export default function GalacticEye({onEnter}){
  const tick=now=>{if(disposed)return;camera.rotation.order="YXZ";camera.rotation.set(pitch+(reduced?0:hy*.025),yaw-(reduced?0:hx*.035),0);
  uniforms.time.value=reduced?0:(now-start)/1000;
  if(departure!==null){const t=Math.min(1,(now-departure)/2000);uniforms.travel.value=t;camera.fov=72-60*t*t;camera.updateProjectionMatrix();if(t===1){action.current();return;}}
- renderer.render(scene,camera);frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);
- return()=>{disposed=true;cancelAnimationFrame(frame);window.removeEventListener("resize",resize);el.removeEventListener("pointerdown",down);el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",cancel);photo.dispose();cloud.dispose();geometry.dispose();material.dispose();sg.dispose();sm.dispose();renderer.dispose();renderer.domElement.remove();api.current=null;};
+ try{renderer.render(scene,camera);}catch{failed();return;}frame=requestAnimationFrame(tick);};frame=requestAnimationFrame(tick);
+ return()=>{disposed=true;cancelAnimationFrame(frame);window.removeEventListener("resize",resize);el.removeEventListener("pointerdown",down);el.removeEventListener("pointermove",move);el.removeEventListener("pointerup",up);el.removeEventListener("pointercancel",cancel);photo.dispose();cloud.dispose();geometry.dispose();material.dispose();sg.dispose();sm.dispose();renderer.domElement.removeEventListener("webglcontextlost",failed);renderer.dispose();renderer.domElement.remove();api.current=null;};
  },[]);
  return <section className={"galactic-eye"+(entering?" galactic-eye--entering":"")} aria-label="Immersive cosmic environment" onClick={fallback?()=>onEnter():undefined}><div className="galactic-eye__canvas" ref={host} style={{touchAction:"none"}}/>{fallback&&<div className="galactic-eye__fallback"/>}<button className="galactic-eye__pupil" style={fallback?{}:{pointerEvents:"none"}} aria-label="Enter the website" disabled={entering} onClick={e=>{e.stopPropagation();api.current?api.current.enter():onEnter();}}/><div className="galactic-eye__caption" style={{pointerEvents:"none"}}><span>DMN.DEV / 00</span><strong>ENTER THE UNKNOWN</strong><span>DRAG TO LOOK AROUND · CLICK ANYWHERE TO ENTER</span></div></section>;
 }

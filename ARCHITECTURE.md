@@ -167,3 +167,12 @@ Profiled accepted commit `53f5a50` before implementation: repeated orbital visit
 `MobileGlobe` and `MobileOpticalCamera` are lazily loaded mobile adapters. They reuse original world factories, accepted optical shader calculations and camera presets. One optical renderer survives camera/sector/theme/motion updates; cloud changes keep the last valid frame until data arrives, cancel stale requests and retain at most two GPU geometries. CPU cloud data uses a four-entry cache; accepted compact clouds remain <=160,000 points. Globe region turns and camera changes interpolate only when motion is enabled. Default desktop exploration components are unchanged in this pass.
 
 MobileJourney caches section positions on size changes instead of measuring during scroll. Memoized content/card trees and stable callbacks prevent progress updates from rebuilding the chapter tree. The mobile progress bar receives a direct transform update; the original desktop progress/state path is preserved. No CSS, assets, desktop scene factories or deployment/security configuration changes are part of this refinement.
+
+## Release-readiness findings — 2026-11-16
+
+Runtime architecture and source remain unchanged from `c8e2097`. A separate cloud-fallback patch replaces an absent optional image request with a neutral DataTexture while retaining the existing procedural blend; candidate-only screenshots verify parity. Firefox review launches isolate application-data directories in addition to their profiles, with cleanup and unchanged sandbox defaults. SITE_URL behavior is tested in disposable fixtures. Bundle review retains the shared Three.js chunk and existing lazy feature modules. Resource bounds and the memory/latency tradeoff are documented in `docs/release-readiness.md`.
+
+
+### First-paint entrance gate — 2026-11-16
+
+Production SEO preparation inserts semantic HTML into #root; React uses createRoot, not hydration. Critical head CSS and a static entrance outside #root now cover this handoff. A same-origin blocking startup.js initializes the persisted theme under the existing CSP. App removes the static cover in a layout effect only after the React entrance commits; data-entrance-pending hides portfolio paint until entered. StartupBoundary restores the captured semantic HTML on React initialization errors.
