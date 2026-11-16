@@ -38,3 +38,20 @@
 .cc-fixed-cameras .cc-feed>span{flex:none;padding:4px 0;font-size:10px;line-height:1.2}
 .cc-holo-preview canvas{display:block;width:100%;height:100%}
 }
+
+/* Touch layouts use one scroll owner; fullscreen cameras retain free drag. */
+@media(max-width:850px){
+.cc{display:block;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;touch-action:pan-y}
+.cc-body{display:flex;flex-direction:column;gap:24px;padding:16px 5vw;min-height:0}
+.cc-core{order:-1;flex:none;width:100%;min-height:0;height:clamp(340px,100vw,460px)}
+.cc-globe{inset:12% 0 25%;touch-action:pan-y}
+.cc-orbit-label{top:2%}.cc-globe-label{bottom:17%;max-width:95%;font-size:12px;line-height:1.4}.cc-metrics{bottom:2%;gap:16px}.cc-metrics b{font-size:20px}
+.cc-areas,.cc-monitor{width:100%;align-self:stretch;max-height:none;overflow:visible;overscroll-behavior:auto;padding:0;min-width:0}
+.cc .cc-dual-stage{touch-action:pan-y}.cc-sector-survey-stage{touch-action:pan-y}
+.cc-rail-head button,.cc-sector-survey-head button{min-width:44px;min-height:44px;text-align:center}
+.cc-footer{position:static;flex:none;gap:12px;padding:20px 5vw}.cc-header{flex-wrap:wrap}.cc-header button{min-height:44px}
+.cc-view{position:fixed;inset:0;touch-action:none}.cc-view-head{flex-wrap:wrap}.cc-view h2{font-size:24px}
+.cc[data-camera=open]{overflow:hidden}.cc[data-camera=open] .cc-body{visibility:hidden}
+}
+
+.cc-touch-hint{display:none}@media(max-width:850px){.cc-desktop-hint{display:none}.cc-touch-hint{display:inline}}
