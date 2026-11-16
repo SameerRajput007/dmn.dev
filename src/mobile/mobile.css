@@ -148,3 +148,9 @@
   :root[data-theme="light"] .chapter-nav.journey-rail a { color: #535963; }
   :root[data-theme="light"] .chapter-nav.journey-rail a.is-active { color: #17181c; }
 }
+
+@media (max-width: 767px) {
+  .mobile-encounter--cinematic { overflow: visible; min-height: 105svh; }
+  .mobile-encounter--cinematic .mobile-planet-scene { position: sticky; top: 12svh; height: 62svh; }
+  .mobile-encounter--cinematic figcaption { position: absolute; bottom: 16px; left: 16px; right: 16px; }
+}
