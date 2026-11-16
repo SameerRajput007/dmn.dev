@@ -1,6 +1,5 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import useMobile from "./mobile/useMobile.js";
-const MobileJourney = lazy(() => import("./mobile/MobileJourney.jsx"));
 import WorldScene from "./WorldScene.jsx";
 import "./exploration/exploration.css";
 const HorizonExplorer = lazy(() => import("./exploration/HorizonExplorer.jsx"));
@@ -179,7 +178,6 @@ export default function App() {
   });
   const [reducedPreference, setReducedPreference] = useState(false);
   const journeyRef = useRef(null);
-  const mobileProgressFill = useRef(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -195,7 +193,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (mobile) return;
     let frame = 0;
     const update = () => {
       cancelAnimationFrame(frame);
@@ -220,19 +217,9 @@ export default function App() {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [beats, mobile]);
-
-  const mobilePosition = useCallback((index, fraction) => {
-    setActiveBeat(index); setActiveChapter(beats[index].nav);
-    if (mobileProgressFill.current) mobileProgressFill.current.style.transform = `scaleX(${fraction})`;
   }, [beats]);
-  const mobileExplore = useCallback((planet, trigger) => { exploreButton.current = trigger; setExploring(planet); }, []);
 
   const goToBeat = (id) => {
-    if (mobile) {
-      document.getElementById(id)?.scrollIntoView({ behavior: motionOn && !reducedPreference ? "smooth" : "auto", block: "start" });
-      return;
-    }
     const index = beats.findIndex((beat) => beat.id === id);
     const element = journeyRef.current;
     if (index < 0 || !element) return;
@@ -271,9 +258,9 @@ export default function App() {
 
         <ChapterNav chapters={chapters} active={activeChapter} progress={scrollProgress} positions={chapters.map((_, index) => mapScroll(beats.findIndex((item) => item.nav === index) / (beats.length - 1), true))} onSelect={goToChapter} />
 
-        {mobile ? <Suspense fallback={null}><MobileJourney beats={beats} theme={theme} motionOn={motionOn && !reducedPreference} enabled={entered && !exploring} onPosition={mobilePosition} onExplore={mobileExplore} /></Suspense> : <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": (scrollUnits + 1) / 1.25 }}>
+        {<main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": (scrollUnits + 1) / 1.25 }}>
           <section className="journey-stage" aria-label="dmn.dev portfolio journey">
-            <WorldScene progress={progress} motionOn={motionOn && !reducedPreference && !exploring} />
+            <WorldScene mobile={mobile} progress={progress} motionOn={motionOn && !reducedPreference && !exploring} />
             {entered && progress > .69 && progress < .77 && <button ref={exploreButton} className="planet-hotspot horizon-hotspot" style={{left:"var(--horizon-x, 0%)",top:"var(--horizon-y, 0%)",transform:"translate(-14.65%,-85.35%)",animation:"none",opacity:"var(--horizon-alpha, 0)"}} onClick={()=>setExploring("horizon")}>04 / EVENT HORIZON · EXPLORE ↗</button>}
             {entered && ((progress > .10 && progress < .20) || (progress > .425 && progress < .485) || (progress > .57 && progress < .63) || (progress > .77 && progress < .83) || (progress > .83 && progress < .89)) && <button ref={exploreButton} className="planet-hotspot" onClick={()=>setExploring(progress > .83 ? "equinox" : progress > .77 ? "arcadia" : progress > .57 ? "moonfall" : progress < .20 ? "inkfall" : "aetheris")}>{progress > .83 ? "06 / EQUINOX" : progress > .77 ? "05 / ARCADIA" : progress > .57 ? "03 / MOONFALL" : progress < .20 ? "01 / INKFALL" : "02 / AETHERIS"} · EXPLORE WORLD ↗</button>}
             <div className="scene-vignette" aria-hidden="true" />
@@ -294,7 +281,7 @@ export default function App() {
           </div>
         </main>}
 
-        <div className="progress-line" aria-hidden="true"><span ref={mobile ? mobileProgressFill : undefined} style={{ transform: `scaleX(${scrollProgress})` }} /></div>
+        <div className="progress-line" aria-hidden="true"><span style={{ transform: `scaleX(${scrollProgress})` }} /></div>
         <div className="scene-status" aria-hidden="true"><span className="scene-status__light" /> WORLD SYSTEMS ONLINE <span className="scene-status__separator">/</span> {chapters[activeChapter].eyebrow.toUpperCase()}</div>
       </div>
       </div>
