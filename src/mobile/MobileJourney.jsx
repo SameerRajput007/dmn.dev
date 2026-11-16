@@ -16,13 +16,23 @@ const encounters = {
 function Encounter({ planet, title, motionOn, theme, enabled, onExplore }) {
   const host = useRef(null);
   const [visible, setVisible] = useState(false);
+  const progressRef = useRef(0);
+  useEffect(() => {
+    const el = host.current;
+    let top = 0, travel = 1;
+    const update = () => { progressRef.current = Math.max(0, Math.min(1, (scrollY - top + innerHeight * .25) / travel)); };
+    const measure = () => { top = el.getBoundingClientRect().top + scrollY; travel = Math.max(1, el.offsetHeight - el.firstElementChild.offsetHeight + innerHeight * .25); update(); };
+    const observer = new ResizeObserver(measure); observer.observe(el);
+    measure(); window.addEventListener('scroll', update, { passive: true }); window.addEventListener('resize', measure);
+    return () => { observer.disconnect(); window.removeEventListener('scroll', update); window.removeEventListener('resize', measure); };
+  }, []);
   useEffect(() => {
     const observer = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: .05 });
     observer.observe(host.current);
     return () => observer.disconnect();
   }, []);
-  return <figure ref={host} className="mobile-encounter" data-planet={planet}>
-    <MobilePlanetScene planet={planet} motionOn={motionOn} theme={theme} visible={enabled && visible} />
+  return <figure ref={host} className={`mobile-encounter${motionOn ? " mobile-encounter--cinematic" : ""}`} data-planet={planet}>
+    <MobilePlanetScene planet={planet} motionOn={motionOn} theme={theme} visible={enabled && visible} progressRef={progressRef} />
     <figcaption><span>{title}</span>{!['spacecraft', 'fighter', 'station', 'astronaut'].includes(planet) && <button type="button" onClick={e => onExplore(planet, e.currentTarget)}>Explore {planet === 'horizon' ? 'Event Horizon' : planet} ↗</button>}</figcaption>
   </figure>;
 }
