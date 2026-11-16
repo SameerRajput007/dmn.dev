@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   if (origin && origin !== "https://" + req.headers.host) return res.status(403).json({ error: "Origin not allowed" });
   const question = req.body?.question;
   if (typeof question !== "string" || !question.trim() || question.length > 600) return res.status(400).json({ error: "Enter a question of up to 600 characters." });
-  if (!process.env.GROQ_API_KEY) return res.status(200).json({ reply: fallback, offline: true });
+  if (!process.env.GROQ_API_KEY) { console.error("Mission intelligence: GROQ_API_KEY missing"); return res.status(200).json({ reply: fallback, offline: true }); }
   try {
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
@@ -22,11 +22,12 @@ export default async function handler(req, res) {
         ]
       })
     });
-    if (!response.ok) return res.status(200).json({ reply: fallback, offline: true });
+    if (!response.ok) { console.error("Groq HTTP status:", response.status); return res.status(200).json({ reply: fallback, offline: true }); }
     const data = await response.json();
     const reply = data.choices?.[0]?.message?.content;
     return res.status(200).json({ reply: typeof reply === "string" && reply.trim() ? reply : fallback, offline: !reply });
-  } catch {
+  } catch (error) {
+    console.error("Mission intelligence request failed:", error.name);
     return res.status(200).json({ reply: fallback, offline: true });
   }
 }
