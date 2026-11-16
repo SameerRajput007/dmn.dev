@@ -8,7 +8,7 @@ const retainedScenes = createSceneRetention(2);
 const factories = { inkfall: createInkfall, aetheris: createPandora, moonfall: createBloodmoon, arcadia: createArcadia, equinox: createEquinox, createParticleAstronaut };
 
 // Mounted only in the mobile tree. Shared model factories never receive mobile edits.
-function MobilePlanetScene({ planet, motionOn, theme, visible = true }) {
+function MobilePlanetScene({ planet, motionOn, theme, visible = true, progressRef }) {
   const host = useRef(null);
   const [failed, setFailed] = useState(false);
   const resource = useRef(null), identity = useRef(Symbol(planet));
@@ -74,12 +74,33 @@ function MobilePlanetScene({ planet, motionOn, theme, visible = true }) {
     let disposed = false;
     const loop = createMobileFrameLoop(({ elapsed }) => {
       const t = state.motionOn ? elapsed : 0;
-      if (!ship && !destinations && !astronaut) model.rotation.y = t * .08;
-      trajectory.rotation.y = state.motionOn ? Math.sin(t * .12) * .1 : 0;
+      const p = state.motionOn ? progressRef.current : .48;
+      const approach = THREE.MathUtils.smoothstep(p, 0, .58);
+      const exit = THREE.MathUtils.smoothstep(p, .76, 1);
+      if (!ship && !destinations && !astronaut) {
+        model.rotation.y = p * 1.8 + t * .08;
+        model.position.z = state.motionOn ? THREE.MathUtils.lerp(-9, 2, approach) + exit * 12 : 0;
+        model.visible = !state.motionOn || p < .995;
+      }
+      trajectory.rotation.y = state.motionOn ? p * 1.6 : 0;
+      trajectory.position.z = state.motionOn ? -8 + p * 14 : 0;
+      trajectory.visible = !ship && !destinations && !astronaut && p < .95;
       model.traverse(o => { if (o.material?.uniforms?.time) o.material.uniforms.time.value = t; });
-      if (destinations) destinations.update(planet === 'horizon' ? .735 : .395, camera.aspect, !state.motionOn);
-      if (ship) ship.update(spacecraftPose(planet === 'fighter' ? .50 : .20, true, false), camera.aspect, renderer.getPixelRatio());
-      if (astronaut) astronaut.update(.665, camera.aspect, !state.motionOn, camera.fov, renderer.getPixelRatio());
+      if (destinations) {
+        destinations.update(planet === 'horizon' ? .70 + .07 * p : .37 + .05 * p, camera.aspect, !state.motionOn);
+        if (planet === 'horizon') destinations.saturn.position.setX(0);
+        if (planet === 'horizon') destinations.saturn.position.setY(0);
+      }
+      if (ship) {
+        const start = planet === 'fighter' ? .335 : .015;
+        const end = planet === 'fighter' ? .605 : .30;
+        const pose = spacecraftPose(THREE.MathUtils.lerp(start, end, state.motionOn ? p : .62), true, false);
+        if (!state.motionOn) pose.opacity = 1;
+        ship.update(pose, camera.aspect, renderer.getPixelRatio());
+        ship.group.position.y += 2;
+        ship.group.scale.multiplyScalar(1.45);
+      }
+      if (astronaut) astronaut.update(.64 + .06 * p, camera.aspect, !state.motionOn, camera.fov, renderer.getPixelRatio());
       renderer.render(scene, camera);
       return astronaut && !astronaut.ready;
     });
@@ -109,7 +130,7 @@ function MobilePlanetScene({ planet, motionOn, theme, visible = true }) {
     };
     retainedScenes.add(identity.current, dispose);
     update(latest.current);
-  }, [planet, motionOn, theme, visible]);
+  }, [planet, motionOn, theme, visible, progressRef]);
   return <div className="mobile-planet-scene" ref={host} aria-hidden="true">{failed && <span className="mobile-scene-fallback">{planet.toUpperCase()} / ORBITAL VIEW UNAVAILABLE</span>}</div>;
 }
 
