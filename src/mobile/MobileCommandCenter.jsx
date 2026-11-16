@@ -8,10 +8,12 @@ const CardRail = memo(function CardRail({ label, names, selected, onSelect }) {
     {names.map((name, i) => <button type="button" key={name} aria-pressed={selected === i} onClick={() => onSelect(i)}><small>{String(i + 1).padStart(2, '0')}</small><strong>{name}</strong></button>)}
   </div>;
 });
-export default function MobileCommandCenter({ planet, onClose, motionOn, theme, onThemeChange }) {
+export default function MobileCommandCenter({ planet, onClose, motionOn, theme, onThemeChange, cameraView, onCameraView }) {
   const names = areas[planet] || areas.aetheris;
   const [area, setArea] = useState(null), [sector, setSector] = useState(0), [camera, setCamera] = useState(0);
-  const [touchLook, setTouchLook] = useState(false), [fullscreen, setFullscreen] = useState(false);
+  const [touchLook, setTouchLook] = useState(false);
+  const fullscreen = cameraView;
+  const setFullscreen = onCameraView;
   const selectRegion = useCallback(i => { setArea(i); setSector(0); setCamera(0); }, []);
   const selectSector = useCallback(i => { setSector(i); setCamera(0); }, []);
   const host = useRef(null), returnButton = useRef(null), fullscreenTrigger = useRef(null);
@@ -58,7 +60,7 @@ export default function MobileCommandCenter({ planet, onClose, motionOn, theme, 
         <div className="mobile-camera-tools"><button aria-label="Look left" onClick={() => move('ArrowLeft')}>←</button><button aria-label="Look up" onClick={() => move('ArrowUp')}>↑</button><button aria-label="Look down" onClick={() => move('ArrowDown')}>↓</button><button aria-label="Look right" onClick={() => move('ArrowRight')}>→</button><button aria-label="Zoom in" onClick={() => move('+')}>+</button><button aria-label="Zoom out" onClick={() => move('-')}>−</button></div>
         <label className="mobile-look-toggle"><input type="checkbox" checked={touchLook} onChange={e => setTouchLook(e.target.checked)} />360° touch look</label>
         <p>{touchLook ? 'Drag in any direction to look. Turn off touch look to scroll over the camera.' : 'Swipe horizontally to look; swipe vertically to scroll. Use arrows to look up or down.'}</p>
-        <button className="mobile-fullscreen-toggle" onClick={e => { if (!fullscreen) fullscreenTrigger.current = e.currentTarget; setFullscreen(v => !v); }}>{fullscreen ? 'Back to command ↙' : 'Expand camera ↗'}</button>
+        <button className="mobile-fullscreen-toggle" onClick={e => { if (!fullscreen) fullscreenTrigger.current = e.currentTarget; setFullscreen(!fullscreen); }}>{fullscreen ? 'Back to command ↙' : 'Expand camera ↗'}</button>
       </>}
     </section>
   </section>;
