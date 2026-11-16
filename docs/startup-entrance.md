@@ -30,3 +30,7 @@ The local startup implementation was preserved in `29778a1` on the isolated `fea
 ### Combined candidate validation (3c01cae)
 
 User-provided local terminal results confirm lint, production build, 24/24 unit tests, ten startup theme/load combinations (zero measured startup CLS), five failure paths, and Chromium/Firefox/WebKit functional reviews all passed. The separate browser review reported no browser errors. Desktop screenshot parity, seven-width mobile regression and physical/hosted checks remain pending. These results apply to the tested runtime at `3c01cae`; this documentation-only update does not change runtime code.
+
+### Final local regression (f3ff938)
+
+User-provided terminal results confirm desktop layout parity and all 30 byte-identical screenshots against the existing desktop-stable baseline. All seven mobile widths (320/360/375/390/414/430/767px), mobile component interactions, five world cameras, Event Horizon, orbital scenes in both themes, and four automated accessibility audits passed (empty violation arrays). Local automated regression is complete; hosted preview, physical-device and manual screen-reader review remain pending. No production cutover authorized. Known Three.js chunk warning and unset SITE_URL remain unchanged.
