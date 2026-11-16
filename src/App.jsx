@@ -1,3 +1,4 @@
+import MissionControl from "./components/MissionControl.jsx";
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import useMobile from "./mobile/useMobile.js";
 import WorldScene from "./WorldScene.jsx";
@@ -315,6 +316,7 @@ export default function App() {
           </div>
         </main>}
 
+        {entered && !exploring && <MissionControl onNavigate={setExploring} />}
         <div className="progress-line" aria-hidden="true"><span style={{ transform: `scaleX(${scrollProgress})` }} /></div>
         <div className="scene-status" aria-hidden="true"><span className="scene-status__light" /> WORLD SYSTEMS ONLINE <span className="scene-status__separator">/</span> {chapters[activeChapter].eyebrow.toUpperCase()}</div>
       </div>
