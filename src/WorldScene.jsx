@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-export default function WorldScene({ progress, motionOn }) {
+export default function WorldScene({ progress, motionOn, mobile = false }) {
   const canvasRef = useRef(null);
   const sceneRef = useRef(null);
   const renderRef = useRef(null);
@@ -26,6 +26,7 @@ export default function WorldScene({ progress, motionOn }) {
     let visible = true;
     let disposed = false;
     let lastTime = 0;
+    let lastMobileDraw = -Infinity;
 
     const failToPoster = () => {
       canvas.parentElement?.classList.add("scene-failed");
@@ -41,6 +42,8 @@ export default function WorldScene({ progress, motionOn }) {
       frame = 0;
       if (disposed || !visible || document.hidden || !scene) return;
       const { progress: target, motionOn: moving } = stateRef.current;
+      if (mobile && moving && now - lastMobileDraw < 32) { frame = requestAnimationFrame(render); return; }
+      lastMobileDraw = now;
       const dt = lastTime ? Math.min(0.05, Math.max(0, (now - lastTime) / 1000)) : 1 / 60;
       lastTime = now;
       const current = displayedProgress.current;
@@ -93,7 +96,7 @@ export default function WorldScene({ progress, motionOn }) {
       .then(({ createJourneyScene }) => {
         if (disposed) return;
         try {
-          scene = createJourneyScene(canvas, failToPoster);
+          scene = createJourneyScene(canvas, failToPoster, { mobile });
           sceneRef.current = scene;
           resize();
           requestRender();
@@ -115,7 +118,7 @@ export default function WorldScene({ progress, motionOn }) {
       scene?.dispose();
       sceneRef.current = null;
     };
-  }, []);
+  }, [mobile]);
 
   return (
     <div className="world-scene" aria-hidden="true">
