@@ -120,3 +120,11 @@ Approved-model integration: use both user-approved spacecraft reconstructions as
 particle-only surface geometry. Latest direction: replace the invented routes with
 the supplied Star Atlas reveal, approach, viewing-angle progression and particle
 exit. Preserve background and content.
+
+## Dedicated mobile experience — 2026-11-16
+
+Below 768px, dmn.dev uses a natural vertical document instead of a pinned scroll runway. Every chapter, task demo, portrait selector, contact action and world remains accessible. Bounded orbital scenes precede their related content; planets and trajectories never sit behind project controls. The diamond navigation has persistent compact labels and safe-area spacing.
+
+Planetary command on mobile follows Region → Sector → Optical Monitoring, with native horizontal card rails, one active camera, camera switching, look/zoom controls and an expanded camera view. Touch look and Otis stretching are explicit opt-ins so ordinary vertical gestures scroll. Light/dark styling and reduced-motion behavior are mobile-specific.
+
+The approved desktop baseline is `feature/aetheris-living-observatory` at `8b91cf5b28ece388358cdccbd5f23e70ac6051ff`. Implementation belongs only to `feature/mobile-experience`. Do not merge, deploy, or change the `dmn-dev.vercel.app` alias without explicit approval.

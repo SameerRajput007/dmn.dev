@@ -7,6 +7,8 @@ export type Mood = {face: FaceKey; patience: number; pulls: number};
 
 type Props = {
   stageRef: RefObject<HTMLDivElement | null>;
+  touchEnabled?: boolean;
+  reducedMotion?: boolean;
   discColor: string;
   onMood: (m: Mood) => void;
 };
@@ -37,12 +39,14 @@ function grabFace(u: number, v: number): FaceKey {
  * pointer events, so the stretched face can spill over the copy without
  * blocking it; grabs only start on opaque pixels of the cut-out.
  */
-export function FaceCanvas({stageRef, discColor, onMood}: Props) {
+export function FaceCanvas({stageRef, discColor, onMood, touchEnabled = true, reducedMotion = false}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hitRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const onMoodRef = useRef(onMood);
   onMoodRef.current = onMood;
+  const touchRef = useRef(touchEnabled);
+  touchRef.current = touchEnabled;
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -66,7 +70,7 @@ export function FaceCanvas({stageRef, discColor, onMood}: Props) {
         width: `${stage.size}px`,
         height: `${stage.size}px`,
       });
-      engine?.resize(c.width, c.height, Math.min(window.devicePixelRatio || 1, 2));
+      engine?.resize(c.width, c.height, Math.min(window.devicePixelRatio || 1, stageRef.current?.closest(".mobile-journey") ? 1.25 : 2));
       engine?.setStage(stage);
     };
 
@@ -85,7 +89,7 @@ export function FaceCanvas({stageRef, discColor, onMood}: Props) {
       });
 
       try {
-        engine = new FaceEngine(canvas, images, 'base', discColor);
+        engine = new FaceEngine(canvas, images, 'base', discColor, reducedMotion);
       } catch {
         return setFailed(true);
       }
@@ -148,6 +152,7 @@ export function FaceCanvas({stageRef, discColor, onMood}: Props) {
       };
 
       const onDown = (ev: PointerEvent) => {
+        if (ev.pointerType === "touch" && !touchRef.current) return;
         layout();
         const p = local(ev);
         const at = e.pick(p.x, p.y);
@@ -199,6 +204,7 @@ export function FaceCanvas({stageRef, discColor, onMood}: Props) {
 
       // Touch: block the page scroll only when the finger lands on the face.
       const onTouchStart = (ev: TouchEvent) => {
+        if (!touchRef.current) return;
         const c = canvas.getBoundingClientRect();
         const t = ev.touches[0];
         if (t && e.pick(t.clientX - c.left, t.clientY - c.top)) ev.preventDefault();
@@ -270,7 +276,7 @@ export function FaceCanvas({stageRef, discColor, onMood}: Props) {
       ro.disconnect();
       cleanups.forEach((f) => f());
     };
-  }, [stageRef, discColor]);
+  }, [stageRef, discColor, reducedMotion]);
 
   return (
     <>
@@ -281,6 +287,7 @@ export function FaceCanvas({stageRef, discColor, onMood}: Props) {
         tabIndex={0}
         aria-label="Otis. Grab and stretch his face to change his expression."
         className="otis-hit"
+        style={touchEnabled ? undefined : {touchAction: "pan-y"}}
       >
         {failed && (
           <>

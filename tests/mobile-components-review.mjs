@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});
+try {
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(process.env.REVIEW_URL||'http://127.0.0.1:4173');
+ await page.getByRole('button',{name:'Enter the website'}).tap();
+ await page.locator('.galactic-eye').waitFor({state:'detached'});
+ await page.locator('#arrival').scrollIntoViewIfNeeded();await page.screenshot({path:'work/mobile-review/390-arrival.png'});
+ await page.locator('#about').scrollIntoViewIfNeeded();
+ const touch=page.locator('.mobile-otis-toggle');
+ await touch.tap();assert.equal(await touch.getAttribute('aria-pressed'),'true');
+ await touch.tap();assert.equal(await touch.getAttribute('aria-pressed'),'false');
+ await page.getByRole('button',{name:'Otis. Grab and stretch his face to change his expression.'}).focus();
+ await page.keyboard.press('Enter');
+ await page.locator('#project-02').scrollIntoViewIfNeeded();
+ await page.getByRole('textbox',{name:'Add a task',exact:true}).fill('Mobile validation task');
+ await page.getByRole('button',{name:'Add task',exact:true}).tap();
+ await page.getByRole('checkbox',{name:'Mobile validation task',exact:true}).check();
+ await page.getByRole('button',{name:'Completed',exact:true}).tap();
+ assert.ok(await page.getByText('Mobile validation task',{exact:true}).isVisible());
+ await page.getByRole('button',{name:'Remove Mobile validation task',exact:true}).tap();
+ assert.equal(await page.getByText('Mobile validation task',{exact:true}).count(),0);
+ await page.locator('#project-03').scrollIntoViewIfNeeded();await page.screenshot({path:'work/mobile-review/390-portrait-lab.png'});
+ for(const planet of ['inkfall','aetheris','moonfall','arcadia','equinox']){
+  await page.getByRole('button',{name:`Explore ${planet}`}).tap();
+  const dialog=page.getByRole('dialog',{name:'Planetary command center'});await dialog.waitFor();
+  await dialog.getByRole('group',{name:'Geographical regions'}).locator('button').first().tap();
+  await dialog.locator('.mobile-camera-viewport').scrollIntoViewIfNeeded();
+  await dialog.locator('.mobile-camera-viewport canvas').waitFor({timeout:60000});
+  assert.equal(await dialog.locator('[data-cloud-error="true"]').count(),0);
+  assert.equal(await dialog.locator('.mobile-camera-viewport canvas').count(),1);
+  if(planet==='equinox')await page.screenshot({path:'work/mobile-review/390-equinox-light.png'});
+  await dialog.getByRole('button',{name:'Return to orbit'}).tap();await dialog.waitFor({state:'detached'});
+ }
+ await page.getByRole('button',{name:'Explore Event Horizon'}).tap();
+ const horizon=page.getByRole('dialog',{name:'Event Horizon Observatory'});await horizon.waitFor();
+ await horizon.getByRole('button',{name:/Photon ring/}).tap();
+ await horizon.getByLabel('Horizon approach').fill('40');
+ assert.equal(await horizon.locator('canvas').evaluate(el=>getComputedStyle(el).touchAction),'pan-y');
+ await horizon.getByLabel('360° touch look').check();
+ assert.equal(await horizon.locator('canvas').evaluate(el=>getComputedStyle(el).touchAction),'none');
+ await horizon.getByLabel('360° touch look').uncheck();
+ await horizon.getByRole('button',{name:'Return to orbit'}).tap();
+ await page.getByRole('button',{name:'Switch to dark theme'}).tap();
+ await page.locator('[data-planet="equinox"]').scrollIntoViewIfNeeded();
+ await page.locator('[data-planet="equinox"] canvas').waitFor();
+ await page.waitForTimeout(700);await page.screenshot({path:'work/mobile-review/390-equinox-orbit-dark.png'});
+ await page.getByRole('button',{name:'Switch to light theme'}).tap();
+ await page.waitForTimeout(700);await page.screenshot({path:'work/mobile-review/390-equinox-orbit-light.png'});
+ assert.deepEqual(errors,[]);
+ console.log('Passed: mobile Otis opt-in/keyboard, task add/complete/filter/remove, all five world cameras, Event Horizon probes/range/return, orbital scenes in both themes.');
+}finally{await browser.close();}

@@ -147,3 +147,13 @@ Existing chapter selection, palette, background camera, geometry and CSS remain.
 Lint, eight regression tests and production build pass. The existing bundle
 warning remains. Reference behavior is reconstructed for the approved models;
 exact pixel parity with the original ship is not claimed.
+
+## Mobile isolation — 2026-11-16
+
+`src/mobile/useMobile.js` uses a live `(max-width: 767px)` media subscription. App selects `MobileJourney` only below 768px; the original desktop stage, scroll stops, world camera, animation timelines and CSS remain the desktop path. The mobile journey is lazy-loaded and reuses the same beat content. Scroll state comes from actual section positions; navigation scrolls to semantic anchors.
+
+`MobilePlanetScene` reuses the existing planet factories, compact particle spacecraft, station/Saturn and astronaut factories. Its own camera, dotted orbital geometry, material adjustments, DPR cap of 1 and 30fps budget are confined to mobile instances. Intersection observers mount visible encounters; disposal releases contexts and resources. Reduced motion draws a static scene. The original journey factory is unchanged except exporting the existing astronaut factory for reuse.
+
+`CommandCenter` routes mobile visitors to `MobileCommandCenter`, preserving its desktop component. Native horizontal rails replace mobile carousel animation loops. The shared globe and holographic camera accept explicit mobile options; desktop defaults retain existing camera positions and rendering. Mobile clouds have a separate cache key and sampling budget, with one optical viewport, visibility gating and explicit touch-look opt-in. Otis also defaults to scroll-friendly touch behavior on mobile.
+
+All mobile CSS lives inside the sub-768px media query in `src/mobile/mobile.css`, loaded after the original stylesheet. SEO generation, content identity, security headers, dependencies and deployment configuration are preserved.

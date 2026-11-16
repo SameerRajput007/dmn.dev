@@ -19,11 +19,11 @@ export function landscapeProfile(planet,area){
 
  return {rnd,p,river,wet,zone,ground};
 }
-export function generateCloud({planet,area,sector,camera,preview}){
+export function generateCloud({planet,area,sector,camera,preview,compact=false}){
  const {rnd,p,wet,zone,ground}=landscapeProfile(planet,area);
  const pos=[],colors=[],types=[];let sampleIndex=0;
  const color=new THREE.Color(),base=new THREE.Color(p.rock),high=new THREE.Color(0xe4fff4);
- function point(x,y,z,t,c){if(preview&&sampleIndex++%6!==0)return;pos.push(x,y,z);color.setHex(c);const shade=.66+.34*Math.sin(x*.31+z*.23+y*.6)**2;colors.push(color.r*shade,color.g*shade,color.b*shade);types.push(t);}
+ function point(x,y,z,t,c){if((preview||compact)&&sampleIndex++%(preview?6:4)!==0)return;pos.push(x,y,z);color.setHex(c);const shade=.66+.34*Math.sin(x*.31+z*.23+y*.6)**2;colors.push(color.r*shade,color.g*shade,color.b*shade);types.push(t);}
  const terrainColor=y=>base.clone().lerp(high,Math.max(0,Math.min(.65,y/65))).getHex();
  const reference=planet==="inkfall"&&area===0?sector*2+camera:-1;
  {
@@ -89,5 +89,10 @@ export function generateCloud({planet,area,sector,camera,preview}){
  }
  }
 
+ if(compact&&types.length>160000){
+  const count=160000,position=new Float32Array(count*3),color=new Float32Array(count*3),kind=new Float32Array(count);
+  for(let i=0;i<count;i++){const index=Math.floor(i*(types.length-1)/(count-1));position.set(pos.slice(index*3,index*3+3),i*3);color.set(colors.slice(index*3,index*3+3),i*3);kind[i]=types[index];}
+  return {position,color,kind};
+ }
  return {position:new Float32Array(pos),color:new Float32Array(colors),kind:new Float32Array(types)};
 }

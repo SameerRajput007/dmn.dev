@@ -109,3 +109,11 @@ docking arms and panel wings. Persistent distant landmarks share the camera view
 with gentle parallax. Journey scroll length grows 25%, preserving existing copy.
 The generated image was a mood reference, not a prebuilt 3D asset. This prototype
 uses procedural Three.js geometry and existing lifecycle disposal.
+
+## Mobile composition — 2026-11-16
+
+Use a continuous readable document below 768px. Place fitted orbital scenes and visible dotted trajectories before chapter content, with short captions and explicit Explore controls. Retain the original planetary surfaces, spacecraft, station and astronaut assets. Keep planets/rings within bounded visual regions.
+
+The bottom navigation retains diamond markers and shows all six compact labels. Reserve content padding for navigation, browser height changes and safe areas. The portrait laboratory uses a fitted image viewport and 44px effect/view controls; no selectors are removed. Form inputs are at least 16px to avoid unintended mobile browser zoom.
+
+Command Center presents an independent globe, region label, statistics, instructions and numbered Region / Sector / Optical Monitoring stages. Native horizontal cards support swiping while preserving vertical scroll. Show one camera with explicit switching, look and zoom buttons, expanded view and an opt-in for full touch manipulation. Light mode uses dark ink and trajectory dots; dark mode uses illuminated dots and readable pale text. Desktop art direction remains the approved baseline.

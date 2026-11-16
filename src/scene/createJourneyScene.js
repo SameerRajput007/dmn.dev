@@ -523,7 +523,7 @@ function cameraAt(progress) {
 
 
 // NASA/Michael D. Carbajal EMU surface, sampled into particles only.
-function createParticleAstronaut(compact) {
+export function createParticleAstronaut(compact) {
   const group=new THREE.Group();group.visible=false;
   const geometry=new THREE.BufferGeometry();
   const material=new THREE.ShaderMaterial({vertexColors:true,transparent:true,depthWrite:false,uniforms:{alpha:{value:0},spread:{value:0},pixelRatio:{value:1}},vertexShader:`

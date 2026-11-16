@@ -71,3 +71,13 @@ These rules apply to every implementation, prototype, review, and release in thi
 - Review links, form behavior, metadata, and production asset paths.
 - Keep a record of findings and fixes in `TASKS.md` or the relevant project doc.
 - Do not claim a check passed unless it was actually run and its result recorded.
+
+## Approved desktop / mobile boundary — 2026-11-16
+
+- Work only on `feature/mobile-experience`; use `feature/aetheris-living-observatory` (`8b91cf5`) as the approved desktop baseline.
+- Mobile means viewport width strictly below 768px. Verify 767px and 768px explicitly.
+- Keep mobile CSS inside the media query and mobile JavaScript behind the media subscription or explicit mobile options. Desktop camera presets, timelines, layouts, materials and assets must remain unchanged.
+- Reuse original model/terrain factories and content; preserve all selectors, world destinations, camera slots and keyboard alternatives.
+- Vertical touch scrolling is the default. Explicitly enable gesture capture only for intentional manipulation.
+- Test 320, 360, 375, 390, 414, 430 and 767px, themes, touch, reduced motion, navigation and interactions. Compare desktop screenshots to the approved branch.
+- No merge, production deployment, or modification of the `dmn-dev.vercel.app` Vercel alias is authorized.

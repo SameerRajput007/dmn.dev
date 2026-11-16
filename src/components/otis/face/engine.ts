@@ -187,6 +187,7 @@ export class FaceEngine {
     images: Map<string, HTMLImageElement>,
     base: string,
     discColor: string,
+    private reducedMotion = false,
   ) {
     const gl = canvas.getContext('webgl2', {premultipliedAlpha: true, antialias: true, alpha: true});
     if (!gl) throw new Error('webgl2');
@@ -294,7 +295,8 @@ export class FaceEngine {
     // Mid-fade, keep whichever face dominates as the one we fade from.
     if (this.mix >= 0.5) this.texA = this.texB;
     this.texB = key;
-    this.mix = 0;
+    this.mix = this.reducedMotion ? 1 : 0;
+    if (this.reducedMotion) this.texA = this.texB;
   }
 
   /** Displacement of a rest UV point from all slots, in px. */
@@ -361,6 +363,7 @@ export class FaceEngine {
 
   /** A tap: no stretch, just a jolt so the face jiggles. */
   poke(u: number, v: number) {
+    if (this.reducedMotion) return;
     const s = this.slots.find((s) => !s.live);
     if (!s) return;
     const size = this.stage.size;
@@ -397,6 +400,10 @@ export class FaceEngine {
   private step(dt: number, now: number) {
     for (const s of this.slots) {
       if (!s.live) continue;
+      if (this.reducedMotion) {
+        if (s.pointer === null) { s.live = false; continue; }
+        s.ox = s.tx; s.oy = s.ty; s.vx = s.vy = 0; continue;
+      }
       if (s.pointer !== null) {
         // Follow the finger almost rigidly; keep the velocity for the release.
         const nx = s.ox + (s.tx - s.ox) * Math.min(1, dt * 38);

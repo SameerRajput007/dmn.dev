@@ -31,6 +31,7 @@ try {
     await page.evaluate(p => {
       document.documentElement.style.scrollBehavior = 'auto';
       const el = document.querySelector('.journey');
+      if (!el) { document.getElementById('skills').scrollIntoView(); return; }
       window.scrollTo(0, el.offsetTop + p * (el.offsetHeight - innerHeight));
     }, p);
     await page.waitForTimeout(700);
@@ -42,6 +43,7 @@ try {
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await page.screenshot({ path: `${output}/dark.png` });
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.mobile-journey').waitFor();
   await scrollTo(0.25);
   await page.screenshot({ path: `${output}/mobile.png` });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
@@ -56,11 +58,14 @@ try {
   await page.getByRole('button', { name: 'Motion on', exact: true }).click();
   assert.equal(await page.locator('.site-shell').getAttribute('data-motion'), 'on');
   // Context loss must retain readable DOM content and show the poster fallback.
-  await page.locator('.world-scene canvas').evaluate(canvas => {
+  await page.locator('.mobile-encounter').first().scrollIntoViewIfNeeded();
+  await page.locator('.mobile-planet-scene canvas').first().waitFor();
+  await page.locator('.mobile-planet-scene canvas').first().evaluate(canvas => {
     canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext();
   });
   await page.waitForTimeout(300);
-  assert.ok(await page.locator('.world-scene').evaluate(el => el.classList.contains('scene-failed')));
+  assert.ok(await page.locator('.mobile-scene-fallback').first().isVisible());
+  await page.locator('#skills').scrollIntoViewIfNeeded();
   assert.ok(await page.getByText('A practical toolkit, growing with every project.').isVisible());
   assert.deepEqual(errors, []);
   console.log('Passed: desktop/reverse scroll, dark theme, mobile overflow, keyboard motion toggle, reduced motion, context-loss fallback; no browser errors.');

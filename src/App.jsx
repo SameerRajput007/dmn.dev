@@ -1,4 +1,6 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useCallback } from "react";
+import useMobile from "./mobile/useMobile.js";
+const MobileJourney = lazy(() => import("./mobile/MobileJourney.jsx"));
 import WorldScene from "./WorldScene.jsx";
 import "./exploration/exploration.css";
 const HorizonExplorer = lazy(() => import("./exploration/HorizonExplorer.jsx"));
@@ -138,6 +140,7 @@ function makeBeats() {
 
 export default function App() {
   const beats = useMemo(makeBeats, []);
+  const mobile = useMobile();
   const [entered, setEntered] = useState(false);
   const [exploring, setExploring] = useState(false);
   const exploreButton = useRef(null);
@@ -181,6 +184,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (mobile) return;
     let frame = 0;
     const update = () => {
       cancelAnimationFrame(frame);
@@ -205,9 +209,18 @@ export default function App() {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
+  }, [beats, mobile]);
+
+  const mobilePosition = useCallback((index, fraction) => {
+    setActiveBeat(index); setActiveChapter(beats[index].nav);
+    setScrollProgress(fraction);
   }, [beats]);
 
   const goToBeat = (id) => {
+    if (mobile) {
+      document.getElementById(id)?.scrollIntoView({ behavior: motionOn && !reducedPreference ? "smooth" : "auto", block: "start" });
+      return;
+    }
     const index = beats.findIndex((beat) => beat.id === id);
     const element = journeyRef.current;
     if (index < 0 || !element) return;
@@ -246,7 +259,7 @@ export default function App() {
 
         <ChapterNav chapters={chapters} active={activeChapter} progress={scrollProgress} positions={chapters.map((_, index) => mapScroll(beats.findIndex((item) => item.nav === index) / (beats.length - 1), true))} onSelect={goToChapter} />
 
-        <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": (scrollUnits + 1) / 1.25 }}>
+        {mobile ? <Suspense fallback={null}><MobileJourney beats={beats} theme={theme} motionOn={motionOn && !reducedPreference} enabled={entered && !exploring} onPosition={mobilePosition} onExplore={(planet, trigger) => { exploreButton.current = trigger; setExploring(planet); }} /></Suspense> : <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": (scrollUnits + 1) / 1.25 }}>
           <section className="journey-stage" aria-label="dmn.dev portfolio journey">
             <WorldScene progress={progress} motionOn={motionOn && !reducedPreference && !exploring} />
             {entered && progress > .69 && progress < .77 && <button ref={exploreButton} className="planet-hotspot horizon-hotspot" style={{left:"var(--horizon-x, 0%)",top:"var(--horizon-y, 0%)",transform:"translate(-14.65%,-85.35%)",animation:"none",opacity:"var(--horizon-alpha, 0)"}} onClick={()=>setExploring("horizon")}>04 / EVENT HORIZON · EXPLORE ↗</button>}
@@ -267,13 +280,13 @@ export default function App() {
           <div className="journey-markers" aria-hidden="true">
             {beats.map((item, index) => <span id={item.id} className="journey-marker" key={item.id} style={{ top: `${mapScroll(index / (beats.length - 1), true) * scrollUnits / (scrollUnits + 1) * 100}%` }} />)}
           </div>
-        </main>
+        </main>}
 
         <div className="progress-line" aria-hidden="true"><span style={{ transform: `scaleX(${scrollProgress})` }} /></div>
         <div className="scene-status" aria-hidden="true"><span className="scene-status__light" /> WORLD SYSTEMS ONLINE <span className="scene-status__separator">/</span> {chapters[activeChapter].eyebrow.toUpperCase()}</div>
       </div>
       </div>
-      {exploring && <Suspense fallback={<section className="planet-explorer" role="dialog" aria-label="Loading planet"><header>ENTERING {exploring.toUpperCase()}… <button onClick={()=>setExploring(false)}>RETURN TO ORBIT</button></header></section>}>{exploring === "horizon" ? <HorizonExplorer motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} /> : <PlanetExplorer planet={exploring} motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} />}</Suspense>}
+      {exploring && <Suspense fallback={<section className="planet-explorer" role="dialog" aria-label="Loading planet"><header>ENTERING {exploring.toUpperCase()}… <button onClick={()=>setExploring(false)}>RETURN TO ORBIT</button></header></section>}>{exploring === "horizon" ? <HorizonExplorer mobile={mobile} motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} /> : <PlanetExplorer planet={exploring} theme={theme} onThemeChange={() => setTheme(v => v === "dark" ? "light" : "dark")} motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} />}</Suspense>}
     </>
   );
 }

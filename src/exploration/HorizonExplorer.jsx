@@ -32,8 +32,9 @@ if(mode>1.5 && mode<2.5)col+=vec3(.05,.12,.19)*exp(-abs(r-.85)*15.);
 col=1.-exp(-col*1.5);
 gl_FragColor=vec4(col,1.);
 }`;
-export default function HorizonExplorer({onClose,motionOn=true}){
+export default function HorizonExplorer({onClose,motionOn=true,mobile=false}){
  const canvas=useRef(null),target=useRef({angle:0,tilt:.25,zoom:1,mode:0}),drag=useRef(null);
+ const [touchLook,setTouchLook]=useState(false);
  const [probe,setProbe]=useState(0),[distance,setDistance]=useState(0),[quality,setQuality]=useState('balanced'),[error,setError]=useState(false);
  useEffect(()=>{const [angle,tilt,zoom]=views[probe];Object.assign(target.current,{angle,tilt,zoom:zoom+distance*.012,mode:probe});},[probe,distance]);
  useEffect(()=>{let renderer;try{renderer=new THREE.WebGLRenderer({canvas:canvas.current,antialias:false});}catch{setError(true);return;}
@@ -43,13 +44,13 @@ export default function HorizonExplorer({onClose,motionOn=true}){
  scene.add(new THREE.Mesh(geometry,material));
  const resize=()=>{const el=canvas.current;if(!el)return;renderer.setPixelRatio(quality==='high'?Math.min(devicePixelRatio,1.5):.85);renderer.setSize(el.clientWidth,el.clientHeight,false);renderer.getDrawingBufferSize(uniforms.resolution.value);};
  const observer=new ResizeObserver(resize);observer.observe(canvas.current);resize();
- let frame,start=performance.now();const draw=now=>{for(const k of ['angle','tilt','zoom'])uniforms[k].value+=(target.current[k]-uniforms[k].value)*(motionOn?.08:1);uniforms.mode.value=target.current.mode;uniforms.clock.value=motionOn?(now-start)/1000:0;renderer.render(scene,camera);frame=requestAnimationFrame(draw);};frame=requestAnimationFrame(draw);
- return()=>{cancelAnimationFrame(frame);observer.disconnect();geometry.dispose();material.dispose();renderer.dispose();};},[quality,motionOn]);
+ let frame,lastDraw=-Infinity,lastView="",start=performance.now();const draw=now=>{for(const k of ['angle','tilt','zoom'])uniforms[k].value+=(target.current[k]-uniforms[k].value)*(motionOn?.08:1);uniforms.mode.value=target.current.mode;uniforms.clock.value=motionOn?(now-start)/1000:0;const view=[...Object.values(target.current),canvas.current?.clientWidth,canvas.current?.clientHeight].join(":");if(!mobile||(!document.hidden&&now-lastDraw>33&&(motionOn||view!==lastView))){renderer.render(scene,camera);lastDraw=now;lastView=view;}frame=requestAnimationFrame(draw);};frame=requestAnimationFrame(draw);
+ return()=>{cancelAnimationFrame(frame);observer.disconnect();geometry.dispose();material.dispose();renderer.dispose();};},[quality,motionOn,mobile]);
  useEffect(()=>{const key=e=>{if(e.key==='Escape')onClose();};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);},[onClose]);
  return <section className="eh-observatory" role="dialog" aria-modal="true" aria-label="Event Horizon Observatory">
  <header><div><small>04 / DEEP SPACE · SIMULATION</small><h1>EVENT HORIZON</h1></div><button autoFocus onClick={onClose}>RETURN TO ORBIT ↗</button></header>
- <div className="eh-view"><canvas ref={canvas} aria-label="Interactive black hole visualization" onPointerDown={e=>{drag.current=[e.clientX,e.clientY];e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e=>{if(!drag.current)return;target.current.angle+=(e.clientX-drag.current[0])*.006;target.current.tilt=THREE.MathUtils.clamp(target.current.tilt+(e.clientY-drag.current[1])*.005,-1.5,1.5);drag.current=[e.clientX,e.clientY];}} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null}/>{error&&<p>WebGL unavailable on this device.</p>}<div className="eh-caption">PROBE 0{probe+1} / {probes[probe]} · DRAG TO ROTATE</div></div>
+ <div className="eh-view"><canvas ref={canvas} style={mobile?{touchAction:touchLook?"none":"pan-y"}:undefined} aria-label="Interactive black hole visualization" onPointerDown={e=>{drag.current=[e.clientX,e.clientY];if(!mobile||touchLook||e.pointerType!=="touch")e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e=>{if(!drag.current)return;target.current.angle+=(e.clientX-drag.current[0])*.006;if(!mobile||touchLook||e.pointerType!=="touch")target.current.tilt=THREE.MathUtils.clamp(target.current.tilt+(e.clientY-drag.current[1])*.005,-1.5,1.5);drag.current=[e.clientX,e.clientY];}} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null}/>{error&&<p>WebGL unavailable on this device.</p>}<div className="eh-caption">PROBE 0{probe+1} / {probes[probe]} · DRAG TO ROTATE</div></div>
  <nav aria-label="Observation probes">{probes.map((name,i)=><button key={name} aria-pressed={probe===i} onClick={()=>{setProbe(i);setDistance(0);}}>0{i+1} / {name}</button>)}</nav>
- <footer><label>Horizon approach <input type="range" min="0" max="100" value={distance} onChange={e=>setDistance(+e.target.value)}/></label><span>Simulated distant-clock ratio: {(1/Math.sqrt(1-.85*distance/100)).toFixed(2)}×</span><label>Quality <select value={quality} onChange={e=>setQuality(e.target.value)}><option value="balanced">Balanced</option><option value="high">High</option></select></label></footer>
+ <footer>{mobile&&<label className="mobile-look-toggle"><input type="checkbox" checked={touchLook} onChange={e=>setTouchLook(e.target.checked)}/>360° touch look</label>}<label>Horizon approach <input type="range" min="0" max="100" value={distance} onChange={e=>setDistance(+e.target.value)}/></label><span>Simulated distant-clock ratio: {(1/Math.sqrt(1-.85*distance/100)).toFixed(2)}×</span><label>Quality <select value={quality} onChange={e=>setQuality(e.target.value)}><option value="balanced">Balanced</option><option value="high">High</option></select></label></footer>
  </section>;
 }

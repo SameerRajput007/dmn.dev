@@ -167,3 +167,38 @@ Current priority remains Inkfall / Obsidian Coast animated spherical camera foot
 ## Production release gate
 
 - [ ] Complete and record evidence for every applicable gate in [PRODUCTION.md](PRODUCTION.md) before public launch. Preserve the approved visual design.
+
+## Dedicated mobile implementation — 2026-11-16
+
+- [x] Isolate implementation on `feature/mobile-experience` from approved desktop commit `8b91cf5`.
+- [x] Replace mobile pinned/nested chapter scrolling with semantic flowing sections.
+- [x] Add staged mobile command center, horizontal region/sector cards and a single switchable camera.
+- [x] Reuse planetary, terrain, spacecraft, station and astronaut assets.
+- [x] Add bounded scenes before content, theme-specific trajectory contrast and mobile rendering budgets.
+- [x] Improve portrait selectors, labeled diamond navigation, safe areas and touch opt-ins.
+- [x] Add mobile touch/browser validation and approved-branch desktop screenshot comparison scripts.
+- [x] Record final validation results below.
+- [ ] Physical iOS/Android GPU, browser chrome and safe-area review remain manual release checks.
+
+No merge, deployment or Vercel alias change is included.
+
+### Mobile validation evidence
+
+- `npm run lint`: passed. `git diff --check`: passed.
+- `npm test`: 14/14 passed, including mobile terrain coverage and particle-budget regression.
+- `npm run build`: passed. Existing Three.js chunk warning remains (~587 kB / 150 kB gzip); `SITE_URL` remains unconfigured, preserving existing sitemap/canonical behavior.
+- `npm run test:browser` against the production preview: passed; animated desktop/reverse scroll, mobile, theme and motion controls, context-loss fallback; no browser errors.
+- `node tests/mobile-review.mjs` against production: passed at 320, 360, 375, 390, 414, 430 and 767px. Includes native touch scroll, region swipe, navigation, both themes, region/sector/camera controls, one active optical viewport, touch-look opt-in, expanded view/Escape, portrait selectors, reduced motion and viewport-height changes.
+- `node tests/desktop-mobile-regression.mjs`: 30/30 production PNGs byte-identical to the approved branch, with identical measured layouts. Captures 768, 1024 and 1440px, both themes and five journey positions using deterministic particles and reduced motion. Live-frame pixel identity is not implied.
+- `node tests/mobile-accessibility-review.mjs`: zero automated WCAG violation types for light/dark portfolio and light/dark selected-region command center. Fixed mobile accent, completed-task, portrait-panel, action-button and visible navigation-label contrast findings.
+- Existing cross-browser review: Chromium and WebKit passed. Firefox could not launch because its installed Playwright build reports “Could not find profile folder”; retrying with `TMPDIR=/private/tmp` produced the same launch failure. Firefox behavior remains unverified.
+- Existing SEO/GEO review: passed, including JavaScript-free content, project entities, author relationships and resume response.
+- Existing security review: headers verified and no CSP findings.
+- Evidence: ignored `work/mobile-review/results.json`, `desktop-comparison.json`, `accessibility.json`, screenshots, and `work/cross-browser-review/`. Detailed file/decision report: `docs/mobile-implementation.md`.
+- Physical iOS/Android devices, actual browser chrome/safe areas, thermal behavior, field Core Web Vitals and manual screen-reader review remain release checks. No merge, push, deployment or production alias change was performed.
+- Additional mobile component review passed: Otis touch toggle/keyboard, task add/complete/filter/remove, all five planetary cameras, Event Horizon probes/approach/return, and orbit scenes in both themes.
+
+### Physical-device handoff — 2026-11-16
+- User approved committing the completed implementation locally with message `Optimize mobile experience while preserving desktop baseline`.
+- LAN Vite testing command and concise physical-device checklist are in `docs/mobile-implementation.md`.
+- Wait for user physical-device feedback before proceeding toward deployment. No push, merge, production deployment or alias modification is authorized.

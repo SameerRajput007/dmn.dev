@@ -143,3 +143,18 @@ docking arms and panel wings. Persistent distant landmarks share the camera view
 with gentle parallax. Journey scroll length grows 25%, preserving existing copy.
 The generated image was a mood reference, not a prebuilt 3D asset. This prototype
 uses procedural Three.js geometry and existing lifecycle disposal.
+
+## Dedicated mobile work — 2026-11-16
+
+User requires the approved desktop experience to remain exact. Desktop baseline is `feature/aetheris-living-observatory`, commit `8b91cf5b28ece388358cdccbd5f23e70ac6051ff`; all work is isolated to `feature/mobile-experience`. No merge, deployment or change to the `dmn-dev.vercel.app` alias is authorized.
+
+Below 768px, a lazy mobile journey reuses portfolio beats in normal document flow. Dedicated bounded scenes precede content. Planetary command has Region, Sector and Optical Monitoring stages with native swipe rails and one active camera. Full touch-look and Otis stretching are opt-ins. Diamond navigation, portrait effects/views, task interactions, contact and existing planetary/terrain assets remain available.
+
+Mobile-only materials, trajectory colors, pixel budgets and rendering visibility controls are separated from desktop defaults. Desktop baselines and comparison artifacts are stored under ignored `work/mobile-review/`; reproducible browser checks are in `tests/mobile-review.mjs` and `tests/desktop-mobile-regression.mjs`. Final validation evidence and limitations are recorded in TASKS.md.
+
+Final production validation: all seven requested mobile widths pass; 30/30 desktop screenshots and layout measurements match the approved baseline exactly. Lint, 14 unit tests, build, existing browser suite, mobile accessibility (zero audited violations), SEO/GEO and security reviews pass. Chromium and WebKit pass; Firefox cannot launch its installed Playwright profile and remains unverified. Physical-device review remains pending. Detailed report: `docs/mobile-implementation.md`. No push/merge/deployment/alias change performed.
+
+Visual review also corrected inherited label clipping and light-mode label contrast. All six diamond navigation labels are visible below 768px. Event Horizon retains full touch rotation behind an opt-in, alongside scroll-friendly default gestures.
+
+## Local commit and physical-device handoff — 2026-11-16
+User approved a local commit on `feature/mobile-experience` with exact message `Optimize mobile experience while preserving desktop baseline`, plus a LAN-accessible Vite server. Approved desktop branch must remain at `8b91cf5`. Physical-device testing URLs/checklist and remaining Firefox, manual screen-reader, Three.js bundle and unset `SITE_URL` limitations are recorded in `docs/mobile-implementation.md`. Wait for physical mobile testing feedback before any deployment work. No push, merge, deployment or production Vercel alias change is authorized.

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium, firefox, webkit } from 'playwright';
 
 const output='work/cross-browser-review';
 await mkdir(output,{recursive:true});
 const results=[];
-for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
+for(const [name,engine] of Object.entries({chromium,firefox,webkit}).filter(([name])=>!process.env.REVIEW_BROWSERS||process.env.REVIEW_BROWSERS.split(",").includes(name))){
  let browser;
  try{
   browser=await engine.launch({headless:true,...(name==='chromium'?{args:['--enable-unsafe-swiftshader']}: {})});
@@ -21,6 +21,7 @@ for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
    await page.evaluate(fraction=>{
     document.documentElement.style.scrollBehavior='auto';
     const el=document.querySelector('.journey');
+   if(!el){document.getElementById('skills').scrollIntoView();return;}
     window.scrollTo(0,el.offsetTop+fraction*(el.offsetHeight-innerHeight));
    },fraction);
    await page.waitForTimeout(700);
@@ -44,6 +45,7 @@ for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
   await dialog.getByRole('button',{name:/RETURN TO ORBIT/}).click();
   await dialog.waitFor({state:'detached'});
   await page.setViewportSize({width:390,height:844});
+  await page.locator('.mobile-journey').waitFor();
   await scroll(.25);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -56,5 +58,6 @@ for(const [name,engine] of Object.entries({chromium,firefox,webkit})){
   results.push({browser:name,status:'failed',error:String(error)});
  }finally{await browser?.close();}
 }
+await writeFile(output+"/results"+(process.env.REVIEW_BROWSERS?"-"+process.env.REVIEW_BROWSERS:"")+".json",JSON.stringify(results,null,2));
 console.log(JSON.stringify(results,null,2));
 if(results.some(r=>r.status==='failed'))process.exitCode=1;
