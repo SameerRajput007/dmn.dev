@@ -1,69 +1,68 @@
 import { Fragment, memo, useEffect, useRef, useState } from 'react';
-import MobilePlanetScene from './MobilePlanetScene.jsx';
+import WorldScene from '../WorldScene.jsx';
 import SectionLabel from '../components/SectionLabel.jsx';
 import OtisPortrait from '../components/otis/OtisPortrait.jsx';
 
+// Original desktop timeline windows, in their original order. A single world
+// renderer scrubs these windows; no isolated model previews or fixed poses.
 const encounters = {
-  services: [{ planet: 'inkfall', title: '01 / Inkfall' }],
-  skills: [{ planet: 'spacecraft', title: 'Particle flight' }],
-  projects: [{ planet: 'station', title: 'Orbital station' }, { planet: 'aetheris', title: '02 / Aetheris' }],
-  'project-02': [{ planet: 'fighter', title: 'Fighter approach' }],
-  'project-03': [{ planet: 'moonfall', title: '03 / Moonfall' }],
-  'interaction-lab': [{ planet: 'astronaut', title: 'Extravehicular explorer' }, { planet: 'horizon', title: '04 / Event Horizon' }],
-  resume: [{ planet: 'arcadia', title: '05 / Arcadia' }],
-  contact: [{ planet: 'equinox', title: '06 / Equinox' }],
+  arrival: [{ planet: 'arrival', title: 'Arrival / trajectory gates', start: 0, end: .045 }],
+  services: [{ planet: 'inkfall', title: '01 / Inkfall', start: .09, end: .20 }],
+  skills: [{ planet: 'debris', title: 'Asteroid passage', start: .20, end: .24 }, { planet: 'spacecraft', title: 'Particle flight', start: .24, end: .34 }],
+  projects: [{ planet: 'station', title: 'Orbital station', start: .37, end: .42 }, { planet: 'aetheris', title: '02 / Aetheris', start: .42, end: .49 }],
+  'project-02': [{ planet: 'fighter', title: 'Fighter approach', start: .50, end: .56 }],
+  'project-03': [{ planet: 'moonfall', title: '03 / Moonfall', start: .57, end: .63 }],
+  'interaction-lab': [{ planet: 'astronaut', title: 'Extravehicular explorer', start: .64, end: .70 }, { planet: 'horizon', title: '04 / Event Horizon', start: .70, end: .77 }],
+  resume: [{ planet: 'arcadia', title: '05 / Arcadia', start: .77, end: .83 }],
+  contact: [{ planet: 'equinox', title: '06 / Equinox', start: .83, end: .89 }],
+  notes: [{ planet: 'portrait', title: 'Final approach / portrait assembly', start: .89, end: 1 }],
 };
-function Encounter({ planet, title, motionOn, theme, enabled, onExplore }) {
-  const host = useRef(null);
-  const [visible, setVisible] = useState(false);
-  const progressRef = useRef(0);
-  useEffect(() => {
-    const el = host.current;
-    let top = 0, travel = 1;
-    const update = () => { progressRef.current = Math.max(0, Math.min(1, (scrollY - top + innerHeight * .25) / travel)); };
-    const measure = () => { top = el.getBoundingClientRect().top + scrollY; travel = Math.max(1, el.offsetHeight - el.firstElementChild.offsetHeight + innerHeight * .25); update(); };
-    const observer = new ResizeObserver(measure); observer.observe(el);
-    measure(); window.addEventListener('scroll', update, { passive: true }); window.addEventListener('resize', measure);
-    return () => { observer.disconnect(); window.removeEventListener('scroll', update); window.removeEventListener('resize', measure); };
-  }, []);
-  useEffect(() => {
-    const observer = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: .05 });
-    observer.observe(host.current);
-    return () => observer.disconnect();
-  }, []);
-  return <figure ref={host} className={`mobile-encounter${motionOn ? " mobile-encounter--cinematic" : ""}`} data-planet={planet}>
-    <MobilePlanetScene planet={planet} motionOn={motionOn} theme={theme} visible={enabled && visible} progressRef={progressRef} />
-    <figcaption><span>{title}</span>{!['spacecraft', 'fighter', 'station', 'astronaut'].includes(planet) && <button type="button" onClick={e => onExplore(planet, e.currentTarget)}>Explore {planet === 'horizon' ? 'Event Horizon' : planet} ↗</button>}</figcaption>
+const explorable = new Set(['inkfall','aetheris','moonfall','horizon','arcadia','equinox']);
+function Encounter({ planet, title, start, end, onExplore }) {
+  return <figure className="mobile-encounter mobile-world-runway" data-planet={planet} data-start={start} data-end={end}>
+    <figcaption><span>{title}</span>{explorable.has(planet) && <button type="button" onClick={e => onExplore(planet, e.currentTarget)}>Explore {planet === 'horizon' ? 'Event Horizon' : planet} ↗</button>}</figcaption>
   </figure>;
 }
-function MobileJourney({ beats, motionOn, theme, enabled, onExplore, onPosition }) {
+function MobileJourney({ beats, motionOn, enabled, onExplore, onPosition }) {
   const host = useRef(null);
+  const [progress, setProgress] = useState(0);
   useEffect(() => {
-    let frame;
+    let frame = 0;
     const nodes = [...host.current.querySelectorAll('[data-mobile-beat]')];
-    let tops = [], maxScroll = 1;
-    const measure = () => {
-      tops = nodes.map(el => el.getBoundingClientRect().top + scrollY);
-      maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-      update();
-    };
+    const runways = [...host.current.querySelectorAll('[data-start]')];
+    let tops = [], ranges = [], maxScroll = 1;
     const update = () => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        const threshold = scrollY + innerHeight * .45;
+        const threshold = scrollY + innerHeight * .5;
         let index = 0;
         while (index + 1 < tops.length && tops[index + 1] < threshold) index++;
         onPosition(index, Math.min(1, Math.max(0, scrollY / maxScroll)));
+        let p = 0;
+        for (const range of ranges) {
+          if (threshold < range.top) break;
+          p = range.start + (range.end - range.start) * Math.max(0, Math.min(1, (threshold - range.top) / range.height));
+          if (threshold < range.top + range.height) break;
+        }
+        setProgress(p);
       });
+    };
+    const measure = () => {
+      tops = nodes.map(el => el.getBoundingClientRect().top + scrollY);
+      ranges = runways.map(el => ({ top: el.getBoundingClientRect().top + scrollY, height: Math.max(1, el.offsetHeight), start: Number(el.dataset.start), end: Number(el.dataset.end) }));
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      update();
     };
     const observer = new ResizeObserver(measure); observer.observe(host.current);
     measure(); window.addEventListener('scroll', update, { passive: true }); window.addEventListener('resize', measure);
     return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener('scroll', update); window.removeEventListener('resize', measure); };
-  }, [onPosition]);
-  return <main id="main" ref={host} className="mobile-journey">
+  }, [onPosition, motionOn]);
+  return <main id="main" ref={host} className="mobile-journey mobile-shared-world">
+    {enabled && motionOn && <WorldScene progress={progress} motionOn mobile />}
     {beats.map((beat, index) => <Fragment key={beat.id}>
-      {encounters[beat.id]?.map((encounter, i) => <Encounter key={`${beat.id}-${i}`} {...encounter} motionOn={motionOn} theme={theme} enabled={enabled} onExplore={onExplore} />)}
+      {motionOn && encounters[beat.id]?.map((encounter, i) => <Encounter key={`${beat.id}-${i}`} {...encounter} onExplore={onExplore} />)}
+      {!motionOn && encounters[beat.id]?.filter(e => explorable.has(e.planet)).map(e => <button className="mobile-static-explore" key={e.planet} onClick={event => onExplore(e.planet,event.currentTarget)}>Explore {e.title} ↗</button>)}
       <section id={beat.id} className="mobile-chapter" data-mobile-beat={index} aria-labelledby={`mobile-title-${beat.id}`}>
         <SectionLabel number={beat.number}>{beat.eyebrow}</SectionLabel>
         {index === 0 ? <h1 id={`mobile-title-${beat.id}`}>{beat.headline}</h1> : <h2 id={`mobile-title-${beat.id}`}>{beat.headline}</h2>}
@@ -73,5 +72,4 @@ function MobileJourney({ beats, motionOn, theme, enabled, onExplore, onPosition 
     </Fragment>)}
   </main>;
 }
-
 export default memo(MobileJourney);
