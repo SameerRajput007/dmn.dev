@@ -144,14 +144,32 @@ export default function App() {
   }, []);
   const beats = useMemo(makeBeats, []);
   const mobile = useMobile();
-  const [entered, setEntered] = useState(false);
+  const [entered, setEntered] = useState(() => Boolean(window.history.state?.dmnNavigation?.planet));
   useEffect(() => {
     if (!entered) return;
     // Focus only after the portfolio is committed and visible.
     const frame = requestAnimationFrame(() => document.querySelector(".topbar .wordmark")?.focus());
     return () => cancelAnimationFrame(frame);
   }, [entered]);
-  const [exploring, setExploring] = useState(false);
+  const [navigation, setNavigation] = useState(() => window.history.state?.dmnNavigation || {});
+  const exploring = navigation.planet || false;
+  const navigate = (next) => {
+    window.history.pushState({ ...window.history.state, dmnNavigation: next }, "");
+    setNavigation(next);
+  };
+  const setExploring = (planet) => {
+    if (planet) navigate({ planet });
+    else if (window.history.state?.dmnNavigation?.planet) window.history.back();
+  };
+  const setCameraView = (camera) => {
+    if (camera) navigate({ planet: exploring, camera: true });
+    else if (window.history.state?.dmnNavigation?.camera) window.history.back();
+  };
+  useEffect(() => {
+    const onPop = (event) => setNavigation(event.state?.dmnNavigation || {});
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
   const exploreButton = useRef(null);
   useEffect(() => {
     if (!exploring) return;
@@ -285,7 +303,7 @@ export default function App() {
         <div className="scene-status" aria-hidden="true"><span className="scene-status__light" /> WORLD SYSTEMS ONLINE <span className="scene-status__separator">/</span> {chapters[activeChapter].eyebrow.toUpperCase()}</div>
       </div>
       </div>
-      {exploring && <Suspense fallback={<section className="planet-explorer" role="dialog" aria-label="Loading planet"><header>ENTERING {exploring.toUpperCase()}… <button onClick={()=>setExploring(false)}>RETURN TO ORBIT</button></header></section>}>{exploring === "horizon" ? <HorizonExplorer mobile={mobile} motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} /> : <PlanetExplorer planet={exploring} theme={theme} onThemeChange={() => setTheme(v => v === "dark" ? "light" : "dark")} motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} />}</Suspense>}
+      {exploring && <Suspense fallback={<section className="planet-explorer" role="dialog" aria-label="Loading planet"><header>ENTERING {exploring.toUpperCase()}… <button onClick={()=>setExploring(false)}>RETURN TO ORBIT</button></header></section>}>{exploring === "horizon" ? <HorizonExplorer mobile={mobile} motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} /> : <PlanetExplorer cameraView={Boolean(navigation.camera)} onCameraView={setCameraView} planet={exploring} theme={theme} onThemeChange={() => setTheme(v => v === "dark" ? "light" : "dark")} motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} />}</Suspense>}
     </>
   );
 }
