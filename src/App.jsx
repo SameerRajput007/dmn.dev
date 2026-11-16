@@ -137,6 +137,13 @@ function makeBeats() {
   ];
 }
 
+function readNavigation() {
+  const params = new URLSearchParams(window.location.search);
+  const planet = params.get("world");
+  if (!["inkfall", "aetheris", "moonfall", "arcadia", "equinox", "horizon"].includes(planet)) return {};
+  return { planet, camera: planet !== "horizon" && params.get("view") === "camera" };
+}
+
 export default function App() {
   useLayoutEffect(() => {
     // Commit-time handoff: the opaque React entrance exists before removing HTML cover.
@@ -144,29 +151,38 @@ export default function App() {
   }, []);
   const beats = useMemo(makeBeats, []);
   const mobile = useMobile();
-  const [entered, setEntered] = useState(() => Boolean(window.history.state?.dmnNavigation?.planet));
+  const [entered, setEntered] = useState(() => Boolean(readNavigation().planet));
   useEffect(() => {
     if (!entered) return;
     // Focus only after the portfolio is committed and visible.
     const frame = requestAnimationFrame(() => document.querySelector(".topbar .wordmark")?.focus());
     return () => cancelAnimationFrame(frame);
   }, [entered]);
-  const [navigation, setNavigation] = useState(() => window.history.state?.dmnNavigation || {});
+  const [navigation, setNavigation] = useState(readNavigation);
   const exploring = navigation.planet || false;
-  const navigate = (next) => {
-    window.history.pushState({ ...window.history.state, dmnNavigation: next }, "");
+  const navigate = (next, replace = false) => {
+    const url = new URL(window.location.href);
+    if (next.planet) url.searchParams.set("world", next.planet);
+    else url.searchParams.delete("world");
+    if (next.camera) url.searchParams.set("view", "camera");
+    else url.searchParams.delete("view");
+    const state = { ...window.history.state, dmnNavigation: next, dmnOwned: !replace };
+    if (replace) window.history.replaceState(state, "", url);
+    else window.history.pushState(state, "", url);
     setNavigation(next);
   };
   const setExploring = (planet) => {
     if (planet) navigate({ planet });
-    else if (window.history.state?.dmnNavigation?.planet) window.history.back();
+    else if (window.history.state?.dmnOwned) window.history.back();
+    else navigate({}, true);
   };
   const setCameraView = (camera) => {
     if (camera) navigate({ planet: exploring, camera: true });
-    else if (window.history.state?.dmnNavigation?.camera) window.history.back();
+    else if (window.history.state?.dmnOwned) window.history.back();
+    else navigate({ planet: exploring }, true);
   };
   useEffect(() => {
-    const onPop = (event) => setNavigation(event.state?.dmnNavigation || {});
+    const onPop = () => setNavigation(readNavigation());
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
@@ -255,7 +271,7 @@ export default function App() {
 
   return (
     <>
-      {!entered && <GalacticEye onEnter={() => { window.scrollTo(0, 0); setEntered(true); }} />}
+      {!entered && <GalacticEye onEnter={() => { window.history.replaceState({ ...window.history.state, dmnNavigation: {}, dmnOwned: false }, "", window.location.href); window.scrollTo(0, 0); setEntered(true); }} />}
       <div style={{ opacity: entered ? 1 : 0, transitionProperty: "none" }} data-entrance-pending={!entered ? "" : undefined} inert={!entered || exploring} aria-hidden={!entered || exploring ? true : undefined}>
       <a className="skip-link" href="#arrival">Skip to content</a>
       <div className="site-shell" data-motion={motionOn && !reducedPreference ? "on" : "off"}>
