@@ -26,3 +26,7 @@ The previously prepared cloud-texture fallback patch remains separate and unappl
 ## Handoff release candidate
 
 The local startup implementation was preserved in `29778a1` on the isolated `feature/startup-release-review` branch. The previously validated cloud fallback was applied in `d751280`. Historical readiness results above describe the earlier investigation, not fresh validation of the combined candidate. All ten desktop startup combinations were reported passing before handoff; final failure-path, desktop parity, mobile and combined cloud checks remain pending. No production cutover is authorized.
+
+### Combined candidate validation (3c01cae)
+
+User-provided local terminal results confirm lint, production build, 24/24 unit tests, ten startup theme/load combinations (zero measured startup CLS), five failure paths, and Chromium/Firefox/WebKit functional reviews all passed. The separate browser review reported no browser errors. Desktop screenshot parity, seven-width mobile regression and physical/hosted checks remain pending. These results apply to the tested runtime at `3c01cae`; this documentation-only update does not change runtime code.
