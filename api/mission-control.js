@@ -1,11 +1,12 @@
+import { protectMission } from "../server/mission-security.js";
+
 const fallback = "Mission intelligence is temporarily offline. You can still explore the portfolio and use the navigation controls.";
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "POST required" });
-  const origin = req.headers.origin;
-  if (origin && origin !== "https://" + req.headers.host) return res.status(403).json({ error: "Origin not allowed" });
   const question = req.body?.question;
   if (typeof question !== "string" || !question.trim() || question.length > 600) return res.status(400).json({ error: "Enter a question of up to 600 characters." });
+  if (!(await protectMission(req, res, "chat"))) return;
   if (!process.env.GROQ_API_KEY) { console.error("Mission intelligence: GROQ_API_KEY missing"); return res.status(200).json({ reply: fallback, offline: true }); }
   try {
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
