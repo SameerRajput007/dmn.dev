@@ -22,3 +22,7 @@ Final results are recorded below after the complete suite. Local browser recordi
 Work stays on `feature/mobile-experience`. Recovery refs remain at `8b91cf5`, `53f5a50` and `c8e2097`. This startup correction changes neither the accepted mobile layout nor post-entry desktop design. No merge, push, deployment, environment write or live alias change is part of this task.
 
 The previously prepared cloud-texture fallback patch remains separate and unapplied. The existing cloud-texture 404, Three.js chunk warning and unset SITE_URL are not silently resolved by this startup fix. Existing readiness and deployment runbooks still apply; final physical approval remains pending.
+
+## Handoff release candidate
+
+The local startup implementation was preserved in `29778a1` on the isolated `feature/startup-release-review` branch. The previously validated cloud fallback was applied in `d751280`. Historical readiness results above describe the earlier investigation, not fresh validation of the combined candidate. All ten desktop startup combinations were reported passing before handoff; final failure-path, desktop parity, mobile and combined cloud checks remain pending. No production cutover is authorized.
