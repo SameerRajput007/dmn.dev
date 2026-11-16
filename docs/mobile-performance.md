@@ -114,3 +114,18 @@ An initial comparison detected a small rasterization difference in the unchanged
 | Cross-browser review | Chromium and WebKit passed; Firefox launch failed with “Could not find profile folder” |
 
 The all-review runner returns failure because Firefox could not launch; this is not reported as a universal browser pass. Local validation JSON/logs preserve the individual outcomes. The desktop source/stylesheet/security/deployment files are unchanged from accepted mobile commit `53f5a50`, except the explicitly conditional App mobile callback/progress integration. Both local and remote approved desktop refs were checked at `8b91cf5`; main is not modified.
+
+
+## Hosted preview delivery — 2026-11-16
+
+Implementation commit `ccd886297b0ef65ccd56b6f3463ce861f39caa5e` was pushed only to `feature/mobile-experience`. The GitHub integration created a READY deployment with environment `preview`; no CLI production deployment or alias assignment was used.
+
+- Branch preview: https://dmn-dev-git-feature-mobile-experience-daemon21.vercel.app
+- First verified immutable implementation preview: https://dmn-jnd7jaim7-daemon21.vercel.app
+- Authenticated hosted checks passed at 390px and 1440px: opening, mobile chapters, EQUINOX region/camera switching, theme control, no horizontal overflow and desktop navigation. No uncaught page errors occurred.
+- Existing Vercel SSO protection is retained. Anonymous access redirects to Vercel sign-in; owner-authenticated requests serve the application. Verification credentials are never included in this report, committed files or handoff URLs.
+- `dmn-dev.vercel.app` retained deployment `dpl_BKseByJUSLAVPZnRvzkjmCYFD7Mv` before and after the feature preview. Main stayed at `946b458`; the approved desktop branch stayed at `8b91cf5`. Recovery checkpoint `53f5a50` remains an ancestor and a local recovery tag.
+- Hosted inspection found `/galactic-clouds.jpg` returns 404 on both the preview and existing live site; the asset is absent from both accepted baseline trees. The existing procedural opening fallback remains, and no approved desktop asset was replaced to hide this pre-existing warning.
+- Vercel's build passed. Remaining build notices are the existing Three.js chunk size, unset `SITE_URL` and a Vercel/npm `cache-dir` environment warning. Firefox profile launch, manual screen-reader review and physical-device profiling remain documented limitations.
+
+A final documentation-only push records these results; its application source and build assets are identical to the verified implementation commit. The final handoff supplies the current immutable preview URL. Await final physical mobile and desktop approval; no merge or production promotion is authorized.
