@@ -3,7 +3,7 @@ import globals from "globals";
 
 export default [
   {
-    ignores: ["work/**", "dist/**", "node_modules/**", "coverage/**", "public/draco/**"],
+    ignores: ["work/**", "dist/**", "node_modules/**", "coverage/**", "public/draco/**", "experiments/*-backup-*/**"],
   },
   {
     files: ["**/*.{js,jsx}"],

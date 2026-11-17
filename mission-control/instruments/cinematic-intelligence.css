@@ -1,0 +1,164 @@
+.screen.dmn-cinematic-instrument {
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      color-mix(in srgb, var(--instrument-accent) 16%, #07101b),
+      transparent 75%
+    ),
+    linear-gradient(145deg, #111d2b, #040911) !important;
+  border-color: var(--instrument-accent) !important;
+  box-shadow:
+    inset 0 0 24px #0008,
+    0 0 18px color-mix(
+      in srgb, var(--instrument-accent) 14%, transparent
+    ) !important;
+}
+
+.screen.dmn-cinematic-instrument .readings,
+.screen.dmn-cinematic-instrument .secondary-live-graph,
+.screen.dmn-cinematic-instrument .secondary-reading,
+.screen.dmn-cinematic-instrument .secondary-detail,
+.screen.dmn-cinematic-instrument .dmn-instrument-visual,
+.screen.dmn-cinematic-instrument .dmn-instrument-graph {
+  display: none !important;
+}
+
+.dmn-cinematic-field {
+  width: 100%;
+  color: #d9ebff;
+  font-family: monospace;
+}
+
+.cinematic-viewport {
+  height: 165px;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(
+    in srgb, var(--instrument-accent) 35%, transparent
+  );
+  background:
+    radial-gradient(
+      ellipse at center,
+      color-mix(in srgb, var(--instrument-accent) 13%, #07101c),
+      #030811 80%
+    );
+}
+
+.cinematic-viewport canvas {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  cursor: grab;
+  touch-action: none;
+}
+
+.cinematic-overlay {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 8px;
+  letter-spacing: .6px;
+  color: var(--instrument-accent);
+  pointer-events: none;
+}
+
+.cinematic-axis {
+  position: absolute;
+  bottom: 6px;
+  left: 8px;
+  font-size: 8px;
+  color: #89a9c0;
+  pointer-events: none;
+}
+
+.cinematic-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.cinematic-footer strong {
+  color: var(--instrument-accent);
+  font-size: 16px;
+}
+
+.cinematic-tools {
+  display: flex;
+  gap: 4px;
+}
+
+.screen .cinematic-tools button {
+  width: 23px !important;
+  height: 23px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  font: 13px monospace !important;
+  border: 1px solid color-mix(
+    in srgb, var(--instrument-accent) 45%, transparent
+  ) !important;
+  background: #102031 !important;
+  color: var(--instrument-accent) !important;
+  border-radius: 3px !important;
+  cursor: pointer;
+}
+
+.screen .cinematic-tools button:hover {
+  background: #29425b !important;
+  color: white !important;
+}
+
+.cinematic-note {
+  color: #8da9bd;
+  font-size: 7px;
+  letter-spacing: .5px;
+  margin-top: 5px;
+}
+
+
+/* DMN_LIVE_3D_PREVIEWS */
+
+.screen.dmn-cinematic-instrument .dial,
+.screen.dmn-cinematic-instrument .secondary-live-graph {
+  display: none !important;
+}
+
+.screen.dmn-cinematic-instrument .cinematic-viewport {
+  height: 185px;
+}
+
+.final-miniature.dmn-has-3d {
+  position: relative;
+  overflow: hidden;
+}
+
+.final-miniature.dmn-has-3d > :not(.final-miniature-title):not(.dmn-miniature-3d) {
+  visibility: hidden;
+}
+
+.final-miniature .dmn-miniature-3d {
+  position: absolute;
+  top: 25px;
+  bottom: 8px;
+  left: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 33px);
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse, #183044, #050b14
+  );
+}
+
+.holographic-preview.dmn-has-3d
+.holographic-preview-graph {
+  background: radial-gradient(
+    ellipse, #183044, #050b14
+  );
+  object-fit: contain;
+}

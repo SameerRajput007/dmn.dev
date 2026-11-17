@@ -2,9 +2,22 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
-export default function MissionDepth({ phase, level }) {
+export default function MissionDepth({
+  phase,level,latency,signal,repositoryCount
+}) {
   const host = useRef(null);
-  const active = useRef(phase);
+  const active=useRef(phase);
+
+  // DMN_LIVE_INSTRUMENTS
+  const readings=useRef({
+    latency,signal,repositoryCount
+  });
+
+  useEffect(()=>{
+    readings.current={
+      latency,signal,repositoryCount
+    };
+  },[latency,signal,repositoryCount]);
 
   useEffect(() => {
     active.current = phase;
@@ -428,6 +441,13 @@ export default function MissionDepth({ phase, level }) {
     core.add(points);
 
     const instruments = [];
+    const displays = [];
+    const labels = [
+      ["voice","VOICE ACTIVITY"],
+      ["repos","PUBLIC REPOS"],
+      ["signal","AI SIGNAL"],
+      ["latency","AI LATENCY"]
+    ];
 
     for (const [x, y, z, r] of [
       [-4, 1.8, -1, 0.65],
@@ -442,6 +462,31 @@ export default function MissionDepth({ phase, level }) {
 
       scene.add(g);
       instruments.push(g);
+
+      const [id,title]=labels[displays.length];
+
+      const canvas=document.createElement("canvas");
+      canvas.width=canvas.height=512;
+
+      const ctx=canvas.getContext("2d");
+      const texture=new THREE.CanvasTexture(canvas);
+      texture.colorSpace=THREE.SRGBColorSpace;
+
+      const sprite=new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map:texture,
+          transparent:true,
+          depthWrite:false
+        })
+      );
+
+      sprite.position.set(x,y,z+.15);
+      sprite.scale.set(r*2.4,r*2.4,1);
+      scene.add(sprite);
+
+      displays.push({
+        id,title,ctx,texture,last:""
+      });
 
       for (let k = 0; k < 5; k++) {
         ring(
@@ -463,6 +508,137 @@ export default function MissionDepth({ phase, level }) {
         new THREE.Vector3(x * 0.65, y * 0.65, z),
         new THREE.Vector3(x * 0.48, y * 0.48, 0)
       ], blue, 0.22, scene);
+    }
+
+
+    let lastReading=-Infinity;
+
+    function updateInstruments(now,mode){
+      if(now-lastReading<100)return;
+      lastReading=now;
+
+      const data=readings.current;
+
+      const audioActive=
+        mode==="listening"||mode==="speaking";
+
+      const voice=audioActive
+        ? Math.round(
+            Math.min(1,Math.max(0,level.current||0))*100
+          )
+        : 0;
+
+      for(const item of displays){
+        let value="--";
+        let sub="STANDBY";
+        let color="#65dfff";
+        let progress=0;
+
+        switch(item.id){
+          case "voice":
+            value=voice+"%";
+            sub=audioActive?mode.toUpperCase():"IDLE";
+            progress=voice/100;
+            color=mode==="listening"
+              ? "#64f5cf":"#65dfff";
+            break;
+
+          case "latency":
+            value=data.signal==="LINKING"
+              ? "..."
+              : data.latency===null
+                ? "--":String(data.latency);
+            sub=data.signal==="LINKING"
+              ? "MEASURING":"MS / LAST REQUEST";
+            break;
+
+          case "signal":
+            value=data.signal||"STANDBY";
+            sub="LAST AI REQUEST";
+            color=value==="LIVE"
+              ? "#64f5cf"
+              : ["ERROR","OFFLINE","LINKING"].includes(value)
+                ? "#ff4268":"#65dfff";
+            progress=value==="LIVE"?1:0;
+            break;
+
+          case "repos":
+            value=data.repositoryCount===null
+              ? "--"
+              : String(data.repositoryCount).padStart(2,"0");
+            sub=data.repositoryCount===null
+              ? "NO SIGNAL":"GITHUB / PUBLIC";
+            color=data.repositoryCount===null
+              ? "#65dfff":"#64f5cf";
+            break;
+        }
+
+        const key=[value,sub,color,progress].join("|");
+        if(item.last===key||!item.ctx)continue;
+        item.last=key;
+
+        const ctx=item.ctx;
+        ctx.clearRect(0,0,512,512);
+
+        ctx.beginPath();
+        ctx.arc(256,256,177,0,Math.PI*2);
+        ctx.fillStyle="rgba(3,14,27,.85)";
+        ctx.fill();
+
+        for(let i=0;i<60;i++){
+          const a=i*Math.PI/30-Math.PI/2;
+          const r=i%5===0?180:191;
+
+          ctx.beginPath();
+          ctx.moveTo(
+            256+Math.cos(a)*r,
+            256+Math.sin(a)*r
+          );
+          ctx.lineTo(
+            256+Math.cos(a)*204,
+            256+Math.sin(a)*204
+          );
+
+          ctx.strokeStyle=i%5===0
+            ? color:"rgba(101,223,255,.3)";
+          ctx.lineWidth=i%5===0?3:1;
+          ctx.stroke();
+        }
+
+        if(progress>0){
+          ctx.beginPath();
+          ctx.arc(
+            256,256,166,-Math.PI/2,
+            -Math.PI/2+Math.PI*2*progress
+          );
+          ctx.strokeStyle=color;
+          ctx.lineWidth=7;
+          ctx.shadowColor=color;
+          ctx.shadowBlur=15;
+          ctx.stroke();
+          ctx.shadowBlur=0;
+        }
+
+        ctx.textAlign="center";
+        ctx.textBaseline="middle";
+
+        ctx.fillStyle="#91b8cc";
+        ctx.font="500 25px monospace";
+        ctx.fillText(item.title,256,186,320);
+
+        ctx.fillStyle=color;
+        ctx.font="bold 60px monospace";
+        ctx.shadowColor=color;
+        ctx.shadowBlur=12;
+        ctx.fillText(value,256,258,320);
+
+        ctx.shadowBlur=0;
+        ctx.fillStyle="#a0c8db";
+        ctx.font="400 23px monospace";
+        ctx.fillText(sub,256,324,300);
+
+        item.texture.needsUpdate=true;
+      }
     }
 
     const reduced = window.matchMedia(
@@ -628,7 +804,8 @@ export default function MissionDepth({ phase, level }) {
         (.42 + Math.sin(t * 1.5) * .07 +
         amplitude * .28) * assembly;
 
-      renderer.render(scene, camera);
+      updateInstruments(now,mode);
+      renderer.render(scene,camera);
 
       frame = requestAnimationFrame(draw);
     };
@@ -646,6 +823,7 @@ export default function MissionDepth({ phase, level }) {
         o.material?.dispose();
       });
 
+      displays.forEach(item=>item.texture.dispose());
       glowTexture.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

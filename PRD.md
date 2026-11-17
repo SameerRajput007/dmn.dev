@@ -143,3 +143,11 @@ The refined mobile runtime at `c8e2097` is accepted for final physical verificat
 ### First-paint entrance gate — 2026-11-16
 
 Startup must show the opaque cinematic entrance before prerendered portfolio content can paint. The existing entrance completion callback reveals the portfolio; no timed loading gate is permitted. Semantic content and an explicit native fallback remain accessible if modules fail; JavaScript-disabled visitors receive the semantic page directly.
+
+<!-- DMN_PRODUCTION_REVIEW_20261117 -->
+### Production optimization acceptance
+
+- Preserve existing cinematic visuals and interactions.
+- Production browser audit: 10/10 scenarios completed.
+- Mission Control idle animation timing: 60 FPS across tested viewports.
+- Full interaction and physical-device verification remain required.

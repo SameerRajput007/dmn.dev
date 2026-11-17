@@ -181,3 +181,16 @@ Readiness verification is complete locally: 24 unit tests, lint/build, all three
 ### First-paint entrance gate — 2026-11-16
 
 Startup regression root cause: scripts/prepare-seo.mjs exposed semantic #root HTML before React replaced it; GalacticEye mounts only after bundle execution. The fix retains SEO/GEO HTML, adds a static pre-React entrance and critical visibility CSS, and releases content through the existing onEnter callback. No session skip or timed workaround added. Preserve recovery commits 8b91cf5, 53f5a50 and c8e2097. No merge, production deployment or live alias change authorized.
+
+<!-- DMN_PRODUCTION_REVIEW_20261117 -->
+### 2026-11-17 production optimization checkpoint
+
+Production build completed in 1.07 seconds.
+All 24 automated tests passed.
+Ten browser scenarios completed without JavaScript errors,
+failed requests, horizontal overflow or detected accessibility violations.
+Portfolio idle animation timing: 58-60 FPS.
+Mission Control idle animation timing: 60 FPS.
+Mission Control local load times: 656-1339 ms.
+Remaining concerns: startup long tasks, interactive regression
+verification and physical-device testing.

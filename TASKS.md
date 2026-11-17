@@ -239,3 +239,18 @@ Final readiness results: lint/build/diff checks pass; 24 unit tests pass; Chromi
 ### First-paint entrance gate — 2026-11-16
 
 Startup flash fix: inspect prerender/createRoot handoff; add critical opaque HTML entrance gate, theme initialization, commit-based handoff, native fallback and React/WebGL failure paths. Validate frame samples/recordings, both themes, load/cache/throttle cases, existing browser/mobile suites and desktop parity. See docs/startup-entrance.md for final results. Production deployment remains on hold.
+
+<!-- DMN_PRODUCTION_REVIEW_20261117 -->
+### Production optimization review
+
+- [x] Production lint
+- [x] All 24 automated tests
+- [x] Production build
+- [x] Dependency vulnerability audit
+- [x] Ten production browser audit scenarios
+- [x] Automated accessibility checks
+- [x] Startup and CPU profiling
+- [ ] Full interactive regression verification
+- [ ] Physical mobile-device verification
+- [ ] GitHub release checkpoint
+- [ ] Official production deployment

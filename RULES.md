@@ -103,3 +103,12 @@ These rules apply to every implementation, prototype, review, and release in thi
 ### First-paint entrance gate — 2026-11-16
 
 Keep entrance-critical CSS in the HTML head and startup theme logic in a CSP-compatible same-origin script. Never expose prerendered content during module loading, gate entry on an arbitrary timeout, or remove semantic HTML to hide a flash. Preserve native module-failure access, no-JavaScript content and reduced-motion entry. Desktop startup bug fixes must not alter approved post-entry visuals.
+
+<!-- DMN_PRODUCTION_REVIEW_20261117 -->
+### Performance preservation rules
+
+- Do not reduce visual quality to improve benchmark scores.
+- Do not remove existing interactive functionality.
+- Validate production builds before deployment.
+- Distinguish emulated viewport tests from physical-device tests.
+- Preserve experimental projects outside release commits unless explicitly approved.

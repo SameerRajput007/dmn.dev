@@ -12,7 +12,9 @@
     "test:browser": "node tests/browser-review.mjs",
     "predev": "node scripts/prepare-astronaut.mjs",
     "prebuild": "node scripts/prepare-astronaut.mjs",
-    "postbuild": "node scripts/prepare-seo.mjs"
+    "postbuild": "node scripts/prepare-seo.mjs",
+    "lint:production": "eslint src mission-control api scripts tests vite.config.js",
+    "lint:experiments": "eslint experiments"
   },
   "dependencies": {
     "@upstash/ratelimit": "^2.2.1",
@@ -22,7 +24,9 @@
     "three": "^0.170.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
     "@vitejs/plugin-react": "^6.1.1",
     "axe-core": "^4.14.0",
     "eslint": "^10.10.0",

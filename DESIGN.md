@@ -132,3 +132,11 @@ The accepted desktop/mobile layouts, assets and cinematic identity remain frozen
 ### First-paint entrance gate — 2026-11-16
 
 Startup-only correction: the static loading shell uses the existing black entrance background and caption typography. No nebula, camera, asset, animation-duration, chapter layout or mobile-style changes. The native loading fallback is keyboard accessible. Portfolio focus is scheduled after its visible React commit, preserving the approved focus outline.
+
+<!-- DMN_PRODUCTION_REVIEW_20261117 -->
+### Optimization design constraints
+
+Preserve the existing cinematic environment, planetary models,
+spacecraft, holographic instruments, lighting, typography,
+animations and responsive visual identity.
+Performance changes must not intentionally degrade the design.

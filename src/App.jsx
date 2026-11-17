@@ -152,7 +152,25 @@ export default function App() {
   }, []);
   const beats = useMemo(makeBeats, []);
   const mobile = useMobile();
-  const [entered, setEntered] = useState(() => Boolean(readNavigation().planet));
+  // DMN_SESSION_NAVIGATION
+  const [entered, setEntered] = useState(() => {
+    try {
+      return Boolean(readNavigation().planet)
+        || sessionStorage.getItem("dmn-entered") === "1"
+        || sessionStorage.getItem("dmn-returning") === "1";
+    } catch {
+      return Boolean(readNavigation().planet);
+    }
+  });
+
+  useEffect(() => {
+    if (!entered) return;
+
+    try {
+      sessionStorage.setItem("dmn-entered", "1");
+    } catch { /* Continue when browser storage is unavailable. */ }
+  }, [entered]);
+
   useEffect(() => {
     if (!entered) return;
     // Focus only after the portfolio is committed and visible.
@@ -213,6 +231,39 @@ export default function App() {
   });
   const [reducedPreference, setReducedPreference] = useState(false);
   const journeyRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!entered || exploring) return;
+
+    let frame = 0;
+
+    try {
+      if (sessionStorage.getItem("dmn-returning") !== "1") {
+        return;
+      }
+
+      const saved = Number(
+        sessionStorage.getItem("dmn-portfolio-scroll") || 0
+      );
+
+      sessionStorage.removeItem("dmn-returning");
+
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          window.scrollTo({
+            top: saved,
+            behavior: "instant"
+          });
+        });
+      });
+
+    } catch { /* Continue when browser storage is unavailable. */ }
+
+    return () => cancelAnimationFrame(frame);
+
+  }, [entered, exploring]);
+
+
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

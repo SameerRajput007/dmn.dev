@@ -176,3 +176,12 @@ Runtime architecture and source remain unchanged from `c8e2097`. A separate clou
 ### First-paint entrance gate — 2026-11-16
 
 Production SEO preparation inserts semantic HTML into #root; React uses createRoot, not hydration. Critical head CSS and a static entrance outside #root now cover this handoff. A same-origin blocking startup.js initializes the persisted theme under the existing CSP. App removes the static cover in a layout effect only after the React entrance commits; data-entrance-pending hides portfolio paint until entered. StartupBoundary restores the captured semantic HTML on React initialization errors.
+
+<!-- DMN_PRODUCTION_REVIEW_20261117 -->
+### Runtime optimization
+
+- Visibility-aware instrument rendering.
+- Shared geometry and reusable vector allocations.
+- Deferred planetary observation dependencies.
+- Lazy initialization of secondary WebGL renderers.
+- Production CPU profiling identifies Three.js as the primary sampled workload.

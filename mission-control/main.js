@@ -1,7 +1,31 @@
+import { installCinematicIntelligence } from "./instruments/CinematicIntelligence.js";
+import "./instruments/cinematic-intelligence.css";
 
-import React from "react";
-import {createRoot} from "react-dom/client";
-import PlanetObservation from "./PlanetObservation.jsx";
+import { installSpacecraftDiagnostics } from "./instruments/SpacecraftDiagnostics.js";
+import "./instruments/spacecraft-diagnostics.css";
+
+
+// DMN_LAZY_OBSERVATION_V1
+let dmnObservationRuntime;
+
+function dmnLoadObservation(){
+  if(!dmnObservationRuntime){
+    dmnObservationRuntime=Promise.all([
+      import("react"),
+      import("react-dom/client"),
+      import("./PlanetObservation.jsx")
+    ]).then(([react,dom,observation])=>({
+      React:react.default,
+      createRoot:dom.createRoot,
+      PlanetObservation:observation.default
+    })).catch(error=>{
+      dmnObservationRuntime=null;
+      throw error;
+    });
+  }
+
+  return dmnObservationRuntime;
+}
 
 import {
   createInkfall,
@@ -324,10 +348,28 @@ function resize(){
 
 window.addEventListener("resize",resize);
 
+// DMN_CPU_OPTIMIZATION_V2
+
+const dmnCoreScale = new THREE.Vector3(1.15,1.15,1.15);
+const dmnPacketOrigin = new THREE.Vector3();
+const dmnPacketBend = new THREE.Vector3();
+const dmnPacketEnd = new THREE.Vector3();
+const dmnOpticalDirection = new THREE.Vector3();
+const dmnOpticalNormal = new THREE.Vector3();
+
+function dmnSetText(element, value) {
+  const text = String(value);
+  if (element.textContent !== text) {
+    element.textContent = text;
+  }
+}
+
 const clock=new THREE.Clock();
 
 function animate(){
   requestAnimationFrame(animate);
+
+  if(document.hidden)return;
 
   const dt=Math.min(clock.getDelta(),.05);
   const blend=reduced?1:1-Math.exp(-dt*5);
@@ -337,11 +379,7 @@ function animate(){
     core.rotation.z+=dt*.05;
   }
 
-  const scale=1.15;
-  core.scale.lerp(
-    new THREE.Vector3(scale,scale,scale),
-    blend
-  );
+  core.scale.lerp(dmnCoreScale,blend);
 
   panels.forEach((p,i)=>{
     p.object.position.lerp(livingPanelPosition(p),blend);
@@ -457,9 +495,26 @@ const luminousMaterial = new THREE.MeshBasicMaterial({
   opacity: .9
 });
 
+// DMN_SHARED_GEOMETRY_V3
+
+const dmnBoxGeometries = new Map();
+
+function dmnBoxGeometry(w,h,d){
+  const key = `${w}:${h}:${d}`;
+
+  let geometry = dmnBoxGeometries.get(key);
+
+  if (!geometry) {
+    geometry = new THREE.BoxGeometry(w,h,d);
+    dmnBoxGeometries.set(key,geometry);
+  }
+
+  return geometry;
+}
+
 function box(w,h,d,x,y,z,material,parent=scene){
   const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(w,h,d),
+    dmnBoxGeometry(w,h,d),
     material
   );
   mesh.position.set(x,y,z);
@@ -729,6 +784,8 @@ panels.forEach((p,i)=>{
 
 function updateArchitecture(){
   requestAnimationFrame(updateArchitecture);
+
+  if(document.hidden)return;
 
   panels.forEach((p,i)=>{
     const v=p.object.position;
@@ -1063,9 +1120,9 @@ function updateCinematicRoom(dt){
     const v=panels[i].object.position;
 
     const points=[
-      new THREE.Vector3(0,0,0),
-      new THREE.Vector3(v.x*.45,0,v.z*.45),
-      new THREE.Vector3(v.x*.45,v.y,v.z),
+      dmnPacketOrigin,
+      dmnPacketBend.set(v.x*.45,0,v.z*.45),
+      dmnPacketEnd.set(v.x*.45,v.y,v.z),
       v
     ];
 
@@ -1793,7 +1850,7 @@ terminal.className = "chamber-terminal";
 
 terminal.innerHTML = `
   <div id="chamber-status">NEURAL LINK / STANDBY</div>
-  <div id="chamber-response" aria-live="polite">
+  <div id="chamber-response" aria-live="polite" tabindex="0" role="region" aria-label="Mission intelligence response">
     Intelligence ready. Awaiting your transmission.
   </div>
   <form id="chamber-form">
@@ -1803,7 +1860,7 @@ terminal.innerHTML = `
       aria-label="Ask mission intelligence"
       placeholder="Transmit a question..."
       maxlength="600" required>
-    <button type="submit">SEND</button>
+    <button type="submit" aria-label="Send mission command">SEND</button>
   </form>
 `;
 
@@ -1939,7 +1996,7 @@ async function transmitChamber(question){
       data.offline?"OFFLINE":"STANDBY"
     );
 
-  }catch(error){
+  }catch{
     if(responseBox.textContent==="Receiving transmission..."){
       responseBox.textContent=
         "Intelligence connection unavailable.";
@@ -2079,6 +2136,11 @@ const chamberClock=new THREE.Clock();
 
 function updateChamber(){
   requestAnimationFrame(updateChamber);
+
+  if(document.hidden){
+    chamberClock.getDelta();
+    return;
+  }
 
   const dt=Math.min(chamberClock.getDelta(),.05);
 
@@ -2354,18 +2416,18 @@ function updateSpatialWorkspace(now){
     }
   }
 
-  instrumentValues[0].textContent =
-    Math.round(chamberState.level*100)+"%";
+  dmnSetText(instrumentValues[0],
+    Math.round(chamberState.level*100)+"%");
 
-  instrumentValues[1].textContent =
+  dmnSetText(instrumentValues[1],
     chamberState.latency===null
       ?"—"
-      :chamberState.latency+"ms";
+      :chamberState.latency+"ms");
 
-  instrumentValues[2].textContent =
+  dmnSetText(instrumentValues[2],
     chamberState.phase==="STANDBY"
       ?"IDLE"
-      :chamberState.phase;
+      :chamberState.phase);
 
   document.body.style.setProperty(
     "--voice-energy",
@@ -3272,10 +3334,11 @@ function updateOpticalEnvironment(now){
   // Angle-sensitive optical highlights.
 
   for(const panel of panels){
-    const direction=camera.position.clone()
+    const direction=dmnOpticalDirection
+      .copy(camera.position)
       .sub(panel.object.position).normalize();
 
-    const normal=new THREE.Vector3(0,0,1)
+    const normal=dmnOpticalNormal.set(0,0,1)
       .applyQuaternion(panel.object.quaternion);
 
     const fresnel=Math.pow(
@@ -3850,6 +3913,7 @@ functionalDisplays.forEach((display,index)=>{
 
 const arrangePrimaryWorkspace=arrangeScreens;
 
+// eslint-disable-next-line no-func-assign -- Intentional staged workspace extension.
 arrangeScreens=function(){
   arrangePrimaryWorkspace();
 
@@ -4286,6 +4350,7 @@ for(const button of planetaryDock.querySelectorAll(
 
 const arrangeBeforeObservation=arrangeScreens;
 
+// eslint-disable-next-line no-func-assign -- Intentional staged workspace extension.
 arrangeScreens=function(){
   arrangeBeforeObservation();
 
@@ -4384,18 +4449,44 @@ function updateObservationWindows(now){
     // Mount only visible cameras to conserve GPU
     // resources and stop closed camera rendering.
 
-    if(visible&&!panel.reactRoot){
-      panel.reactRoot=createRoot(panel.host);
+    if(visible&&!panel.reactRoot&&!panel.dmnObservationLoading&&!panel.dmnObservationFailed){
+      panel.dmnObservationLoading=true;
+      panel.host.setAttribute("aria-busy","true");
 
-      panel.reactRoot.render(
-        React.createElement(
-          PlanetObservation,
-          {
-            planet:panel.planet,
-            motionOn:!reduced
-          }
-        )
-      );
+      dmnLoadObservation().then(runtime=>{
+        const current=windowStates.get(panel);
+
+        if(!activeScreens.has(panel)||
+           current?.minimized||
+           panel.reactRoot||
+           !panel.host.isConnected)return;
+
+        panel.host.replaceChildren();
+
+        panel.reactRoot=runtime.createRoot(panel.host);
+
+        panel.reactRoot.render(
+          runtime.React.createElement(
+            runtime.PlanetObservation,
+            {
+              planet:panel.planet,
+              motionOn:!reduced
+            }
+          )
+        );
+      }).catch(error=>{
+        console.error("Observation loading failed",error);
+
+        if(activeScreens.has(panel)){
+          panel.host.textContent=
+            "Optical link unavailable. Close and reopen to retry.";
+        }
+
+        panel.dmnObservationFailed=true;
+      }).finally(()=>{
+        panel.dmnObservationLoading=false;
+        panel.host.removeAttribute("aria-busy");
+      });
     }
 
     if(!visible&&panel.reactRoot){
@@ -4403,7 +4494,10 @@ function updateObservationWindows(now){
       panel.reactRoot=null;
     }
 
-    if(!visible)continue;
+    if(!visible){
+      panel.dmnObservationFailed=false;
+      continue;
+    }
 
     observationPosition.copy(
       panel.target
@@ -4439,11 +4533,11 @@ const universalResizeStates=new Map();
 
 let maximizedPanel=null;
 
-const resizeWorldPosition=new THREE.Vector3();
 
-const resizeWorldScale=new THREE.Vector3();
 
-const resizeCameraDirection=new THREE.Vector3();
+
+
+
 
 function allResizablePanels(){
   return [
@@ -4888,6 +4982,7 @@ function spatialTitle(panel){
 
 const spatialOriginalFocus=focus;
 
+// eslint-disable-next-line no-func-assign -- Intentional staged workspace extension.
 focus=function(panel){
 
   const wasActive=activeScreens.has(panel);
@@ -5232,7 +5327,7 @@ requestAnimationFrame(
 
 const gesturePanels=new WeakSet();
 
-let gestureActive=null;
+let _gestureActive=null;
 
 function fingerSpread(touches){
   const points=Array.from(touches);
@@ -5286,7 +5381,7 @@ function finishGesture(panel){
     "gesture-resizing"
   );
 
-  gestureActive=null;
+  _gestureActive=null;
 }
 
 function installPanelGestures(panel){
@@ -5320,7 +5415,7 @@ function installPanelGestures(panel){
         factor:resizeState(panel).factor
       };
 
-      gestureActive=panel;
+      _gestureActive=panel;
 
     },{passive:false,capture:true}
   );
@@ -5794,7 +5889,7 @@ document.addEventListener("keydown",event=>{
 
 // DMN_ADAPTIVE_COMMAND_BAR
 
-let usableWorkspaceHeight=innerHeight;
+let _usableWorkspaceHeight=innerHeight;
 
 let previousWorkspaceWidth=0;
 let previousWorkspaceHeight=0;
@@ -5829,6 +5924,7 @@ permanentTransmissionPanel.object.visible=false;
 
 const adaptiveOriginalFocus=focus;
 
+// eslint-disable-next-line no-func-assign -- Intentional staged workspace extension.
 focus=function(panel){
 
   if(panel===permanentTransmissionPanel){
@@ -5859,7 +5955,7 @@ function updateAdaptiveWorkspace(){
     1,Math.floor(dockBounds.top-12)
   );
 
-  usableWorkspaceHeight=height;
+  _usableWorkspaceHeight=height;
 
   if(
     width===previousWorkspaceWidth&&
@@ -6108,24 +6204,9 @@ function attentionLayout(active,width,height){
   return result;
 }
 
-// Support either installed workspace engine.
-
-if(typeof spatialLayout==="function"){
-
-  spatialLayout=attentionLayout;
-
-}else if(
-  typeof allocateSmartWorkspace==="function"
-){
-
-  allocateSmartWorkspace=attentionLayout;
-
-}else{
-
-  throw new Error(
-    "Compatible workspace engine not found."
-  );
-}
+// Use the installed spatial workspace engine.
+// eslint-disable-next-line no-func-assign -- Intentional staged workspace extension.
+spatialLayout = attentionLayout;
 
 function prioritizeHologram(panel){
 
@@ -6155,6 +6236,7 @@ function prioritizeHologram(panel){
 
 const attentionOriginalFocus=focus;
 
+// eslint-disable-next-line no-func-assign -- Intentional staged workspace extension.
 focus=function(panel){
 
   attentionOriginalFocus(panel);
@@ -6316,7 +6398,7 @@ function openDiscoveryPanel(panel){
   }
 }
 
-functionalDisplays.forEach((display,index)=>{
+functionalDisplays.forEach((display,_index)=>{
 
   const panel=displayLookup.get(display.mesh);
 
@@ -6369,6 +6451,7 @@ functionalDisplays.forEach((display,index)=>{
 const discoveryOriginalCinematic=
   updateCinematicRoom;
 
+// eslint-disable-next-line no-func-assign -- Intentional staged workspace extension.
 updateCinematicRoom=function(dt){
 
   discoveryOriginalCinematic(dt);
@@ -6489,16 +6572,18 @@ function discoveryReadout(display){
 
 function updateDiscoveryReadings(){
 
+  if(document.hidden)return;
+
   for(const item of discoveryLabels){
 
-    item.reading.textContent=
-      discoveryReadout(item.display);
+    dmnSetText(item.reading,
+      discoveryReadout(item.display));
   }
 
   for(const row of discoveryDirectoryRows){
 
-    row.value.textContent=
-      discoveryReadout(row.item.display);
+    dmnSetText(row.value,
+      discoveryReadout(row.item.display));
   }
 }
 
@@ -6516,6 +6601,8 @@ function updateSpatialDiscovery(now){
   requestAnimationFrame(
     updateSpatialDiscovery
   );
+
+  if(document.hidden)return;
 
   if(now-discoveryLastUpdate<50)return;
 
@@ -7037,9 +7124,7 @@ function executeUniversalIntelligence(input){
 // Route both typed and spoken requests
 // through the same command system.
 
-const previousIntelligenceCommand=
-  typeof executeSpatialCommand==="function"
-    ?executeSpatialCommand:null;
+
 
 const originalTransmission=
   transmitChamber;
@@ -7229,6 +7314,7 @@ async function confirmDirectAction(message){
   }
 }
 
+// eslint-disable-next-line no-func-assign -- Intentional staged workspace extension.
 transmitChamber=async function(question){
 
   question=String(question||"").trim();
@@ -7486,7 +7572,7 @@ discoveryToggle.textContent="INSTRUMENTS";
 
 for(const item of discoveryLabels){
 
-  const {label,display}=item;
+  const {label}=item;
 
   label.classList.add(
     "holographic-preview"
@@ -7524,9 +7610,13 @@ for(const item of discoveryLabels){
 
 function refreshHolographicPreviews(){
 
+  if(document.hidden)return;
+
   for(const item of discoveryLabels){
 
     if(item.label.hidden)continue;
+
+    if(dmnGetInstrumentCanvas(item.panel))continue;
 
     item.previewContext.clearRect(
       0,0,384,192
@@ -7604,6 +7694,7 @@ document.documentElement.style.setProperty(
 
 // Anchor Transmission to the bottom edge.
 
+// eslint-disable-next-line no-func-assign -- Intentional staged workspace extension.
 positionCommandDock=function(){
 
   commandDock.style.bottom="0px";
@@ -7755,9 +7846,9 @@ function updateFinalMiniatures(){
 
     item.button.style.height=height+"px";
 
-    item.reading.textContent=item.value();
+    dmnSetText(item.reading,item.value());
 
-    item.status.textContent=item.detail();
+    dmnSetText(item.status,item.detail());
   });
 }
 
@@ -8112,6 +8203,7 @@ function contextualActivate(entry){
 const previousContextualTransmission=
   transmitChamber;
 
+// eslint-disable-next-line no-func-assign -- Intentional staged workspace extension.
 transmitChamber=async function(question){
 
   question=String(question||"").trim();
@@ -8313,7 +8405,7 @@ function missionSnapshot(){
 
       try{
         value=display.definition.value();
-      }catch{}
+      }catch { /* Preserve the existing fallback. */ }
 
       return {
         title:display.definition.title,
@@ -8759,6 +8851,7 @@ async function missionSpeak(message){
 // Existing microphone and Send events
 // already invoke this function.
 
+// eslint-disable-next-line no-func-assign -- Intentional staged workspace extension.
 transmitChamber=async function(question){
 
   question=String(question||"").trim();
@@ -9355,6 +9448,7 @@ const previousSolarRoomUpdate=
 
 let solarElapsed=0;
 
+// eslint-disable-next-line no-func-assign -- Intentional staged workspace extension.
 updateCinematicRoom=function(dt){
 
   previousSolarRoomUpdate(dt);
@@ -9923,6 +10017,7 @@ updateBridgeConsoles();
 const previousBridgeUpdate=
   updateCinematicRoom;
 
+// eslint-disable-next-line no-func-assign -- Intentional staged workspace extension.
 updateCinematicRoom=function(dt){
 
   previousBridgeUpdate(dt);
@@ -9942,4 +10037,509 @@ console.info(
 );
 
 
+
+// DMN_CHROMATIC_INSTRUMENTS
+
+const instrumentPalette = [
+  ["voice|audio", "#2dd4bf"],
+  ["latency|response", "#fbbf24"],
+  ["github", "#4ade80"],
+  ["signal|neural|intelligence", "#a78bfa"],
+  ["orbital|navigation", "#60a5fa"],
+  ["workspace", "#f472b6"],
+  ["network", "#38bdf8"],
+  ["render|frame|graphics", "#fb923c"],
+  ["uptime", "#a3e635"],
+  ["inkfall", "#94a3b8"],
+  ["aetheris", "#34d399"],
+  ["moonfall", "#fb7185"],
+  ["arcadia", "#c084fc"],
+  ["equinox", "#7dd3fc"]
+];
+
+const refinedInstruments = new Map();
+
+function refineInstrument(panel) {
+  if (refinedInstruments.has(panel)) return;
+
+  const element = panel.element;
+  const heading = element.querySelector("h2");
+
+  if (!heading || panel === panels[0]) return;
+
+  const title = heading.textContent.toLowerCase();
+
+  const color = instrumentPalette.find(
+    ([pattern]) => new RegExp(pattern).test(title)
+  )?.[1] || "#65dfff";
+
+  const rgb = [
+    parseInt(color.slice(1,3),16),
+    parseInt(color.slice(3,5),16),
+    parseInt(color.slice(5,7),16)
+  ].join(",");
+
+  element.classList.add("dmn-refined");
+  element.style.setProperty("--instrument",color);
+  element.style.setProperty("--instrument-rgb",rgb);
+
+  const canvas = document.createElement("canvas");
+  canvas.className = "dmn-instrument-visual";
+  canvas.width = 420;
+  canvas.height = 64;
+  canvas.setAttribute("aria-hidden","true");
+
+  // Avoid adding extra graphs to existing
+  // planetary views or telemetry charts.
+  const isObservation =
+    [...observationWindows.values()].includes(panel);
+
+  const existingGraph =
+    element.querySelector(".secondary-live-graph");
+
+  const isOrbital = title.includes("orbital");
+
+  if (!isObservation && !existingGraph && !isOrbital) {
+    element.appendChild(canvas);
+  }
+
+  refinedInstruments.set(panel,{
+    canvas,color,rgb,title
+  });
+}
+
+function drawInstrumentVisual(panel,entry,time) {
+  const {canvas,color,rgb,title} = entry;
+
+  if (!canvas.isConnected) return;
+  if (!activeScreens.has(panel)) return;
+
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.clearRect(0,0,w,h);
+
+  ctx.strokeStyle = `rgba(${rgb},.10)`;
+  ctx.lineWidth = 1;
+
+  for (let x=0;x<w;x+=21) {
+    ctx.beginPath();
+    ctx.moveTo(x,0);
+    ctx.lineTo(x,h);
+    ctx.stroke();
+  }
+
+  for (let y=0;y<h;y+=16) {
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    ctx.lineTo(w,y);
+    ctx.stroke();
+  }
+
+  const reduced = matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  const phase = reduced ? 0 : time*.001;
+
+  // Decorative signal visualization.
+  // Existing numerical readings remain authoritative.
+
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 1.7;
+
+  if (title.includes("github")) {
+    for (let i=0;i<48;i++) {
+      const x = 12+(i%24)*17;
+      const y = 13+Math.floor(i/24)*23;
+      ctx.globalAlpha = .12+
+        ((i*17)%11)/13;
+      ctx.fillRect(x,y,11,11);
+    }
+    ctx.globalAlpha = 1;
+  } else {
+    const voice = title.includes("voice");
+    const level = voice
+      ? Math.min(1,Math.max(0,chamberState.level||0))
+      : .28;
+
+    ctx.beginPath();
+
+    for (let x=0;x<w;x++) {
+      const envelope =
+        Math.sin(x/w*Math.PI);
+
+      const y = h/2+
+        Math.sin(x*.055-phase*2)*
+        Math.sin(x*.017+phase)*
+        h*.38*level*envelope;
+
+      if (x===0) ctx.moveTo(x,y);
+      else ctx.lineTo(x,y);
+    }
+
+    ctx.stroke();
+  }
+
+  ctx.font = "8px monospace";
+  ctx.globalAlpha = .6;
+  ctx.fillText("SIGNAL VISUALIZATION",8,h-5);
+  ctx.globalAlpha = 1;
+}
+
+function updateChromaticInstruments() {
+  const now = performance.now();
+
+  for (const panel of allResizablePanels()) {
+    refineInstrument(panel);
+  }
+
+  for (const [panel,entry] of refinedInstruments) {
+    drawInstrumentVisual(panel,entry,now);
+  }
+}
+
+updateChromaticInstruments();
+
+setInterval(updateChromaticInstruments,100);
+
+
+// DMN_SCROLL_FREE_INSTRUMENTS
+
+const fittedInstruments = new Map();
+
+function installFittedInstrument(panel) {
+  if (panel === panels[0]) return;
+  if (fittedInstruments.has(panel)) return;
+
+  const element = panel.element;
+  const header = element.querySelector("header");
+
+  if (!header) return;
+
+  const content = document.createElement("div");
+  content.className = "dmn-fit-content";
+
+  const children = [...element.children];
+
+  for (const child of children) {
+    if (
+      child.matches(
+        ".universal-resize-handle,.optical-reflection"
+      )
+    ) continue;
+
+    content.appendChild(child);
+  }
+
+  element.prepend(content);
+  element.classList.add("dmn-fit");
+
+  const fit = () => {
+    if (!element.clientWidth || !element.clientHeight) return;
+
+    const availableWidth = Math.max(
+      1, element.clientWidth - 16
+    );
+
+    const availableHeight = Math.max(
+      1, element.clientHeight - 16
+    );
+
+    const naturalWidth = Math.max(
+      420, content.scrollWidth
+    );
+
+    const naturalHeight = Math.max(
+      1, content.scrollHeight
+    );
+
+    const scale = Math.min(
+      availableWidth / naturalWidth,
+      availableHeight / naturalHeight
+    );
+
+    content.style.transform = `scale(${scale})`;
+    content.style.top = Math.max(
+      8,
+      (element.clientHeight - naturalHeight * scale) / 2
+    ) + "px";
+
+    content.style.left = (
+      (element.clientWidth - naturalWidth * scale) / 2
+    ) + "px";
+
+    element.scrollTop = 0;
+    element.scrollLeft = 0;
+  };
+
+  const observer = new ResizeObserver(fit);
+
+  observer.observe(element);
+  observer.observe(content);
+
+  fittedInstruments.set(panel,{content,fit,observer});
+
+  fit();
+}
+
+function updateFittedInstruments() {
+  if(document.hidden)return;
+
+  for (const panel of allResizablePanels()) {
+    installFittedInstrument(panel);
+  }
+
+  for (const {fit} of fittedInstruments.values()) {
+    fit();
+  }
+}
+
+updateFittedInstruments();
+
+setInterval(updateFittedInstruments,250);
+
 animate();
+
+
+// DMN_STABLE_WINDOW_SURFACES
+
+const entranceReturnButton =
+  document.getElementById("dmn-return-to-portfolio");
+
+if (entranceReturnButton) {
+
+  entranceReturnButton.textContent =
+    "← RETURN TO PORTFOLIO";
+
+  entranceReturnButton.href = "/?entrance=1";
+
+  entranceReturnButton.addEventListener(
+    "click",
+    event => {
+
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      try {
+        sessionStorage.removeItem("dmn-returning");
+        sessionStorage.removeItem("dmn-portfolio-scroll");
+      } catch { /* Preserve the existing fallback. */ }
+
+      window.location.assign("/?entrance=1");
+
+    },
+    true
+  );
+}
+
+
+// DMN_SESSION_NAVIGATION
+
+const dmnPortfolioExit =
+  document.getElementById("dmn-return-to-portfolio");
+
+if (dmnPortfolioExit) {
+
+  dmnPortfolioExit.textContent =
+    "← RETURN TO PORTFOLIO";
+
+  dmnPortfolioExit.href = "/";
+
+  // Replace the element to remove earlier conflicting handlers.
+  const cleanExit = dmnPortfolioExit.cloneNode(true);
+
+  dmnPortfolioExit.replaceWith(cleanExit);
+
+  cleanExit.addEventListener("click", event => {
+    event.preventDefault();
+
+    try {
+      sessionStorage.setItem("dmn-entered", "1");
+      sessionStorage.setItem("dmn-returning", "1");
+    } catch { /* Preserve the existing fallback. */ }
+
+    window.location.assign("/");
+  });
+}
+
+
+ // DMN_SPACECRAFT_DIAGNOSTICS_V1
+
+const diagnosticsPanel = secondaryWindows.find(panel =>
+  panel.element.querySelector("h2")?.textContent.trim() ===
+  "Workspace activity"
+);
+
+if (diagnosticsPanel) {
+  diagnosticsPanel.element.classList.add("dmn-diagnostics");
+
+  installSpacecraftDiagnostics(diagnosticsPanel, () => ({
+    fps: liveMetrics.fps.toFixed(0),
+    active: activeScreens.size,
+    online: navigator.onLine
+  }), {
+    visible: () => dmnInstrumentVisible(diagnosticsPanel),
+    preview: () => dmnPreviewVisible(diagnosticsPanel)
+  });
+
+  console.info("[DMN] Spacecraft diagnostics installed.");
+}
+
+
+ // DMN_CINEMATIC_INTELLIGENCE_V1
+
+const cinematicInstrumentTypes = {
+  "voice activity": "voice",
+  "voice activity history": "voice",
+  "audio signal monitor": "voice",
+  "ai signal": "neural",
+  "intelligence state": "neural",
+  "neural status monitor": "neural",
+  "ai latency": "latency",
+  "neural response history": "latency",
+  "ai response monitor": "latency"
+};
+
+const cinematicInstruments = [
+  ...panels,
+  ...secondaryWindows
+].map(panel => ({
+  panel,
+  type: cinematicInstrumentTypes[
+    panel.element.querySelector("h2")
+      ?.textContent.trim().toLowerCase()
+  ]
+})).filter(item => item.type);
+
+installCinematicIntelligence({
+  instruments: cinematicInstruments,
+
+  active: panel =>
+    activeScreens.has(panel) &&
+    panel.object.visible,
+
+  visible: dmnInstrumentVisible,
+
+  metrics: () => ({
+    level: chamberState.level || 0,
+    phase: chamberState.phase,
+    latency: chamberState.latency,
+    latencyHistory: liveMetrics.latencySamples
+  })
+});
+
+console.info(
+  "[DMN] Cinematic instruments:",
+  cinematicInstruments.length
+);
+
+
+ // DMN_LIVE_3D_PREVIEWS
+
+// DMN_INVISIBLE_PERFORMANCE_V1
+
+function dmnElementVisible(element) {
+  if (!element || !element.isConnected ||
+      element.closest("[hidden]")) return false;
+
+  const style = getComputedStyle(element);
+
+  if (style.display === "none" ||
+      style.visibility === "hidden") return false;
+
+  const r = element.getBoundingClientRect();
+
+  return r.width > 0 && r.height > 0 &&
+    r.right > 0 && r.bottom > 0 &&
+    r.left < innerWidth && r.top < innerHeight;
+}
+
+function dmnPreviewVisible(panel) {
+  if (document.hidden) return false;
+
+  return discoveryLabels.some(item =>
+    item.panel === panel &&
+    dmnElementVisible(item.label)
+  ) || finalMiniatures.some(item =>
+    item.panel === panel &&
+    dmnElementVisible(item.button)
+  );
+}
+
+function dmnInstrumentVisible(panel) {
+  if (document.hidden) return false;
+
+  return (
+    panel.object.visible &&
+    dmnElementVisible(panel.element)
+  ) || dmnPreviewVisible(panel);
+}
+
+function dmnGetInstrumentCanvas(panel) {
+  return panel?.dmnPreviewCanvas ||
+    panel?.element.querySelector(
+      ".dmn-cinematic-field canvas"
+    );
+}
+
+function dmnCopyInstrument(source, target) {
+  if (!source?.width || !source?.height) return;
+
+  const ctx = target.getContext("2d");
+
+  ctx.clearRect(0, 0, target.width, target.height);
+
+  const scale = Math.min(
+    target.width / source.width,
+    target.height / source.height
+  );
+
+  const w = source.width * scale;
+  const h = source.height * scale;
+
+  ctx.drawImage(
+    source,
+    (target.width - w) / 2,
+    (target.height - h) / 2,
+    w, h
+  );
+}
+
+for (const item of finalMiniatures) {
+  const canvas = document.createElement("canvas");
+
+  canvas.width = 384;
+  canvas.height = 192;
+  canvas.className = "dmn-miniature-3d";
+
+  item.button.appendChild(canvas);
+  item.button.classList.add("dmn-has-3d");
+  item.dmnCanvas = canvas;
+}
+
+setInterval(() => {
+  if (document.hidden) return;
+
+  for (const item of discoveryLabels) {
+    if (item.label.hidden) continue;
+
+    const source = dmnGetInstrumentCanvas(item.panel);
+
+    if (source && item.previewCanvas) {
+      dmnCopyInstrument(source, item.previewCanvas);
+      item.label.classList.add("dmn-has-3d");
+    }
+  }
+
+  for (const item of finalMiniatures) {
+    if (item.button.hidden) continue;
+
+    dmnCopyInstrument(
+      dmnGetInstrumentCanvas(item.panel),
+      item.dmnCanvas
+    );
+  }
+}, 200);
