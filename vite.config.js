@@ -5,6 +5,10 @@ export default defineConfig({
   plugins: [react()],
   build: {
     rolldownOptions: {
+      input: {
+        portfolio: "index.html",
+        missionControl: "mission-control/index.html",
+      },
       output: {
         codeSplitting: {
           groups: [
