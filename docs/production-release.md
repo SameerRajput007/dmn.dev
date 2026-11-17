@@ -42,7 +42,48 @@ The Preview artifact is not blindly promoted: Production metadata must be rebuil
 
 ## Final receipt
 
-The deployment and live verification results are recorded after execution. This document describes the exact authorized scope and rollback plan; no additional application changes may be included.
+**Release completed and verified.**
+
+| Field | Final value |
+| --- | --- |
+| Official production | https://dmn-dev.vercel.app/ |
+| Mission Control | https://dmn-dev.vercel.app/mission-control/ |
+| Resume | https://dmn-dev.vercel.app/resume/ |
+| Sitemap | https://dmn-dev.vercel.app/sitemap.xml |
+| Production deployment | `dpl_FBJLuBCgVTKReQBns4ZJ6doKZPYf` |
+| Immutable deployment | https://dmn-66qmz1huh-daemon21.vercel.app |
+| Deployed application commit | `dae00f2818f373cf8a966b6688fa0943f75aa05f` |
+| Documentation-only pre-release commit | `f2f2c2fa2f8b245b685442862c9d772388303a98` |
+| Immediate rollback source/deployment | `bde9baa` / `dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP` |
+
+Only the approved official alias was rebound. No merge into main or feature/mission-control occurred. The source archive's 143 tracked files match the approved application commit; no unverified application or environment changes were included. Documentation is published separately from the deployed source.
+
+### Verification results
+
+- Staged Production build: correct target/READY/source, all required environment names inventoried by Production scope, all four real APIs and desktop/mobile smoke checks pass.
+- All **49 approved static assets** are byte-identical to the verified build. Production-generated HTML/robots/sitemap are verified separately with the correct origin. No required runtime asset is missing.
+- `SITE_URL` is verified through actual generated output: home/resume canonicals, absolute social image URL, six structured entities, correct sitemap locations and robots sitemap directive. The public Production response has no Preview `noindex` header.
+- Enforced CSP, HSTS, nosniff, DENY framing, strict referrer policy and same-origin microphone permission are correct. Secret values are never printed, copied or changed. Unused integration variables are retained; variables consumed by the app are verified through real hosted behavior.
+- All **14 live API functional/guard assertions** pass. GET `/api/telemetry` returns 200 with public GitHub data; POST `/api/mission-control` returns 200 with `offline: false`; POST `/api/mission-intelligence` returns a valid real reply/actions array; POST `/api/mission-speech` returns a valid real RIFF/WAV payload. Method, invalid-input and foreign-origin guards return expected 405/400/403 responses. No production rate-limit exhaustion or Redis reset is performed.
+- All **21 final live browser/accessibility checks** pass: entrance/reduced/full motion, themes, 320/360/375/390/414/430/767px mobile navigation/scroll/overflow checks, all five planetary command centers, mobile Equinox camera controls, Mission Control at desktop/mobile, solid/X-ray/wire/explode diagnostics, AI/voice visualizations, real intelligence and muted real neural-WAV decoding/playback, and Event Horizon at both viewport classes.
+- User-reported physical desktop/mobile verification was approved before release. Automated playback is muted and tracked audio/browser resources are closed; actual physical microphone/voice quality approval is distinct from the automated checks.
+- Existing Three.js size warning and the five historical mobile/header browser-test assertions remain documented maintenance debt. They were not disabled or misreported as green. Final checks target the current approved product behavior.
+
+### First-cutover safety incident and resolution
+
+The first cutover was automatically rolled back after a **30-second Arcadia camera focus timeout** in the long-lived software-rendered browser test. The rollback alias assignment was executed immediately and verified against the preserved bde9baa deployment. API, SEO/security and the first three planetary checks had already passed; their success did not override the rollback gate.
+
+Investigation repeated Arcadia twice on the restored baseline and twice on the immutable candidate, using fresh browsers: all four passed with no page/console errors (camera focus/open approximately 2.3–3.6 seconds). This points to cumulative software-renderer/test-resource contention; no application bug fix or code change was made. The external verification harness was changed only to isolate cases in fresh browser processes. All assertions, timeouts, particle/resolution settings and expected behavior remained unchanged.
+
+The unchanged candidate then passed all 21 checks in isolation. A bounded second cutover reused the same immutable deployment and retained the immediate rollback guard. All final public checks passed, including Arcadia, and the official alias was verified on the new deployment. The first failure/rollback evidence is retained; it is not concealed as an uninterrupted successful first attempt.
+
+### Evidence and recovery
+
+Detailed deployment/source manifests, Production variable names/scopes (not values), staged/live API/SEO/security/browser results, screenshots, the first-attempt rollback receipt, isolation diagnostics and final alias receipt are preserved outside the active project at `../dmn.dev-production-release-dae00f2/`.
+
+The original external recovery backup, supplementary cleanup verification, Cortana development projects and all recovery commits remain intact. The old immutable deployment stays READY. The exact rollback command above was tested successfully during the first-cutover restoration.
+
+The documentation receipt commit containing these results is separate from both the application SHA and the pre-release documentation commit. Its hash is recorded in the external release receipt and final handoff, avoiding a self-referential commit hash.
 
 ## Install and local preview
 

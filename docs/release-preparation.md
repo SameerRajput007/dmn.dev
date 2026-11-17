@@ -154,3 +154,8 @@ Existing Three.js chunk warning and Preview-only metadata omissions remain docum
 ## Approval received — 2026-11-17
 
 The user accepted this Preview and successful physical desktop/mobile verification, and authorized production release of the exact dae00f2 application. The preceding approval-hold statements are historical. Follow production-release.md for the staged Production build, single-alias cutover, live verification and rollback receipt. Do not deploy application source from a later documentation commit.
+
+
+## Production completed — 2026-11-17
+
+Approved application dae00f2 has been deployed and verified at https://dmn-dev.vercel.app (dpl_FBJLuBCgVTKReQBns4ZJ6doKZPYf). The Preview remains a historical verified candidate. The definitive live verification and rollback receipt is production-release.md; the previous bde9baa deployment is preserved.

@@ -37,3 +37,8 @@ See [docs/release-preparation.md](docs/release-preparation.md) for exact source/
 ## Approved production release — 2026-11-17
 
 Physical desktop/mobile and hosted Preview verification are accepted. Production release is authorized only for application commit dae00f2, with separate documentation commits and immediate bde9baa alias rollback on critical failure. No branch merge is authorized. Final deployment receipt: docs/production-release.md.
+
+
+## Completed production receipt — 2026-11-17
+
+Production dpl_FBJLuBCgVTKReQBns4ZJ6doKZPYf / application dae00f2 is live at https://dmn-dev.vercel.app. Final staged/live gates pass. Immediate rollback remains https://dmn-ht06xozda-daemon21.vercel.app (bde9baa). See docs/production-release.md for exact tests, initial rollback incident and final receipt. No merges or unverified application changes.

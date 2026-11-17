@@ -145,3 +145,8 @@ The user approved all six physical review checks, the staged production candidat
 ## Current release authorization — 2026-11-17
 
 The user has now approved production release after physical verification. docs/production-release.md is the current execution receipt. Use exact application source dae00f2 and retain dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP as rollback. Only the official dmn-dev.vercel.app alias may move; no merges or additional application changes.
+
+
+## Completed current release — 2026-11-17
+
+Application dae00f2 is now live at dpl_FBJLuBCgVTKReQBns4ZJ6doKZPYf, official alias dmn-dev.vercel.app. The immediate previous rollback target remains dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP / https://dmn-ht06xozda-daemon21.vercel.app. Use the exact single-alias restoration in production-release.md. Historical targets earlier in this file are not the immediate rollback.
