@@ -122,3 +122,13 @@ For this authorized cleanup, work on feature/repository-cleanup-bde9baa-20261117
 ## Final physical verification and GitHub checkpoint — 2026-11-17
 
 Only feature/repository-cleanup-bde9baa-20261117 may be committed/pushed for this checkpoint, with the exact user-approved cleanup commit message. Do not merge main or feature/mission-control, deploy, change production variables or reassign the live alias. Preserve the complete external recovery archive. Measure physical folder usage by category and do not count relocated archives as genuinely freed disk space. Remove generated review output physically after testing and stop all test-owned audio/browser resources.
+
+
+## Verified Vercel Preview — 2026-11-17
+
+Current authorization permits a separate Preview deployment and hosted tests only. Keep production alias dmn-dev.vercel.app on dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP, preserve bde9baa/dae00f2 and older recovery checkpoints, and preserve all external/Cortana archives. No merge, production deployment/promotion, environment mutation or alias assignment is permitted before final approval. Do not promote a Preview artifact built without Production metadata as a shortcut.
+
+
+## Production release authorization — 2026-11-17
+
+The user approved physical desktop/mobile verification and the final production release. Commit/push release documentation separately, but deploy application source only from dae00f2818f373cf8a966b6688fa0943f75aa05f. Preserve bde9baa deployment dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP as the immediate rollback. Stage with Production settings and no domain assignment; verify before binding only dmn-dev.vercel.app. Any critical live failure requires immediate restoration of the previous alias target. No merge or further application changes. All recovery/Cortana archives remain protected. See docs/production-release.md.

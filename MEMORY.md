@@ -204,3 +204,13 @@ User requested comprehensive safe cleanup against deployed GitHub checkpoint bde
 ## Final physical verification and GitHub checkpoint — 2026-11-17
 
 The user accepted cleanup and authorized final verification plus commit/push only on feature/repository-cleanup-bde9baa-20261117. Production baseline bde9baa and ../dmn.dev-cleanup-backup-bde9baa-20261117 remain preserved. Supplementary physical-cleanup evidence and two disconnected mobile-module archives are outside the repository at ../dmn.dev-cleanup-verification-20261117/. The containing cleanup commit uses: Clean repository, eliminate redundant code and preserve production behavior. Final deployment approval remains pending; no merge, production deployment or live-alias change is authorized.
+
+
+## Verified Vercel Preview — 2026-11-17
+
+User approved cleanup checkpoint dae00f2818f373cf8a966b6688fa0943f75aa05f and authorized final Preview verification only. Created https://dmn-dcvek4ijv-daemon21.vercel.app (dpl_C4Uj1T4ZFjMH3KmAf8bR25iPf4Zm), protected by existing Vercel authentication. Existing Preview provider/Redis variables work; no secret copying/settings changes. Hosted APIs, real AI/TTS, rate limiting, mobile/desktop and planetary/instrument flows pass. Production remains bde9baa at dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP, immutable https://dmn-ht06xozda-daemon21.vercel.app. Archives/Cortana remain untouched. Documentation after deployment is local only; the Preview remains the exact approved cleanup runtime. Await final production approval.
+
+
+## Production release authorization — 2026-11-17
+
+The user approved physical desktop/mobile verification and the final production release. Commit/push release documentation separately, but deploy application source only from dae00f2818f373cf8a966b6688fa0943f75aa05f. Preserve bde9baa deployment dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP as the immediate rollback. Stage with Production settings and no domain assignment; verify before binding only dmn-dev.vercel.app. Any critical live failure requires immediate restoration of the previous alias target. No merge or further application changes. All recovery/Cortana archives remain protected. See docs/production-release.md.

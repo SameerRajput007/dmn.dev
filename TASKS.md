@@ -264,3 +264,13 @@ Repository cleanup: preserve bde9baa, create an isolated branch, hash-verify 79 
 ## Final physical verification and GitHub checkpoint — 2026-11-17
 
 Final physical verification: hash-check every archived/untracked backup entry; restore-smoke the Cortana project; verify all 54 served build files; prove eight removed source/style paths and unused package directories are physically absent; remove generated review output from the active project. Rerun production/full lint, all 29 unit tests, build, paired screenshots, baseline/final legacy reviews and muted voice/process-cleanup checks. Record category disk measurements and exact failure parity in REPOSITORY_CLEANUP.md before the authorized GitHub checkpoint.
+
+
+## Verified Vercel Preview — 2026-11-17
+
+Release preparation completed: isolated Preview READY from dae00f2; 21 hosted browser/a11y checks pass; all four hosted APIs return correct functional and security responses; real speech WAV decodes/plays muted in-browser; visitor limit returns 429 on request six. Fifty-three deployed web files verify, with exact platform toolbar normalization on three HTML pages. Production alias/source/public canonical are unchanged. Final physical-device/manual microphone and production approval remain pending. Detailed report and rollback: docs/release-preparation.md.
+
+
+## Production release authorization — 2026-11-17
+
+The user approved physical desktop/mobile verification and the final production release. Commit/push release documentation separately, but deploy application source only from dae00f2818f373cf8a966b6688fa0943f75aa05f. Preserve bde9baa deployment dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP as the immediate rollback. Stage with Production settings and no domain assignment; verify before binding only dmn-dev.vercel.app. Any critical live failure requires immediate restoration of the previous alias target. No merge or further application changes. All recovery/Cortana archives remain protected. See docs/production-release.md.

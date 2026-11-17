@@ -150,3 +150,13 @@ Maintenance preserves the bde9baa appearance and cinematic identity without part
 ## Final physical verification and GitHub checkpoint — 2026-11-17
 
 Final verification preserves the cinematic entrance, camera/planet trajectories, spacecraft/particle quality, cabin/solar environment, unique instruments and desktop/mobile design. Sixteen final PNG/layout comparisons match the untouched baseline byte-for-byte. Archiving two disconnected historical mobile modules produces no build-file changes. Synthetic voice tests are muted and explicitly stopped; this does not alter production audio or voice controls.
+
+
+## Verified Vercel Preview — 2026-11-17
+
+The hosted Preview preserves the accepted cleanup rendering and all quality budgets. Seven mobile widths, both themes, full/reduced-motion entrance, five planetary command centers, mobile Equinox, Event Horizon at desktop/mobile and spacecraft visualization modes are verified without redesign. Web asset differences are limited to Vercel toolbar injection into HTML; no shader, trajectory, material, asset or layout change is introduced.
+
+
+## Production release authorization — 2026-11-17
+
+The user approved physical desktop/mobile verification and the final production release. Commit/push release documentation separately, but deploy application source only from dae00f2818f373cf8a966b6688fa0943f75aa05f. Preserve bde9baa deployment dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP as the immediate rollback. Stage with Production settings and no domain assignment; verify before binding only dmn-dev.vercel.app. Any critical live failure requires immediate restoration of the previous alias target. No merge or further application changes. All recovery/Cortana archives remain protected. See docs/production-release.md.

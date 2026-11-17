@@ -195,3 +195,13 @@ Cleanup reference analysis covers both Vite HTML entries, static/dynamic and ext
 ## Final physical verification and GitHub checkpoint — 2026-11-17
 
 Current bde9baa mobile and desktop journeys use the shared WorldScene path. The disconnected MobileJourney.jsx and MobilePlanetScene.jsx are now physically archived in ../dmn.dev-cleanup-verification-20261117/archived/src/mobile/, superseding the earlier retention note. All 54 final build files remain byte-identical to the accepted cleanup build. Voice regression tooling uses muted, owned browser servers, explicit speech cancellation/audio-context closure, and process-exit assertions.
+
+
+## Verified Vercel Preview — 2026-11-17
+
+Preview deployment dpl_C4Uj1T4ZFjMH3KmAf8bR25iPf4Zm uses the exact dae00f2 runtime and existing Preview Groq/Upstash variables. No code/config/environment changes are needed. All four serverless endpoints are verified on Vercel, including Redis rate enforcement and live provider responses. SITE_URL remains Production-only; Preview is protected/noindex and intentionally omits canonical/sitemap generation. See docs/release-preparation.md for artifact provenance and platform-only HTML injection.
+
+
+## Production release authorization — 2026-11-17
+
+The user approved physical desktop/mobile verification and the final production release. Commit/push release documentation separately, but deploy application source only from dae00f2818f373cf8a966b6688fa0943f75aa05f. Preserve bde9baa deployment dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP as the immediate rollback. Stage with Production settings and no domain assignment; verify before binding only dmn-dev.vercel.app. Any critical live failure requires immediate restoration of the previous alias target. No merge or further application changes. All recovery/Cortana archives remain protected. See docs/production-release.md.

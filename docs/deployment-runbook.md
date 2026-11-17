@@ -1,5 +1,7 @@
 # dmn.dev — final deployment and rollback procedure
 
+> Current release preparation (2026-11-17): use [release-preparation.md](release-preparation.md). The verified current production/rollback target is `dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP` at `https://dmn-ht06xozda-daemon21.vercel.app`. Earlier targets and receipts below are historical and must not be used without fresh verification. No production action is authorized now.
+
 **Prepared only. Final physical mobile/desktop approval is still required. No command below that writes environments, deploys, promotes, restores aliases or merges is authorized for execution now.**
 
 ## 1. Confirm the exact release
@@ -138,3 +140,8 @@ Check Production variable values against the pre-cutover receipt: moving an alia
 ## 10. Completed release receipt — 2026-11-16
 
 The user approved all six physical review checks, the staged production candidate, and promotion to the single public domain. Release source `d4e60e57497d76545b38ffccfc6f10e58cc3ed6c`; Production-only SITE_URL `https://dmn-dev.vercel.app`; Node 26.x retained. Preview `dpl_CtWWqVz8ZjXp9gErxwsu5CRctWL4`; production `dpl_4vbU9mKYxakvDtZQMD6bMEMkWCKY` (`https://dmn-mainckctj-daemon21.vercel.app`). User terminal confirms promotion and alias mapping, HTTP 200, security headers, absence of public noindex header, sitemap and robots.txt. Prior rollback target `dpl_BKseByJUSLAVPZnRvzkjmCYFD7Mv` (`https://dmn-rbi96dwk7-daemon21.vercel.app`) retained by release procedure. No merge or force push. All local regression gates passed; final public interactive smoke check remains recommended. Known Three.js chunk warning retained. This receipt is a documentation-only commit after deployment, not a new deployed runtime SHA.
+
+
+## Current release authorization — 2026-11-17
+
+The user has now approved production release after physical verification. docs/production-release.md is the current execution receipt. Use exact application source dae00f2 and retain dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP as rollback. Only the official dmn-dev.vercel.app alias may move; no merges or additional application changes.

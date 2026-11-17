@@ -161,3 +161,13 @@ Repository maintenance uses the deployed checkpoint bde9baa as the current produ
 ## Final physical verification and GitHub checkpoint — 2026-11-17
 
 The final maintenance checkpoint preserves bde9baa production behavior while physically removing verified obsolete files from the VS Code project folder. Recoverable historical code and unfinished experiments live outside the active project. No runtime asset, cinematic quality setting, instrument, observation, AI/voice, accessibility, SEO or security behavior is changed. GitHub publication is limited to the cleanup branch; production still requires final approval.
+
+
+## Verified Vercel Preview — 2026-11-17
+
+Final release preparation deploys only approved cleanup commit dae00f2 to the isolated, authenticated Vercel Preview https://dmn-dcvek4ijv-daemon21.vercel.app. Hosted portfolio/mobile interactions, Mission Control instruments, five planets, Event Horizon, real AI intelligence and neural speech are verified. Preview approval does not authorize production deployment or merging. Physical microphone/assistive-technology review remains part of user sign-off.
+
+
+## Production release authorization — 2026-11-17
+
+The user approved physical desktop/mobile verification and the final production release. Commit/push release documentation separately, but deploy application source only from dae00f2818f373cf8a966b6688fa0943f75aa05f. Preserve bde9baa deployment dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP as the immediate rollback. Stage with Production settings and no domain assignment; verify before binding only dmn-dev.vercel.app. Any critical live failure requires immediate restoration of the previous alias target. No merge or further application changes. All recovery/Cortana archives remain protected. See docs/production-release.md.
