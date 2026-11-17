@@ -71,3 +71,41 @@ The composition and chapter count may be revised after asset review and responsi
 - Can a visitor skip the journey and still reach every key item?
 - Does the mobile layout preserve the story without forcing a large 3D workload?
 - Are all visual assets original, approved, or properly licensed?
+
+## Approved spacecraft integration — 2026-11-13
+
+Use both separately approved reconstructions only as surface particle clouds:
+the twin-hull capital ship and the twin-engine fighter. Their solid gray/olive
+materials are not shown on the website. Keep the existing blue/violet/red/gold
+palette, formation, close-pass size envelope and particle breakup treatment.
+
+Latest direction (2026-11-14): match the supplied Star Atlas pass instead of the
+invented opposing/rising routes. Both models use a small upper-left arrival,
+gradual turn, stable three-quarter angle, accelerating lower-right close pass,
+and hull-following particle dispersion. Keep the three existing chapter windows;
+reverse scrolling retraces the same poses. This is a screen-space reconstruction
+from the recording, not the original Star Atlas camera data. Mobile and reduced
+motion remain supported.
+
+Preserve the background stars, orbit rings, planets, wireframes, atmospheres,
+colors, camera choreography, content and layout. Only spacecraft shape and flight
+routes change in this integration.
+
+## Spacecraft depth-focus correction — 2026-11-14
+Supersedes earlier scattered formation/breakup descriptions. Approved surface
+points remain fixed. A spacecraft-only projection coordinates FOV, dolly and
+compound hull rotation; near/far depth windows control particle opacity and blur.
+The hull passes beyond the near plane instead of exploding into random offsets.
+Existing chapter selection, palette, background camera, geometry and CSS remain.
+Lint, eight regression tests and production build pass. The existing bundle
+warning remains. Reference behavior is reconstructed for the approved models;
+exact pixel parity with the original ship is not claimed.
+
+## Shared space vista — 2026-11-14
+User authorized the first website station prototype and a shared space journey,
+with multiple planets visible together, a distant galaxy and black hole.
+Added an original sampled-particle ring station with central tower, spokes,
+docking arms and panel wings. Persistent distant landmarks share the camera view
+with gentle parallax. Journey scroll length grows 25%, preserving existing copy.
+The generated image was a mood reference, not a prebuilt 3D asset. This prototype
+uses procedural Three.js geometry and existing lifecycle disposal.

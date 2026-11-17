@@ -1,12 +1,38 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import WorldScene from "./WorldScene.jsx";
+import "./exploration/exploration.css";
+const PlanetExplorer = lazy(() => import("./exploration/PlanetExplorer.jsx"));
+import GalacticEye from "./components/GalacticEye.jsx";
 import ChapterNav from "./components/ChapterNav.jsx";
 import SectionLabel from "./components/SectionLabel.jsx";
 import ContactForm from "./components/ContactForm.jsx";
 import TaskManagerDemo from "./components/TaskManagerDemo.jsx";
 import VisualLab from "./components/VisualLab.jsx";
 import OtisPortrait from "./components/otis/OtisPortrait.jsx";
-import { chapters, faqs, profile, projects, services, skills } from "./content/portfolio.js";
+import { chapters, profile, projects, services, skills } from "./content/portfolio.js";
+
+// Physical scroll distance is weighted toward active scene transitions.
+// Keep scene progress intact so spacecraft choreography and content cues stay aligned.
+const scrollStops = [
+  [0, 0], [0.045, 2], [0.09, 3], [0.17, 6],
+  [0.20, 6.75], [0.24, 8.35], [0.25, 8.60],
+  [0.34, 12.60], [0.37, 13.2666666667], [0.42, 14.9777777778],
+  [0.43, 15.20], [0.52, 19.20], [0.61, 22.20],
+  [0.70, 26.20], [0.78, 28.20], [0.88, 32.20], [0.91, 33.20],
+  [0.985, 36.20], [1, 37.20],
+];
+const scrollUnits = scrollStops.at(-1)[1];
+function mapScroll(value, inverse = false) {
+  const from = inverse ? 0 : 1;
+  const to = inverse ? 1 : 0;
+  const input = inverse ? value : value * scrollUnits;
+  const index = scrollStops.findIndex((stop, i) => i > 0 && input <= stop[from]);
+  if (index < 0) return 1;
+  const a = scrollStops[index - 1], b = scrollStops[index];
+  const t = Math.max(0, Math.min(1, (input - a[from]) / (b[from] - a[from])));
+  const result = a[to] + (b[to] - a[to]) * t;
+  return inverse ? result / scrollUnits : result;
+}
 
 function Arrow({ diagonal = false }) {
   return <span aria-hidden="true" className="arrow">{diagonal ? "↗" : "↓"}</span>;
@@ -15,12 +41,13 @@ function Arrow({ diagonal = false }) {
 function ProjectDetails({ project }) {
   return (
     <div className="stage-project">
-      <p className="stage-project__type">{project.type}</p>
+      
       <p className="stage-project__description">{project.description}</p>
       <ul className="tag-list" aria-label={`Technologies for ${project.title}`}>
         {project.stack.map((item) => <li key={item}>{item}</li>)}
       </ul>
       {project.demo === "task-manager" && <TaskManagerDemo />}
+      {project.title === "Interaction Lab" && <VisualLab />}
       {project.href && <a className="text-link" href={project.href} target="_blank" rel="noreferrer">{project.linkLabel} <Arrow diagonal /></a>}
       {!project.href && <span className="project-status">IN PROGRESS</span>}
     </div>
@@ -34,7 +61,7 @@ function makeBeats() {
     number: `0${index + 5}`,
     eyebrow: project.type,
     headline: project.title,
-    signal: project.stack.join("  ·  "),
+    signal: "SELECTED WORK",
     content: <ProjectDetails project={project} />,
   }));
 
@@ -50,10 +77,9 @@ function makeBeats() {
       headline: "Still learning.\nAlways making.",
       signal: "Design minded  ·  code driven",
       content: <>
-        <p className="stage-lead">I’m Sameer—a junior web developer who enjoys turning a good idea into a clear, engaging experience.</p>
-        <p>I enjoy intuitive websites that work across devices. I’m focused on strengthening my frontend skills and building projects that solve real problems. I learn by making, welcome feedback, and keep the person using the interface in mind.</p>
-        <p>My approach is design minded and code driven: try a direction, understand how it works, then refine the details until the whole thing feels right.</p>
-        <div className="stage-portrait"><OtisPortrait /></div>
+        <p className="stage-lead">Curiosity is what draws me to the web: an idea can become something another person can actually explore.</p>
+        <p>I’m interested in the space between a static design and an interface that responds to someone’s actions. This portfolio is a place to explore that connection.</p>
+
       </>,
     },
     {
@@ -68,7 +94,7 @@ function makeBeats() {
     {
       id: "skills", nav: 2, number: "04", eyebrow: "SIGNAL / WHAT I WORK WITH",
       headline: "Learn it. Build it.\nImprove it.",
-      signal: "HTML5  ·  CSS3  ·  JavaScript  ·  React\nResponsive design  ·  Git & GitHub  ·  Bootstrap 5  ·  PHP",
+      signal: "TOOLS / CAPABILITIES",
       content: <>
         <p className="stage-lead">A practical toolkit, growing with every project.</p>
         <div className="stage-skill-list">{skills.map((skill, index) => <div className="stage-skill" key={skill.name}><span>{String(index + 1).padStart(2, "0")}</span><strong>{skill.name}</strong><small>{skill.note}</small></div>)}</div>
@@ -77,25 +103,24 @@ function makeBeats() {
     },
     ...projectBeats,
     {
-      id: "interaction-lab", nav: 3, number: "09", eyebrow: "INTERACTION LAB / A LITTLE LESS ORDINARY",
-      headline: "A portrait.\nDifferent possibilities.",
-      signal: "Particles  ·  visual treatments  ·  interface experiments",
-      content: <><p className="stage-lead">A hands-on portrait study with particles, visual treatments, and small interface experiments.</p><VisualLab /></>,
+      id: "interaction-lab", nav: 3, number: "09", eyebrow: "FIELD NOTES / HOW THIS SITE WORKS",
+      headline: "Behind the\njourney.",
+      signal: "SCENE ENGINEERING",
+      content: <><p className="stage-lead">The space journey is a real-time scene, not a prerecorded video.</p><p>Scroll position drives the camera through a Three.js world. Particle geometry creates the spacecraft and destinations, while React manages the chapter interface.</p><p>The motion control lets visitors reduce movement without losing access to the portfolio.</p></>,
     },
     {
       id: "resume", nav: 4, number: "10", eyebrow: "RECORD / THE SHORT VERSION",
       headline: "A foundation\nin the making.",
-      signal: "React  ·  JavaScript  ·  HTML  ·  CSS",
+      signal: "DOCUMENT / SOURCE PROFILE",
       content: <>
-        <p className="stage-lead">{profile.role} · {profile.focus}</p>
-        <p>Focused on building responsive interfaces with HTML, CSS, JavaScript, and React. Currently learning by making, exploring, and improving with each iteration.</p>
+        <p className="stage-lead">For a more formal overview, open the printable resume or explore the source repositories on GitHub.</p>
         <div className="stage-actions"><a className="button button--outline" href="/resume/">Open / print resume <Arrow diagonal /></a><a className="text-link" href={profile.github} target="_blank" rel="noreferrer">View GitHub profile <Arrow diagonal /></a></div>
       </>,
     },
     {
       id: "contact", nav: 5, number: "11", eyebrow: "NEXT / THE NEXT CHAPTER IS OPEN",
       headline: "Have a good one\nin mind?",
-      signal: `${profile.availability}  ·  ${profile.email}`,
+      signal: "DIRECT MESSAGE",
       content: <><p className="stage-lead">I’m open to opportunities, thoughtful collaborations, and conversations about making for the web.</p><ContactForm /></>,
     },
     {
@@ -103,7 +128,7 @@ function makeBeats() {
       headline: "Keep the signal\nclear.",
       signal: "Questions  ·  answers  ·  ways to connect",
       content: <>
-        <div className="stage-faq-list">{faqs.map((faq) => <details key={faq.question}><summary>{faq.question}<span aria-hidden="true">＋</span></summary><p>{faq.answer}</p></details>)}</div>
+        <div className="stage-faq-list"><details><summary>Does this site store contact messages?<span aria-hidden="true">＋</span></summary><p>No. The contact form prepares an email in your mail application rather than sending or storing messages on a server.</p></details><details><summary>Where are task manager entries saved?<span aria-hidden="true">＋</span></summary><p>Tasks are saved locally in the browser, not in an online account.</p></details></div>
         <div className="stage-footer"><a className="wordmark" href="#arrival"><span className="wordmark__mark">d<span>.</span></span><span className="wordmark__name">dmn.dev</span></a><a className="text-link" href={`mailto:${profile.email}`}>{profile.email} <Arrow diagonal /></a></div>
       </>,
     },
@@ -112,9 +137,27 @@ function makeBeats() {
 
 export default function App() {
   const beats = useMemo(makeBeats, []);
+  const [entered, setEntered] = useState(false);
+  const [exploring, setExploring] = useState(false);
+  const exploreButton = useRef(null);
+  useEffect(() => {
+    if (!exploring) return;
+    const previous = document.body.style.overflow;
+    const y = window.scrollY;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; window.scrollTo(0,y); requestAnimationFrame(()=>exploreButton.current?.focus({preventScroll:true})); };
+  }, [exploring]);
+  useEffect(() => {
+    if (entered) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.scrollTo(0, 0);
+    return () => { document.body.style.overflow = previous; };
+  }, [entered]);
   const [activeBeat, setActiveBeat] = useState(0);
   const [activeChapter, setActiveChapter] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [motionOn, setMotionOn] = useState(true);
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem("dmn-scroll-theme") === "dark" ? "dark" : "light"; }
@@ -144,7 +187,9 @@ export default function App() {
         const element = journeyRef.current;
         if (!element) return;
         const maxScroll = Math.max(1, element.offsetHeight - window.innerHeight);
-        const nextProgress = Math.min(1, Math.max(0, (window.scrollY - element.offsetTop) / maxScroll));
+        const physicalProgress = Math.min(1, Math.max(0, (window.scrollY - element.offsetTop) / maxScroll));
+        const nextProgress = mapScroll(physicalProgress);
+        setScrollProgress(physicalProgress);
         const beatIndex = Math.min(beats.length - 1, Math.round(nextProgress * (beats.length - 1)));
         setProgress(nextProgress);
         setActiveBeat(beatIndex);
@@ -165,7 +210,7 @@ export default function App() {
     const index = beats.findIndex((beat) => beat.id === id);
     const element = journeyRef.current;
     if (index < 0 || !element) return;
-    const top = element.offsetTop + ((element.offsetHeight - window.innerHeight) * index) / (beats.length - 1);
+    const top = element.offsetTop + (element.offsetHeight - window.innerHeight) * mapScroll(index / (beats.length - 1), true);
     window.scrollTo({ top, behavior: motionOn && !reducedPreference ? "smooth" : "auto" });
   };
 
@@ -179,6 +224,8 @@ export default function App() {
 
   return (
     <>
+      {!entered && <GalacticEye onEnter={() => { window.scrollTo(0, 0); setEntered(true); requestAnimationFrame(() => document.querySelector(".topbar .wordmark")?.focus()); }} />}
+      <div inert={!entered || exploring} aria-hidden={!entered || exploring ? true : undefined}>
       <a className="skip-link" href="#arrival">Skip to content</a>
       <div className="site-shell" data-motion={motionOn && !reducedPreference ? "on" : "off"}>
         <header className="topbar">
@@ -196,11 +243,12 @@ export default function App() {
           </div>
         </header>
 
-        <ChapterNav chapters={chapters} active={activeChapter} onSelect={goToChapter} />
+        <ChapterNav chapters={chapters} active={activeChapter} progress={scrollProgress} positions={chapters.map((_, index) => mapScroll(beats.findIndex((item) => item.nav === index) / (beats.length - 1), true))} onSelect={goToChapter} />
 
-        <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": beats.length }}>
+        <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": (scrollUnits + 1) / 1.25 }}>
           <section className="journey-stage" aria-label="dmn.dev portfolio journey">
-            <WorldScene progress={progress} motionOn={motionOn && !reducedPreference} />
+            <WorldScene progress={progress} motionOn={motionOn && !reducedPreference && !exploring} />
+            {entered && progress > .425 && progress < .485 && <button ref={exploreButton} className="planet-hotspot" onClick={()=>setExploring(true)}>02 / AETHERIS · EXPLORE WORLD ↗</button>}
             <div className="scene-vignette" aria-hidden="true" />
             <article className="stage-copy" key={beat.id} data-beat-id={beat.id} aria-labelledby={`beat-title-${beat.id}`}>
               <SectionLabel number={beat.number}>{beat.eyebrow}</SectionLabel>
@@ -210,17 +258,20 @@ export default function App() {
                 <span>{activeBeat === beats.length - 1 ? "JOURNEY COMPLETE" : "CONTINUE THE JOURNEY"}</span><span aria-hidden="true">↓</span>
               </button>
             </article>
+            {beat.id === "about" && <aside className="stage-otis-panel" aria-label="Meet Otis"><OtisPortrait /></aside>}
             <div className="stage-coordinate" aria-hidden="true">SCROLL PROGRESS / CONTENT IN MOTION</div>
           </section>
 
           <div className="journey-markers" aria-hidden="true">
-            {beats.map((item, index) => <span id={item.id} className="journey-marker" key={item.id} style={{ top: `${(index / (beats.length - 1)) * 100}%` }} />)}
+            {beats.map((item, index) => <span id={item.id} className="journey-marker" key={item.id} style={{ top: `${mapScroll(index / (beats.length - 1), true) * scrollUnits / (scrollUnits + 1) * 100}%` }} />)}
           </div>
         </main>
 
-        <div className="progress-line" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></div>
+        <div className="progress-line" aria-hidden="true"><span style={{ transform: `scaleX(${scrollProgress})` }} /></div>
         <div className="scene-status" aria-hidden="true"><span className="scene-status__light" /> WORLD SYSTEMS ONLINE <span className="scene-status__separator">/</span> {chapters[activeChapter].eyebrow.toUpperCase()}</div>
       </div>
+      </div>
+      {exploring && <Suspense fallback={<section className="planet-explorer" role="dialog" aria-label="Loading Aetheris"><header>ENTERING AETHERIS… <button onClick={()=>setExploring(false)}>RETURN TO ORBIT</button></header></section>}><PlanetExplorer motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} /></Suspense>}
     </>
   );
 }

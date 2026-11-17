@@ -3,12 +3,18 @@ import { useEffect, useRef } from "react";
 export default function WorldScene({ progress, motionOn }) {
   const canvasRef = useRef(null);
   const sceneRef = useRef(null);
+  const renderRef = useRef(null);
   const stateRef = useRef({ progress, motionOn });
   const pointerRef = useRef({ x: 0, y: 0 });
+  const displayedProgress = useRef(progress);
 
   useEffect(() => {
     stateRef.current = { progress, motionOn };
-    sceneRef.current?.draw(progress, motionOn ? pointerRef.current : { x: 0, y: 0 }, motionOn ? performance.now() / 1000 : 0);
+    if (!motionOn) {
+      displayedProgress.current = progress;
+      sceneRef.current?.draw(progress, { x: 0, y: 0 }, 0, true);
+    }
+    renderRef.current?.();
   }, [progress, motionOn]);
 
   useEffect(() => {
@@ -19,6 +25,7 @@ export default function WorldScene({ progress, motionOn }) {
     let frame = 0;
     let visible = true;
     let disposed = false;
+    let lastTime = 0;
 
     const failToPoster = () => {
       canvas.parentElement?.classList.add("scene-failed");
@@ -27,20 +34,30 @@ export default function WorldScene({ progress, motionOn }) {
     const resize = () => {
       if (!scene || !canvas.parentElement) return;
       scene.resize(window.innerWidth, window.innerHeight);
-      scene.draw(stateRef.current.progress, stateRef.current.motionOn ? pointerRef.current : { x: 0, y: 0 }, stateRef.current.motionOn ? performance.now() / 1000 : 0);
+      scene.draw(displayedProgress.current, stateRef.current.motionOn ? pointerRef.current : { x: 0, y: 0 }, stateRef.current.motionOn ? performance.now() / 1000 : 0, !stateRef.current.motionOn);
     };
 
     const render = (now) => {
       frame = 0;
       if (disposed || !visible || document.hidden || !scene) return;
       const { progress: target, motionOn: moving } = stateRef.current;
-      scene.draw(target, moving ? pointerRef.current : { x: 0, y: 0 }, moving ? now / 1000 : 0);
+      const dt = lastTime ? Math.min(0.05, Math.max(0, (now - lastTime) / 1000)) : 1 / 60;
+      lastTime = now;
+      const current = displayedProgress.current;
+      const next = moving && Math.abs(target - current) < 0.12
+        ? current + (target - current) * (1 - Math.exp(-dt * 14))
+        : target;
+      displayedProgress.current = Math.abs(next - target) < 0.00005 ? target : next;
+      scene.draw(displayedProgress.current, moving ? pointerRef.current : { x: 0, y: 0 }, moving ? now / 1000 : 0, !moving);
+      // Keep the original background planets animated whenever motion is enabled.
       if (moving) frame = requestAnimationFrame(render);
     };
 
     const requestRender = () => {
       if (!frame && !disposed && visible && !document.hidden) frame = requestAnimationFrame(render);
     };
+
+    renderRef.current = requestRender;
 
     const handlePointerMove = (event) => {
       if (event.pointerType === "touch" || !stateRef.current.motionOn) return;
@@ -88,6 +105,7 @@ export default function WorldScene({ progress, motionOn }) {
 
     return () => {
       disposed = true;
+      renderRef.current = null;
       cancelAnimationFrame(frame);
       observer.disconnect();
       canvas.removeEventListener("webglcontextlost", handleContextLost);

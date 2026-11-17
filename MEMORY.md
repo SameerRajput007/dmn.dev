@@ -68,3 +68,78 @@ Existing assets and code may be considered after inspection. Do not assume every
 - User clarified that the initial pass was too basic and then asked to complete the remaining files and site foundation before refining it together. Current implementation now includes the loop corridor, particle field, portrait sequence, model, printable resume, and mailto contact form. Future creative iteration should build from this complete baseline.
 
 - The project chapter now contains a working Task Manager mini-demo with browser-only persistence. The site also has a persistent dark/light toggle, a printable resume profile, and a mailto contact form.
+
+## Spacecraft reference revision — 2026-11-13
+
+- User supplied a Star Atlas recording and a screenshot of the current site, then
+  explicitly asked to change `SameerRajput007/dmn.dev` to match the reference's ship
+  formation, shape, appearance and movement throughout the portfolio.
+- Replaced solid cone/flat-wing ship plus loose particle cloud with an original
+  curved surface-sampled spacecraft. The original rings and wireframe worlds are preserved.
+- Added continuous formation/approach/banking/dispersion, a mobile composition,
+  fixed reduced-motion ship pose while preserving the original background animation.
+- This is a reference-driven reconstruction; the exact source model is not present
+  in the repository. No third-party model, source, branding or artwork was imported.
+- Implementation is on `codex/particle-spacecraft`; production publishing remains
+  separate from this review branch.
+
+## Scope correction — 2026-11-13
+
+The user explicitly rejected background changes: only change the spacecraft. Restored
+the original stars (count, size, opacity), planets, wireframes, atmospheres, orbital
+rings, background CSS, camera motion and background animation from commit 946b458.
+The new particle spacecraft is retained. Preserve all surrounding visuals in future
+spacecraft refinements unless explicitly requested otherwise.
+
+## Jet silhouette and fly-by revision — 2026-11-13
+
+The user found the rounded particle hull too drone-like and requested a closer
+study of the supplied video's jet shape, formation, camera angle, size growth and
+dispersion. Re-examined quarter-second frames, including the small arrival,
+three-quarter view, close pass and breakup. Replaced the rounded hull with an
+original swept-wing jet and replaced the restrained scale animation with a full
+depth approach, bank and nose-to-tail particle release. Three flight windows cover
+the main journey. Background scene code and CSS were compared to 4d360d0 and
+verified unchanged apart from the spacecraft draw block.
+
+## Approved models applied as particles — 2026-11-13
+
+User approved both separately modeled spacecraft and requested applying them to
+the website only as particles, preserving everything else except the repeated
+flight path. The actual GLB surfaces are now baked into point samples. First and
+third flights use the capital ship with distinct routes; the second uses the
+fighter on a right-to-left sweep. No solid models are rendered. Background,
+content, CSS and particle shaders are verified unchanged. Model sources remain
+on codex/spacecraft-models; the website update is on codex/particle-spacecraft.
+
+## Reference path correction — 2026-11-14
+The user confirmed the spacecraft structures and asked to match Star Atlas motion.
+The previous three invented routes are superseded by the reference upper-left
+arrival, gradual reveal, stable close-pass angle and lower-right particle exit.
+Both approved models remain in the existing chapter windows. Background and its
+camera are unchanged. Timing is normalized to scroll, not literal video seconds.
+
+## Spacecraft depth-focus correction — 2026-11-14
+Supersedes earlier scattered formation/breakup descriptions. Approved surface
+points remain fixed. A spacecraft-only projection coordinates FOV, dolly and
+compound hull rotation; near/far depth windows control particle opacity and blur.
+The hull passes beyond the near plane instead of exploding into random offsets.
+Existing chapter selection, palette, background camera, geometry and CSS remain.
+Lint, eight regression tests and production build pass. The existing bundle
+warning remains. Reference behavior is reconstructed for the approved models;
+exact pixel parity with the original ship is not claimed.
+
+## Front-facing close approach — 2026-11-14
+User explicitly wants the nose toward the viewer during the readable close view
+and depth fade. Both baked models have noses along -Z, so final yaw is -PI with
+zero pitch, roll and wrapper rotation. The approach converges to the center and
+holds that heading through disappearance. Depth focus and background are unchanged.
+
+## Shared space vista — 2026-11-14
+User authorized the first website station prototype and a shared space journey,
+with multiple planets visible together, a distant galaxy and black hole.
+Added an original sampled-particle ring station with central tower, spokes,
+docking arms and panel wings. Persistent distant landmarks share the camera view
+with gentle parallax. Journey scroll length grows 25%, preserving existing copy.
+The generated image was a mood reference, not a prebuilt 3D asset. This prototype
+uses procedural Three.js geometry and existing lifecycle disposal.

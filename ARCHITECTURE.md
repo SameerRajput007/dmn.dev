@@ -108,3 +108,42 @@ Keep contact destinations and social links in one source file. Do not duplicate 
 ## Deployment
 
 Deployment target and custom domain are open decisions. Before launch, configure a production build, environment-specific metadata, redirects for SPA routes if any, secure headers, asset caching, and a rollback path. Keep preview deployments separate from production indexing.
+
+## Particle spacecraft implementation — 2026-11-13
+
+`src/scene/particleSpacecraft.js` loads surface samples from the two approved GLBs,
+selects their particle clouds by flight, and owns reversible route interpolation
+and GPU particle shaders. Solid spacecraft meshes and their materials never enter
+the scene. The palette and perspective point sizing are preserved. Formation and breakup
+timing follow the reference; reduced sideways scatter keeps the exit coherent.
+
+`scripts/bake-spacecraft.mjs` samples triangles by surface area from the approved
+capital ship and fighter GLBs on `codex/spacecraft-models` (a462c22). It applies
+world transforms, turns their +Z noses to -Z and normalizes length to 6.95 units.
+`public/models/spacecraft/manifest.json` records source and output hashes. Each
+binary contains 60,000 float32 XYZ samples (720 kB); narrow screens use the first
+24,000 unbiased samples. The page fetches 1.44 MB of surface data rather than the
+full solid GLBs. Sampling is performed offline, not during scroll or page load.
+
+All three flight windows use the reference upper-left to lower-right approach,
+with capital/fighter/capital model selection. Angle changes settle before the
+close pass, depth accelerates late, and the final fade follows hull dispersion.
+The latest user direction supersedes the previously invented routes. Reduced
+motion holds a fixed capital-ship pose. Geometry stays allocated, with only the
+selected cloud visible. Failed assets hide their own cloud without replacing the
+background. Pending fetches are cancelled on disposal; late results cannot attach
+geometry. Completion redraws the latest scroll pose even when motion is disabled.
+
+The original background geometry, camera movement, CSS, and animation remain.
+The existing scene lifecycle disposes geometry/materials and preserves the
+context-loss poster and semantic DOM.
+
+## Spacecraft depth-focus correction — 2026-11-14
+Supersedes earlier scattered formation/breakup descriptions. Approved surface
+points remain fixed. A spacecraft-only projection coordinates FOV, dolly and
+compound hull rotation; near/far depth windows control particle opacity and blur.
+The hull passes beyond the near plane instead of exploding into random offsets.
+Existing chapter selection, palette, background camera, geometry and CSS remain.
+Lint, eight regression tests and production build pass. The existing bundle
+warning remains. Reference behavior is reconstructed for the approved models;
+exact pixel parity with the original ship is not claimed.

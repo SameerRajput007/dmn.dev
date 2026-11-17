@@ -76,3 +76,79 @@ This is a living checklist. Mark work complete only after the result is present 
 - [ ] Configure production domain, redirects, caching, security headers, and rollback.
 - [ ] Confirm search indexing and sitemap availability after launch.
 - [ ] Record deployment URL and release notes in project memory.
+
+## Spacecraft revision verification — 2026-11-13
+
+- [x] Replace solid polygonal ship with a seeded, surface-sampled particle hull.
+- [x] Restore original orbit/planet overlays and background; change only the spacecraft.
+- [x] Add continuous scroll formation/approach/banking/dispersion and mobile framing.
+- [x] Add fixed reduced-motion spacecraft pose; preserve the background animation loop.
+- [x] `npm run lint`, `npm test` (3 tests), and `npm run build` pass.
+- [x] Chromium checks: forward/reverse scroll, 1440×1000 desktop, 390×844 mobile,
+  dark theme, no horizontal overflow, keyboard motion toggle, OS reduced motion,
+  and WebGL context-loss poster with readable content. No browser errors observed.
+- [ ] Safari/Firefox and physical mobile GPU performance remain unverified.
+- [ ] Visual approval against the supplied reference; this is an original procedural
+  reconstruction, not the unavailable Star Atlas source model.
+- Build retains the existing Three.js chunk warning (about 587 kB / 151 kB gzip).
+  No model or texture downloads were added by this change.
+
+Background restoration verified with lint, all 3 unit tests, production build, and
+the Chromium browser review suite. Screenshot previews now show the original
+background with the new spacecraft.
+
+## Jet and flight refinement verification — 2026-11-13
+
+- [x] Re-examine the supplied recording at quarter-second intervals, including
+  small arrival, formation, three-quarter bank, close pass and particle breakup.
+- [x] Replace the rounded hull with a pointed-nose jet, swept wings, cockpit,
+  engine housings, forward spars and twin canted tail fins.
+- [x] Replace fixed-distance scaling with a perspective approach from distance,
+  including a frame-filling close pass and progressive nose-to-tail dispersion.
+- [x] Use continuous interpolation through flight poses; verify reverse scroll,
+  direct jumps, all three flight windows and a fixed reduced-motion pose.
+- [x] Lint, all 4 unit tests, production build and Chromium browser suite pass.
+- [x] Compare source against 4d360d0: background scene code and CSS are identical;
+  only the spacecraft draw block and its module changed in the scene.
+- [x] Update desktop, mobile and close-pass preview screenshots.
+- The existing Three.js chunk warning remains (~596 kB / 154 kB gzip).
+- Exact source-model parity, Safari/Firefox and physical mobile GPU performance
+  remain outside the verification performed here.
+
+## Approved spacecraft integration — 2026-11-14
+
+- [x] Bake particle surfaces from both approved GLBs: twin-hull capital ship and twin-engine fighter.
+- [x] Render only particles; retain the existing particle palette and formation/breakup shaders.
+- [x] Give all three scroll passes distinct trajectories, banking and exits; preserve reverse-scroll determinism.
+- [x] Preserve the background, planets, rings, stars, world camera and site styling.
+- [x] Verify lint, all 8 unit tests and production build.
+- Two baked surfaces add 1.44 MB uncompressed. The existing Three.js chunk warning remains.
+- [x] Chromium desktop/mobile checks pass: reverse scroll, dark theme, reduced motion, keyboard toggle and context-loss fallback; no browser errors.
+
+## Star Atlas path correction — 2026-11-14
+
+- [x] Replace invented opposing/rising paths with the reference upper-left reveal and lower-right pass for both approved models.
+- [x] Settle the viewing angle before accelerating into the frame-filling approach.
+- [x] Delay breakup, reduce sideways scatter and retain opacity through the close pass.
+- [x] Preserve original background scene/camera and CSS byte-for-byte.
+- [x] Lint, all 8 tests and production build pass; existing bundle warning remains.
+- Timing is normalized to scroll. This reconstructs the visible recording, without original Star Atlas camera data.
+- [x] Production-preview Chromium suite passes: desktop/mobile, reverse scroll, dark theme, reduced motion, keyboard toggle and context-loss fallback; no browser errors.
+
+## Spacecraft depth-focus correction — 2026-11-14
+Supersedes earlier scattered formation/breakup descriptions. Approved surface
+points remain fixed. A spacecraft-only projection coordinates FOV, dolly and
+compound hull rotation; near/far depth windows control particle opacity and blur.
+The hull passes beyond the near plane instead of exploding into random offsets.
+Existing chapter selection, palette, background camera, geometry and CSS remain.
+Lint, eight regression tests and production build pass. The existing bundle
+warning remains. Reference behavior is reconstructed for the approved models;
+exact pixel parity with the original ship is not claimed.
+
+Production Chromium desktop/mobile suite passes, including reverse scrolling, reduced motion, dark theme and context-loss fallback; no browser errors.
+
+## Shared space prototype — 2026-11-14
+- Added procedural particle ring station, spiral galaxy, three simultaneous distant planets and black-hole silhouette/accretion disk.
+- Extended scroll length by 25%; preserved content and existing spacecraft.
+- Lint, nine existing regression tests and build pass. Existing bundle warning remains.
+- Reviewed station screenshot at 35% progress; first visual prototype, not a reproduction of the generated concept image.

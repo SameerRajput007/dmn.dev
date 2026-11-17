@@ -1,0 +1,14 @@
+.galactic-eye{position:fixed;inset:0;z-index:2147483000;background:#000;color:#fff;overflow:hidden;isolation:isolate;font-family:inherit}
+.galactic-eye__canvas,.galactic-eye__canvas canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.galactic-eye__pupil{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:20vmin;height:20vmin;border:0;border-radius:50%;background:transparent;cursor:pointer}
+.galactic-eye__pupil:focus-visible{outline:1px solid #9bcfff;outline-offset:8px}
+.galactic-eye__caption{position:absolute;bottom:5vh;left:0;right:0;display:grid;justify-items:center;gap:8px;text-align:center;transition:opacity .4s}
+.galactic-eye__caption>span{font-size:10px;letter-spacing:.35em;color:#a2a8b4}
+.galactic-eye__caption strong{font-size:clamp(12px,1.4vw,18px);letter-spacing:.26em;font-weight:400}
+.galactic-eye__caption button{background:transparent;color:#b9c6d7;border:0;padding:10px;cursor:pointer;font-size:12px}
+.galactic-eye--entering .galactic-eye__caption{opacity:0;pointer-events:none}
+.galactic-eye__fallback{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80vmin;height:80vmin;border-radius:50%;background:radial-gradient(circle,#000 0 23%,transparent 24% 65%,#000 71%),repeating-conic-gradient(#142a57,#b16a30 2deg,#254c83 4deg,#08111f 6deg)}
+
+.galactic-eye__pupil{box-shadow:none;outline:none;background:transparent;border:0;appearance:none}
+.galactic-eye__pupil:focus-visible{outline:none}
+.galactic-eye:has(.galactic-eye__pupil:focus-visible) .galactic-eye__caption button{outline:1px solid #9bcfff;outline-offset:4px}

@@ -12,6 +12,7 @@ export default function OtisPortrait() {
       <div className="otis-heading"><span>MEET OTIS</span><span>PLAY A LITTLE ↗</span></div>
       <div className="otis-playground">
         <div ref={stageRef} className="otis-stage" />
+        
         <FaceCanvas stageRef={stageRef} discColor="#2f4bf0" onMood={setMood} />
       </div>
       <div className="otis-caption">

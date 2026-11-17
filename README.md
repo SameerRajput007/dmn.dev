@@ -45,3 +45,28 @@ Read [PRD.md](./PRD.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [RULES.md](./RULE
 ## Content still to confirm
 
 The site now uses the existing approved portrait set and avatar model, links to the existing public project repository, includes a printable resume profile, and opens a prefilled email draft for contact. The registered domain and hosting target still need to be selected.
+
+### Spacecraft checks
+
+- `npm test` checks finite/reproducible hull data, scroll continuity, reverse-scroll
+  equivalence and reduced-motion poses.
+- `npm run test:browser` checks the running Vite site and saves review screenshots
+  in `work/browser-review/` (ignored by Git). Install a Playwright Chromium browser
+  with `npx playwright install chromium`, or set `CHROME_PATH` to an installed
+  Chromium executable. Optionally set `REVIEW_URL` and `REVIEW_OUTPUT`.
+- `npm run lint` and `npm run build` remain the release checks. The Three.js chunk
+  still exceeds Vite's 500 kB warning threshold.
+
+### Rebuilding the approved spacecraft particles
+
+The running website uses baked samples from the two approved GLBs, not solid
+models. To rebuild them, obtain `model-deliverables/` from the
+`codex/spacecraft-models` branch and run:
+
+```sh
+node scripts/bake-spacecraft.mjs /path/to/model-deliverables
+```
+
+Commit the generated `public/models/spacecraft/*.bin` and `manifest.json` together.
+Each cloud is 720 kB; the manifest records source and output hashes. This command
+is for model changes only and is not required to start or build the website.
