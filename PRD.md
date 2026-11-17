@@ -151,3 +151,13 @@ Startup must show the opaque cinematic entrance before prerendered portfolio con
 - Production browser audit: 10/10 scenarios completed.
 - Mission Control idle animation timing: 60 FPS across tested viewports.
 - Full interaction and physical-device verification remain required.
+
+
+## Repository cleanup — 2026-11-17
+
+Repository maintenance uses the deployed checkpoint bde9baa as the current product baseline. Cleanup must preserve the portfolio, cinematic entrance, shared mobile/desktop journey, Mission Control cabin, intelligence, neural speech, spatial controls, optical cameras and all quality budgets. Only proven unused implementations and generated/experimental artifacts may be removed or archived. See REPOSITORY_CLEANUP.md.
+
+
+## Final physical verification and GitHub checkpoint — 2026-11-17
+
+The final maintenance checkpoint preserves bde9baa production behavior while physically removing verified obsolete files from the VS Code project folder. Recoverable historical code and unfinished experiments live outside the active project. No runtime asset, cinematic quality setting, instrument, observation, AI/voice, accessibility, SEO or security behavior is changed. GitHub publication is limited to the cleanup branch; production still requires final approval.

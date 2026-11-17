@@ -3,7 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 
 const browser = await chromium.launch({
-  headless: false
+  headless: process.env.HEADLESS === "true",
+    args: process.env.AUDIT_SOFTWARE_WEBGL === "1" ? ["--enable-unsafe-swiftshader"] : []
 });
 
 const report = [];
@@ -29,7 +30,7 @@ try {
     });
 
     await page.goto(
-      "http://localhost:3006/mission-control/",
+      (process.env.AUDIT_URL || "http://localhost:3006") + "/mission-control/",
       { waitUntil: "load", timeout: 60000 }
     );
 
@@ -84,8 +85,8 @@ try {
 
       if (command === "Open AI Signal") {
         await page.screenshot({
-          path: os.homedir() +
-            "/Desktop/dmn-neural-" +
+          path: (process.env.AUDIT_OUTPUT || os.homedir() + "/Desktop/") +
+            "dmn-neural-" +
             scenario.length + ".png"
         });
       }
@@ -97,7 +98,7 @@ try {
   await browser.close();
 
   fs.writeFileSync(
-    os.homedir() + "/Desktop/dmn-neural-regression.json",
+    (process.env.AUDIT_OUTPUT || os.homedir() + "/Desktop/") + "dmn-neural-regression.json",
     JSON.stringify(report, null, 2)
   );
 }

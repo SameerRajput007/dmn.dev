@@ -254,3 +254,13 @@ Startup flash fix: inspect prerender/createRoot handoff; add critical opaque HTM
 - [ ] Physical mobile-device verification
 - [ ] GitHub release checkpoint
 - [ ] Official production deployment
+
+
+## Repository cleanup — 2026-11-17
+
+Repository cleanup: preserve bde9baa, create an isolated branch, hash-verify 79 untracked backups, inventory tracked/ignored/hidden/nested files, build the dependency/asset graph and record baseline validation. Archive historical work/prototypes and verified legacy source, remove one unused direct dependency plus its orphaned transitive package, prune retired Mission Control CSS, and keep uncertain mobile modules and visual references. Add current-route snapshot and synthetic voice regression coverage plus fail-closed security tests. Final metrics, audit outcomes, limitations and recovery instructions are in REPOSITORY_CLEANUP.md.
+
+
+## Final physical verification and GitHub checkpoint — 2026-11-17
+
+Final physical verification: hash-check every archived/untracked backup entry; restore-smoke the Cortana project; verify all 54 served build files; prove eight removed source/style paths and unused package directories are physically absent; remove generated review output from the active project. Rerun production/full lint, all 29 unit tests, build, paired screenshots, baseline/final legacy reviews and muted voice/process-cleanup checks. Record category disk measurements and exact failure parity in REPOSITORY_CLEANUP.md before the authorized GitHub checkpoint.

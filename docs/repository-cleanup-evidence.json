@@ -1,0 +1,780 @@
+{
+  "baseline": "bde9baaa8ebd9efc0058f7c5429deb4b43e094b1",
+  "branch": "feature/repository-cleanup-bde9baa-20261117",
+  "before": {
+    "root": "/Users/sameersinghrajput/Documents/project/dmn.dev",
+    "files": 6472,
+    "logicalBytes": 2243164029,
+    "allocatedBytes": 2268225536,
+    "trackedFiles": 146,
+    "untrackedBackedUp": 79
+  },
+  "build": {
+    "beforeBytes": 13248964,
+    "afterBytes": 13229858,
+    "changes": [
+      {
+        "path": "index.html",
+        "after": "index.html",
+        "beforeBytes": 6953,
+        "afterBytes": 6953,
+        "hashReferencesOnly": true
+      },
+      {
+        "path": "assets/portfolio-Cu4oruxy.css",
+        "after": "assets/portfolio-C-fE9rcP.css",
+        "beforeBytes": 78050,
+        "afterBytes": 58944,
+        "hashReferencesOnly": false
+      }
+    ],
+    "generatedArtifactRenames": [
+      {
+        "before": "assets/portfolio-hv4bhmQN.js",
+        "after": "assets/portfolio-DzfCbdkT.js",
+        "bytesIdentical": true
+      },
+      {
+        "before": "assets/portfolio-Cu4oruxy.css",
+        "after": "assets/portfolio-C-fE9rcP.css",
+        "bytesIdentical": false
+      }
+    ]
+  },
+  "graph": {
+    "entryRoots": [
+      "index.html",
+      "mission-control/index.html",
+      "api/mission-control.js",
+      "api/mission-intelligence.js",
+      "api/mission-speech.js",
+      "api/telemetry.js",
+      "scripts/bake-spacecraft.mjs",
+      "scripts/cpu-audit.mjs",
+      "scripts/experience-audit.mjs",
+      "scripts/interaction-audit.mjs",
+      "scripts/neural-regression.mjs",
+      "scripts/prepare-astronaut.mjs",
+      "scripts/prepare-seo.mjs",
+      "scripts/startup-audit.mjs",
+      "tests/accessibility-review.mjs",
+      "tests/browser-review.mjs",
+      "tests/cloudScheduler.test.js",
+      "tests/cross-browser-review.mjs",
+      "tests/desktop-mobile-regression.mjs",
+      "tests/launch-review-browser.mjs",
+      "tests/mobile-accessibility-review.mjs",
+      "tests/mobile-cloud.test.js",
+      "tests/mobile-components-review.mjs",
+      "tests/mobile-frameLoop.test.js",
+      "tests/mobile-performance.mjs",
+      "tests/mobile-review.mjs",
+      "tests/planet-review.mjs",
+      "tests/review-all.mjs",
+      "tests/review-browser.test.js",
+      "tests/security-review.mjs",
+      "tests/seo-config.test.js",
+      "tests/seo-review.mjs",
+      "tests/spacecraft.test.js",
+      "tests/startup-review.mjs",
+      "vite.config.js",
+      "eslint.config.js"
+    ],
+    "edges": 136,
+    "pathReferences": 168,
+    "candidateModules": [
+      "src/components/MissionDepth.jsx",
+      "src/exploration/CameraWorld.jsx",
+      "src/exploration/LegacyPlanetExplorer.jsx",
+      "src/exploration/PlanetExplorer.jsx",
+      "src/exploration/observation-cinematic.css",
+      "src/exploration/observation.css",
+      "src/mobile/MobileJourney.jsx",
+      "src/mobile/MobilePlanetScene.jsx"
+    ],
+    "publicAssetDuplicateGroups": 0,
+    "experimentalDuplicateGroups": 6
+  },
+  "packageImports": {
+    "@eslint/js": [
+      "eslint.config.js"
+    ],
+    "globals": [
+      "eslint.config.js"
+    ],
+    "react": [
+      "mission-control/PlanetObservation.jsx",
+      "mission-control/main.js",
+      "src/App.jsx",
+      "src/WorldScene.jsx",
+      "src/components/ContactForm.jsx",
+      "src/components/GalacticEye.jsx",
+      "src/components/MissionDepth.jsx",
+      "src/components/TaskManagerDemo.jsx",
+      "src/components/VisualLab.jsx",
+      "src/components/otis/OtisPortrait.jsx",
+      "src/components/otis/face/FaceCanvas.tsx",
+      "src/exploration/CameraWorld.jsx",
+      "src/exploration/CommandCenter.jsx",
+      "src/exploration/HolographicCamera.jsx",
+      "src/exploration/HorizonExplorer.jsx",
+      "src/exploration/LegacyPlanetExplorer.jsx",
+      "src/exploration/PlanetExplorer.jsx",
+      "src/main.jsx",
+      "src/mobile/MobileCommandCenter.jsx",
+      "src/mobile/MobileGlobe.jsx",
+      "src/mobile/MobileJourney.jsx",
+      "src/mobile/MobileOpticalCamera.jsx",
+      "src/mobile/MobilePlanetScene.jsx",
+      "src/mobile/useMobile.js"
+    ],
+    "three": [
+      "mission-control/instruments/CinematicIntelligence.js",
+      "mission-control/instruments/SpacecraftDiagnostics.js",
+      "mission-control/main.js",
+      "scripts/bake-spacecraft.mjs",
+      "src/components/GalacticEye.jsx",
+      "src/components/MissionDepth.jsx",
+      "src/exploration/CameraWorld.jsx",
+      "src/exploration/CommandCenter.jsx",
+      "src/exploration/HolographicCamera.jsx",
+      "src/exploration/HorizonExplorer.jsx",
+      "src/exploration/LegacyPlanetExplorer.jsx",
+      "src/exploration/PlanetExplorer.jsx",
+      "src/exploration/holographicCloud.js",
+      "src/mobile/MobileGlobe.jsx",
+      "src/mobile/MobileOpticalCamera.jsx",
+      "src/mobile/MobilePlanetScene.jsx",
+      "src/mobile/opticalMaterial.js",
+      "src/mobile/opticalPose.js",
+      "src/scene/createJourneyScene.js",
+      "src/scene/particleSpacecraft.js",
+      "src/scene/spaceDestinations.js",
+      "tests/mobile-frameLoop.test.js",
+      "tests/spacecraft.test.js"
+    ],
+    "react-dom": [
+      "mission-control/main.js",
+      "src/components/otis/face/FaceCanvas.tsx",
+      "src/main.jsx"
+    ],
+    "@playwright/test": [
+      "scripts/cpu-audit.mjs",
+      "scripts/experience-audit.mjs",
+      "scripts/interaction-audit.mjs",
+      "scripts/neural-regression.mjs",
+      "scripts/startup-audit.mjs"
+    ],
+    "@axe-core/playwright": [
+      "scripts/experience-audit.mjs",
+      "scripts/startup-audit.mjs"
+    ],
+    "@upstash/redis": [
+      "server/mission-security.js"
+    ],
+    "playwright": [
+      "tests/accessibility-review.mjs",
+      "tests/browser-review.mjs",
+      "tests/cross-browser-review.mjs",
+      "tests/desktop-mobile-regression.mjs",
+      "tests/mobile-accessibility-review.mjs",
+      "tests/mobile-components-review.mjs",
+      "tests/mobile-performance.mjs",
+      "tests/mobile-review.mjs",
+      "tests/planet-review.mjs",
+      "tests/security-review.mjs",
+      "tests/seo-review.mjs",
+      "tests/startup-review.mjs"
+    ],
+    "vite": [
+      "vite.config.js"
+    ],
+    "@vitejs/plugin-react": [
+      "vite.config.js"
+    ]
+  },
+  "archivedEntryCount": 2663,
+  "archiveBytes": 2080004839,
+  "actions": [
+    {
+      "path": "src/components/MissionDepth.jsx",
+      "bytes": 19286,
+      "sha256": "c1020ffa23809a81769fffd9bcf8f492140bb13649a4945d4eb8b8ea46cafc03",
+      "archive": "/Users/sameersinghrajput/Documents/project/dmn.dev-cleanup-backup-bde9baa-20261117/archived/obsolete-source/src/components/MissionDepth.jsx",
+      "evidence": "No inbound import, dynamic path, route, CSS import, worker, build/test entry or package script reference in baseline graph; global reference search finds only the implementation itself."
+    },
+    {
+      "path": "src/exploration/CameraWorld.jsx",
+      "bytes": 6333,
+      "sha256": "735fd2680a514976d28ea3fcbd8a1af977a00496bbfc7f8104a9473ef01c8c34",
+      "archive": "/Users/sameersinghrajput/Documents/project/dmn.dev-cleanup-backup-bde9baa-20261117/archived/obsolete-source/src/exploration/CameraWorld.jsx",
+      "evidence": "No inbound import, dynamic path, route, CSS import, worker, build/test entry or package script reference in baseline graph; global reference search finds only the implementation itself."
+    },
+    {
+      "path": "src/exploration/LegacyPlanetExplorer.jsx",
+      "bytes": 9305,
+      "sha256": "d2295cf15fa8e4bf362c698a67c8ef2f0120bdf20b01a29861ec17af2bfed142",
+      "archive": "/Users/sameersinghrajput/Documents/project/dmn.dev-cleanup-backup-bde9baa-20261117/archived/obsolete-source/src/exploration/LegacyPlanetExplorer.jsx",
+      "evidence": "No inbound import, dynamic path, route, CSS import, worker, build/test entry or package script reference in baseline graph; global reference search finds only the implementation itself."
+    },
+    {
+      "path": "src/exploration/PlanetExplorer.jsx",
+      "bytes": 17362,
+      "sha256": "08480531e12b7f8b2500a5a16d9ee0647f6449d818420123e6a682d5cb9dc6b7",
+      "archive": "/Users/sameersinghrajput/Documents/project/dmn.dev-cleanup-backup-bde9baa-20261117/archived/obsolete-source/src/exploration/PlanetExplorer.jsx",
+      "evidence": "No inbound import, dynamic path, route, CSS import, worker, build/test entry or package script reference in baseline graph; global reference search finds only the implementation itself."
+    },
+    {
+      "path": "src/exploration/observation.css",
+      "bytes": 3417,
+      "sha256": "d2afef4f9b5d6c74d0e0080dbf74e8091df87b5931de97543d41d4685ab9d6ca",
+      "archive": "/Users/sameersinghrajput/Documents/project/dmn.dev-cleanup-backup-bde9baa-20261117/archived/obsolete-source/src/exploration/observation.css",
+      "evidence": "No inbound import, dynamic path, route, CSS import, worker, build/test entry or package script reference in baseline graph; global reference search finds only the implementation itself."
+    },
+    {
+      "path": "src/exploration/observation-cinematic.css",
+      "bytes": 4822,
+      "sha256": "d2254f10c34e156d4d93f258a59ed5924bededb5c4abdaa025c6351c82c36843",
+      "archive": "/Users/sameersinghrajput/Documents/project/dmn.dev-cleanup-backup-bde9baa-20261117/archived/obsolete-source/src/exploration/observation-cinematic.css",
+      "evidence": "No inbound import, dynamic path, route, CSS import, worker, build/test entry or package script reference in baseline graph; global reference search finds only the implementation itself."
+    },
+    {
+      "path": "src/components/MissionControl.css",
+      "archive": "/Users/sameersinghrajput/Documents/project/dmn.dev-cleanup-backup-bde9baa-20261117/archived/obsolete-source/src/components/MissionControl.css",
+      "evidence": "Only mc-launch occurs in active markup. All mc-spatial/mc-dialog/core rules belong to retired in-page Mission Control. Independent mission-control route has no mc-* class references. Preserve both existing launcher rules verbatim."
+    },
+    {
+      "path": ".DS_Store",
+      "bytes": 10244,
+      "evidence": "Ignored Finder directory metadata; not source or a deployable asset."
+    },
+    {
+      "path": "src/mobile/MobileJourney.jsx",
+      "bytes": 5096,
+      "sha256": "14c8cf8d636dfe40ed6b5834a41012aa1660214cd9482d6969ec55860ecc540a",
+      "archive": "/Users/sameersinghrajput/Documents/project/dmn.dev-cleanup-verification-20261117/archived/src/mobile/MobileJourney.jsx",
+      "evidence": "No static/dynamic import, glob, worker, route, test or build entry reaches this module in bde9baa. Historical documentation is retained; production mobile uses WorldScene and live mobile command adapters."
+    },
+    {
+      "path": "src/mobile/MobilePlanetScene.jsx",
+      "bytes": 7641,
+      "sha256": "9d8a9b4e3689f264cceecf012df035c04ebddfeeb8865d357c178b7452e3c7c9",
+      "archive": "/Users/sameersinghrajput/Documents/project/dmn.dev-cleanup-verification-20261117/archived/src/mobile/MobilePlanetScene.jsx",
+      "evidence": "No static/dynamic import, glob, worker, route, test or build entry reaches this module in bde9baa. Historical documentation is retained; production mobile uses WorldScene and live mobile command adapters."
+    }
+  ],
+  "removedDependencies": {
+    "direct": [
+      "@upstash/ratelimit@2.2.1"
+    ],
+    "orphanedTransitive": [
+      "@upstash/core-analytics@0.0.10"
+    ]
+  },
+  "removedInstalledDependencyBytes": 614933,
+  "retainedCandidates": {
+    "api/mission-control.js": "Versioned public endpoint; external caller compatibility cannot be ruled out.",
+    "docs/spacecraft-*.png and docs/space-station-preview.png": "Approved visual/history evidence, not runtime assets.",
+    "docs/patches/cloud-fallback.patch and readiness reports": "Historical release evidence; do not rewrite its original conclusions as current state."
+  },
+  "verification": {
+    "unitTests": 29,
+    "visualComparisons": 16,
+    "allVisualPNGsIdentical": true,
+    "allEmittedJavaScriptIdentical": true,
+    "allPublicAssetsIdentical": true,
+    "baselineRuntimeDifferences": [
+      "Removed unused portfolio CSS only; index.html stylesheet hash changes."
+    ]
+  },
+  "auditResults": {
+    "baseline": {
+      "startup": {
+        "cases": 5,
+        "pageErrors": 0,
+        "axeViolations": 0
+      },
+      "experience": {
+        "cases": 10,
+        "pageErrors": 0,
+        "requestFailures": 0,
+        "scenarioErrors": 0,
+        "overflowCases": 0,
+        "axeViolations": 0
+      },
+      "interaction": {
+        "checks": 18,
+        "passed": 18,
+        "scenarioErrors": 1
+      },
+      "neural": {
+        "commands": 4,
+        "pageErrors": 0
+      },
+      "voice": [
+        {
+          "width": 1440,
+          "status": "passed",
+          "recognition": "synthetic transcript",
+          "intelligence": "mocked provider response",
+          "speech": "valid WAV playback",
+          "requests": [
+            "speech",
+            "intelligence",
+            "speech"
+          ]
+        },
+        {
+          "width": 390,
+          "status": "passed",
+          "recognition": "synthetic transcript",
+          "intelligence": "mocked provider response",
+          "speech": "valid WAV playback",
+          "requests": [
+            "speech",
+            "intelligence",
+            "speech"
+          ]
+        }
+      ],
+      "legacy": [
+        {
+          "name": "browser-review",
+          "code": 1
+        },
+        {
+          "name": "planet-review",
+          "code": 0
+        },
+        {
+          "name": "accessibility-review",
+          "code": 0
+        },
+        {
+          "name": "cross-browser-review",
+          "code": 1
+        },
+        {
+          "name": "seo-review",
+          "code": 0
+        },
+        {
+          "name": "security-review",
+          "code": 1
+        },
+        {
+          "name": "mobile-accessibility-review",
+          "code": 1
+        },
+        {
+          "name": "mobile-components-review",
+          "code": 1
+        }
+      ]
+    },
+    "after": {
+      "startup": {
+        "cases": 5,
+        "pageErrors": 0,
+        "axeViolations": 0
+      },
+      "experience": {
+        "cases": 10,
+        "pageErrors": 0,
+        "requestFailures": 0,
+        "scenarioErrors": 0,
+        "overflowCases": 0,
+        "axeViolations": 0
+      },
+      "interaction": {
+        "checks": 24,
+        "passed": 24,
+        "scenarioErrors": 0
+      },
+      "neural": {
+        "commands": 4,
+        "pageErrors": 0
+      },
+      "voice": [
+        {
+          "width": 1440,
+          "status": "passed",
+          "recognition": "synthetic transcript",
+          "intelligence": "mocked provider response",
+          "speech": "valid WAV playback",
+          "requests": [
+            "speech",
+            "intelligence",
+            "speech"
+          ]
+        },
+        {
+          "width": 390,
+          "status": "passed",
+          "recognition": "synthetic transcript",
+          "intelligence": "mocked provider response",
+          "speech": "valid WAV playback",
+          "requests": [
+            "speech",
+            "intelligence",
+            "speech"
+          ]
+        }
+      ],
+      "legacy": [
+        {
+          "name": "browser-review",
+          "code": 1
+        },
+        {
+          "name": "planet-review",
+          "code": 0
+        },
+        {
+          "name": "accessibility-review",
+          "code": 0
+        },
+        {
+          "name": "cross-browser-review",
+          "code": 1
+        },
+        {
+          "name": "seo-review",
+          "code": 0
+        },
+        {
+          "name": "security-review",
+          "code": 1
+        },
+        {
+          "name": "mobile-accessibility-review",
+          "code": 1
+        },
+        {
+          "name": "mobile-components-review",
+          "code": 1
+        }
+      ]
+    }
+  },
+  "after": {
+    "files": 3794,
+    "logicalBytes": 188758282,
+    "allocatedBytes": 201052160,
+    "intendedVersionedFiles": 145,
+    "sourceLinesBefore": 25873,
+    "sourceLinesAfter": 24110
+  },
+  "activeProjectBytesRemoved": 2054405747,
+  "netWholeDiskSavingsClaimed": false,
+  "finalPhysicalVerification": {
+    "supplementaryFolder": "../dmn.dev-cleanup-verification-20261117",
+    "additionalArchives": [
+      {
+        "path": "src/mobile/MobileJourney.jsx",
+        "bytes": 5096,
+        "sha256": "14c8cf8d636dfe40ed6b5834a41012aa1660214cd9482d6969ec55860ecc540a",
+        "archive": "/Users/sameersinghrajput/Documents/project/dmn.dev-cleanup-verification-20261117/archived/src/mobile/MobileJourney.jsx",
+        "evidence": "No static/dynamic import, glob, worker, route, test or build entry reaches this module in bde9baa. Historical documentation is retained; production mobile uses WorldScene and live mobile command adapters."
+      },
+      {
+        "path": "src/mobile/MobilePlanetScene.jsx",
+        "bytes": 7641,
+        "sha256": "9d8a9b4e3689f264cceecf012df035c04ebddfeeb8865d357c178b7452e3c7c9",
+        "archive": "/Users/sameersinghrajput/Documents/project/dmn.dev-cleanup-verification-20261117/archived/src/mobile/MobilePlanetScene.jsx",
+        "evidence": "No static/dynamic import, glob, worker, route, test or build entry reaches this module in bde9baa. Historical documentation is retained; production mobile uses WorldScene and live mobile command adapters."
+      }
+    ],
+    "originalArchivePreserved": true,
+    "runtimeBuildFilesVerified": 54,
+    "currentWebsiteOutputUnchanged": true,
+    "archiveMovesCountedAsRecoveredBytes": 0,
+    "productionApprovalPending": true,
+    "originalArchiveVerification": {
+      "archiveEntriesVerified": 2663,
+      "untrackedBackupsVerified": 79,
+      "hashMismatches": [],
+      "cortanaPreserved": true,
+      "cortanaBytes": 19126924,
+      "productionBaseline": "bde9baaa8ebd9efc0058f7c5429deb4b43e094b1"
+    },
+    "restoreSmoke": {
+      "files": [
+        "avatar.glb",
+        "index.html",
+        "main.js"
+      ],
+      "hashesVerified": true,
+      "GLBVersion": 2,
+      "temporaryRestoreRemoved": true
+    },
+    "failureParity": {
+      "suiteResults": [
+        {
+          "name": "browser-review",
+          "code": 1
+        },
+        {
+          "name": "planet-review",
+          "code": 0
+        },
+        {
+          "name": "accessibility-review",
+          "code": 0
+        },
+        {
+          "name": "cross-browser-review",
+          "code": 1
+        },
+        {
+          "name": "seo-review",
+          "code": 0
+        },
+        {
+          "name": "security-review",
+          "code": 1
+        },
+        {
+          "name": "mobile-accessibility-review",
+          "code": 1
+        },
+        {
+          "name": "mobile-components-review",
+          "code": 1
+        }
+      ],
+      "failureFingerprints": [
+        {
+          "name": "browser-review",
+          "baseline": {
+            "target": [
+              "- waiting for locator('.mobile-journey') to be visible",
+              "log: [ \"  - waiting for locator('.mobile-journey') to be visible\" ],"
+            ],
+            "timeout": true
+          },
+          "final": {
+            "target": [
+              "- waiting for locator('.mobile-journey') to be visible",
+              "log: [ \"  - waiting for locator('.mobile-journey') to be visible\" ],"
+            ],
+            "timeout": true
+          },
+          "identical": true
+        },
+        {
+          "name": "cross-browser-review",
+          "baseline": [
+            {
+              "browser": "chromium",
+              "status": "failed",
+              "diagnostic": "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('.mobile-journey') to be visible"
+            },
+            {
+              "browser": "firefox",
+              "status": "failed",
+              "diagnostic": "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('.mobile-journey') to be visible"
+            },
+            {
+              "browser": "webkit",
+              "status": "failed",
+              "diagnostic": "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('.mobile-journey') to be visible"
+            }
+          ],
+          "final": [
+            {
+              "browser": "chromium",
+              "status": "failed",
+              "diagnostic": "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('.mobile-journey') to be visible"
+            },
+            {
+              "browser": "firefox",
+              "status": "failed",
+              "diagnostic": "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('.mobile-journey') to be visible"
+            },
+            {
+              "browser": "webkit",
+              "status": "failed",
+              "diagnostic": "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('.mobile-journey') to be visible"
+            }
+          ],
+          "identical": true
+        },
+        {
+          "name": "security-review",
+          "baseline": {
+            "actual": "'camera=(), microphone=(self), geolocation=()'",
+            "expected": "'camera=(), microphone=(), geolocation=()'",
+            "kind": "ERR_ASSERTION"
+          },
+          "final": {
+            "actual": "'camera=(), microphone=(self), geolocation=()'",
+            "expected": "'camera=(), microphone=(), geolocation=()'",
+            "kind": "ERR_ASSERTION"
+          },
+          "identical": true
+        },
+        {
+          "name": "mobile-accessibility-review",
+          "baseline": {
+            "target": [
+              "- waiting for getByRole('button', { name: 'Explore equinox' })",
+              "\"  - waiting for getByRole('button', { name: 'Explore equinox' })\""
+            ],
+            "timeout": true
+          },
+          "final": {
+            "target": [
+              "- waiting for getByRole('button', { name: 'Explore equinox' })",
+              "\"  - waiting for getByRole('button', { name: 'Explore equinox' })\""
+            ],
+            "timeout": true
+          },
+          "identical": true
+        },
+        {
+          "name": "mobile-components-review",
+          "baseline": {
+            "target": [
+              "- waiting for locator('.mobile-otis-toggle')",
+              "log: [ \"  - waiting for locator('.mobile-otis-toggle')\" ],"
+            ],
+            "timeout": true
+          },
+          "final": {
+            "target": [
+              "- waiting for locator('.mobile-otis-toggle')",
+              "log: [ \"  - waiting for locator('.mobile-otis-toggle')\" ],"
+            ],
+            "timeout": true
+          },
+          "identical": true
+        }
+      ],
+      "newFailures": []
+    },
+    "baselineVoiceCleanup": {
+      "browserPID": 86347,
+      "ownedPIDs": [
+        86347,
+        86348,
+        86349,
+        86399
+      ],
+      "exitCode": 0,
+      "signalCode": null,
+      "remainingProcesses": [],
+      "audioCleanup": [
+        {
+          "width": 1440,
+          "contexts": 1,
+          "allClosed": true,
+          "speechPending": false,
+          "speechSpeaking": false
+        },
+        {
+          "width": 390,
+          "contexts": 1,
+          "allClosed": true,
+          "speechPending": false,
+          "speechSpeaking": false
+        }
+      ],
+      "muted": true
+    },
+    "finalVoiceCleanup": {
+      "browserPID": 86449,
+      "ownedPIDs": [
+        86449,
+        86452,
+        86453,
+        86459
+      ],
+      "exitCode": 0,
+      "signalCode": null,
+      "remainingProcesses": [],
+      "audioCleanup": [
+        {
+          "width": 1440,
+          "contexts": 1,
+          "allClosed": true,
+          "speechPending": false,
+          "speechSpeaking": false
+        },
+        {
+          "width": 390,
+          "contexts": 1,
+          "allClosed": true,
+          "speechPending": false,
+          "speechSpeaking": false
+        }
+      ],
+      "muted": true
+    },
+    "runtimeFilesVerified": 54,
+    "acceptedBuildFilesIdentical": 54,
+    "screenshotsIdentical": 16,
+    "unitTestsPassed": 29,
+    "obsoleteFilesPhysicallyAbsent": true,
+    "emptyDirectoriesRemoved": [],
+    "generatedArtifactsMovedOutsideProject": 19,
+    "physicalSnapshot": {
+      "files": 3792,
+      "logicalBytes": 188769169,
+      "allocatedFileBytes": 201019392,
+      "sourceLines": 23934,
+      "intendedVersionedFiles": 143,
+      "categories": {
+        "sourceAssetsDevelopmentDocumentation": {
+          "files": 158,
+          "logicalBytes": 19503897,
+          "allocatedFileBytes": 19910656
+        },
+        "node_modules": {
+          "files": 3395,
+          "logicalBytes": 110780372,
+          "allocatedFileBytes": 120471552
+        },
+        "gitHistory": {
+          "files": 185,
+          "logicalBytes": 45255042,
+          "allocatedFileBytes": 45846528
+        },
+        "generatedBuild": {
+          "files": 54,
+          "logicalBytes": 13229858,
+          "allocatedFileBytes": 14790656
+        },
+        "obsoleteLocalArtifacts": {
+          "files": 0,
+          "logicalBytes": 0,
+          "allocatedFileBytes": 0
+        }
+      },
+      "disk": {
+        "method": "du -sk; KiB of allocated file footprint, same scope before/after. Net recovery excludes archive relocation. Measurements immediately before checkpoint.",
+        "before": {
+          "sourceAssetsDevDocsKiB": 19436,
+          "nodeModulesKiB": 117648,
+          "gitKiB": 44772,
+          "buildKiB": 14484,
+          "activeProjectKiB": 196340,
+          "originalRecoveryArchiveKiB": 2119424,
+          "supplementaryVerificationKiB": 0
+        },
+        "after": {
+          "sourceAssetsDevDocsKiB": 19444,
+          "nodeModulesKiB": 117648,
+          "gitKiB": 44772,
+          "buildKiB": 14444,
+          "activeProjectKiB": 196308,
+          "originalRecoveryArchiveKiB": 2117660,
+          "supplementaryVerificationKiB": 31728
+        },
+        "measuredScopeNetGrowthKiB": 29932,
+        "genuinelyRecoveredNetBytes": 0,
+        "archiveRelocationRecoveredBytes": 0
+      }
+    }
+  }
+}

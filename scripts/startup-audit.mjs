@@ -11,7 +11,8 @@ for (const width of [1440, 320, 390, 430, 768]) {
   console.log("Testing:", width + "px");
 
   const browser = await chromium.launch({
-    headless: false
+    headless: process.env.HEADLESS === "true",
+    args: process.env.AUDIT_SOFTWARE_WEBGL === "1" ? ["--enable-unsafe-swiftshader"] : []
   });
 
   try {
@@ -111,7 +112,7 @@ for (const width of [1440, 320, 390, 430, 768]) {
 }
 
 const output =
-  os.homedir() + "/Desktop/dmn-startup-audit.json";
+  process.env.AUDIT_OUTPUT || os.homedir() + "/Desktop/dmn-startup-audit.json";
 
 fs.writeFileSync(
   output,

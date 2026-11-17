@@ -22,3 +22,8 @@ No checklist item is a pass without evidence. The existing email-compose flow is
 ## Prepared final release procedure — 2026-11-16
 
 Use [docs/release-readiness.md](docs/release-readiness.md) and [docs/deployment-runbook.md](docs/deployment-runbook.md) for the accepted checkpoints, investigated issues and staged release/rollback procedure. These documents do not authorize execution. Final physical mobile/desktop approval, the selected release SHA and origin, and explicit production/domain authorization remain required.
+
+
+## Repository cleanup gate — 2026-11-17
+
+The current cleanup baseline is bde9baa. REPOSITORY_CLEANUP.md records paired build/visual/audit evidence and existing test limitations. Archived artifacts are outside the active repository. This maintenance does not authorize deployment, merging, pushing, environment changes or reassignment of the live Vercel alias.

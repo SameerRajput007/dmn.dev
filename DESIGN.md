@@ -140,3 +140,13 @@ Preserve the existing cinematic environment, planetary models,
 spacecraft, holographic instruments, lighting, typography,
 animations and responsive visual identity.
 Performance changes must not intentionally degrade the design.
+
+
+## Repository cleanup — 2026-11-17
+
+Maintenance preserves the bde9baa appearance and cinematic identity without particle, texture, model, lighting, resolution, frame-rate or animation-timing reductions. Retire only selectors for the replaced in-page mc-spatial/mc-dialog UI; preserve the desktop and mobile mc-launch declarations verbatim. Keep the independent spacecraft cabin, solar environment and unique instrument visualizations intact. Paired screenshots and identical emitted JavaScript/asset hashes provide regression evidence.
+
+
+## Final physical verification and GitHub checkpoint — 2026-11-17
+
+Final verification preserves the cinematic entrance, camera/planet trajectories, spacecraft/particle quality, cabin/solar environment, unique instruments and desktop/mobile design. Sixteen final PNG/layout comparisons match the untouched baseline byte-for-byte. Archiving two disconnected historical mobile modules produces no build-file changes. Synthetic voice tests are muted and explicitly stopped; this does not alter production audio or voice controls.

@@ -4,7 +4,8 @@ import os from "node:os";
 import process from "node:process";
 
 const browser = await chromium.launch({
-  headless: false
+  headless: process.env.HEADLESS === "true",
+    args: process.env.AUDIT_SOFTWARE_WEBGL === "1" ? ["--enable-unsafe-swiftshader"] : []
 });
 
 try {
@@ -43,7 +44,7 @@ try {
     }))
     .sort((a, b) => b.samples - a.samples);
 
-  const output = os.homedir() + "/Desktop/";
+  const output = process.env.AUDIT_OUTPUT || os.homedir() + "/Desktop/";
 
   fs.writeFileSync(
     output + "dmn-cpu-profile.cpuprofile",

@@ -185,3 +185,13 @@ Production SEO preparation inserts semantic HTML into #root; React uses createRo
 - Deferred planetary observation dependencies.
 - Lazy initialization of secondary WebGL renderers.
 - Production CPU profiling identifies Three.js as the primary sampled workload.
+
+
+## Repository cleanup — 2026-11-17
+
+Cleanup reference analysis covers both Vite HTML entries, static/dynamic and extensionless TS/TSX imports, worker URLs, public/runtime asset families, API routes, build/SEO scripts, tests and tooling. Four disconnected legacy renderers and two unimported stylesheets are archived outside the repository. MissionControl.css contains only the two existing launcher rules; the independent cabin route and its instrument modules are unchanged. Redis/Lua protection remains authoritative; the unused @upstash/ratelimit package and orphaned analytics dependency are removed. Older MobileJourney/MobilePlanetScene documentation is historical; these disconnected modules are archived externally during final physical verification, without rewiring the approved bde9baa experience.
+
+
+## Final physical verification and GitHub checkpoint — 2026-11-17
+
+Current bde9baa mobile and desktop journeys use the shared WorldScene path. The disconnected MobileJourney.jsx and MobilePlanetScene.jsx are now physically archived in ../dmn.dev-cleanup-verification-20261117/archived/src/mobile/, superseding the earlier retention note. All 54 final build files remain byte-identical to the accepted cleanup build. Voice regression tooling uses muted, owned browser servers, explicit speech cancellation/audio-context closure, and process-exit assertions.

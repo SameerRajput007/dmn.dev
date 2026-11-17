@@ -112,3 +112,13 @@ Keep entrance-critical CSS in the HTML head and startup theme logic in a CSP-com
 - Validate production builds before deployment.
 - Distinguish emulated viewport tests from physical-device tests.
 - Preserve experimental projects outside release commits unless explicitly approved.
+
+
+## Repository cleanup — 2026-11-17
+
+For this authorized cleanup, work on feature/repository-cleanup-bde9baa-20261117 from bde9baa. Preserve existing feature branches/checkpoints and production deployment. Back up untracked work outside the repository before changes. Treat import/reference and SHA-256 results as candidates, not deletion authorization for uncertain assets or public interfaces. Archive prototypes rather than destroy them. Record baseline failures separately from cleanup regressions. No merge, push, production deployment or alias change is performed.
+
+
+## Final physical verification and GitHub checkpoint — 2026-11-17
+
+Only feature/repository-cleanup-bde9baa-20261117 may be committed/pushed for this checkpoint, with the exact user-approved cleanup commit message. Do not merge main or feature/mission-control, deploy, change production variables or reassign the live alias. Preserve the complete external recovery archive. Measure physical folder usage by category and do not count relocated archives as genuinely freed disk space. Remove generated review output physically after testing and stop all test-owned audio/browser resources.

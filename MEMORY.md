@@ -194,3 +194,13 @@ Mission Control idle animation timing: 60 FPS.
 Mission Control local load times: 656-1339 ms.
 Remaining concerns: startup long tasks, interactive regression
 verification and physical-device testing.
+
+
+## Repository cleanup — 2026-11-17
+
+User requested comprehensive safe cleanup against deployed GitHub checkpoint bde9baa on feature/mission-control. Work is isolated on feature/repository-cleanup-bde9baa-20261117; existing cleanup branch was left untouched. External backup: ../dmn.dev-cleanup-backup-bde9baa-20261117/. It contains verified untracked work, baseline source/build, inventory/graph, archived experiments/work/legacy source and audit evidence. All production JS, public assets, API/security code and Vite/Vercel settings remain unchanged. Historical mobile modules are retained, not reintroduced into the current baseline. See REPOSITORY_CLEANUP.md for final verification and recovery. No merge/deployment/alias change is authorized.
+
+
+## Final physical verification and GitHub checkpoint — 2026-11-17
+
+The user accepted cleanup and authorized final verification plus commit/push only on feature/repository-cleanup-bde9baa-20261117. Production baseline bde9baa and ../dmn.dev-cleanup-backup-bde9baa-20261117 remain preserved. Supplementary physical-cleanup evidence and two disconnected mobile-module archives are outside the repository at ../dmn.dev-cleanup-verification-20261117/. The containing cleanup commit uses: Clean repository, eliminate redundant code and preserve production behavior. Final deployment approval remains pending; no merge, production deployment or live-alias change is authorized.

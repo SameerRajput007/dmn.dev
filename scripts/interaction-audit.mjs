@@ -7,7 +7,8 @@ const base = process.env.AUDIT_URL || "http://localhost:3006";
 const report = [];
 
 for (const width of [1440, 390, 320, 768]) {
-  const browser = await chromium.launch({ headless: false });
+  const browser = await chromium.launch({ headless: process.env.HEADLESS === "true",
+    args: process.env.AUDIT_SOFTWARE_WEBGL === "1" ? ["--enable-unsafe-swiftshader"] : [] });
 
   const result = {
     width,
@@ -207,7 +208,7 @@ for (const width of [1440, 390, 320, 768]) {
   }
 }
 
-const output = os.homedir() +
+const output = process.env.AUDIT_OUTPUT || os.homedir() +
   "/Desktop/dmn-interaction-audit.json";
 
 fs.writeFileSync(output, JSON.stringify(report, null, 2));

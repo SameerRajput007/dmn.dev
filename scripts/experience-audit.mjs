@@ -3,7 +3,8 @@ import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs";
 
 const browser = await chromium.launch({
-  headless: process.env.HEADLESS !== "false"
+  headless: process.env.HEADLESS !== "false",
+  args: process.env.AUDIT_SOFTWARE_WEBGL === "1" ? ["--enable-unsafe-swiftshader"] : []
 });
 
 const results = [];
@@ -229,7 +230,7 @@ for (const device of devices) {
 await browser.close();
 
 const output =
-  process.env.HOME +
+  process.env.AUDIT_OUTPUT || process.env.HOME +
   "/Desktop/dmn-experience-audit.json";
 
 fs.writeFileSync(

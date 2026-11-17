@@ -15,3 +15,8 @@ work/
 # Generated model assets
 /public/draco/
 /public/models/astronaut-emu.glb
+
+# Local prototypes and generated browser reports
+/experiments/
+/playwright-report/
+/test-results/
