@@ -1,3 +1,4 @@
+import { createAstrophageEnvironment } from "./astrophageEnvironment.js";
 import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
 import * as THREE from "three";
 import { createSpaceDestinations } from './spaceDestinations.js';
@@ -639,6 +640,13 @@ export function createJourneyScene(canvas, onAssetError = () => {}, { mobile = f
     loopGroup.add(ring);
   }
   camera.add(loopGroup);
+
+  if (!camera.parent) scene.add(camera);
+
+  const astrophage = createAstrophageEnvironment(
+    camera, renderer, { mobile }
+  );
+
   const debris = new THREE.Group();
   let rockSeed = 813;
   const rockRandom = () => { rockSeed = rockSeed * 16807 % 2147483647; return (rockSeed-1)/2147483646; };
@@ -813,7 +821,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}, { mobile = f
 
     starfield.points.rotation.z = -p * 0.28;
     // Opening arrival only: finish fading before the About beat (1/22).
-    const openingEnd = 1 / 22;
+    const openingEnd = 0.015;
     const openingAlpha = 1 - THREE.MathUtils.smoothstep(p, openingEnd * 0.65, openingEnd);
     loopGroup.visible = openingAlpha > 0;
     const darkTheme = document.documentElement.dataset.theme === 'dark';
@@ -1000,6 +1008,13 @@ export function createJourneyScene(canvas, onAssetError = () => {}, { mobile = f
       stage.style.setProperty("--explore-x", x + "%");
       stage.style.setProperty("--explore-y", y + "%");
     }
+    astrophage.update(
+      p,
+      time,
+      reducedMotion,
+      document.documentElement.dataset.theme === "light"
+    );
+
     renderer.render(scene, camera);
   };
 
