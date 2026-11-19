@@ -1,0 +1,102 @@
+[
+  {
+    "theme": "light",
+    "mode": "cold",
+    "status": "passed",
+    "capturedFrames": 32,
+    "sampledFrames": 20,
+    "startupCLS": 0
+  },
+  {
+    "theme": "light",
+    "mode": "hard-refresh",
+    "status": "passed",
+    "capturedFrames": 28,
+    "sampledFrames": 9,
+    "startupCLS": 0
+  },
+  {
+    "theme": "light",
+    "mode": "cached",
+    "status": "passed",
+    "capturedFrames": 30,
+    "sampledFrames": 9,
+    "startupCLS": 0
+  },
+  {
+    "theme": "light",
+    "mode": "slow-network",
+    "status": "passed",
+    "capturedFrames": 43,
+    "sampledFrames": 228,
+    "startupCLS": 0
+  },
+  {
+    "theme": "light",
+    "mode": "cpu-throttled",
+    "status": "passed",
+    "capturedFrames": 38,
+    "sampledFrames": 14,
+    "startupCLS": 0
+  },
+  {
+    "theme": "dark",
+    "mode": "cold",
+    "status": "passed",
+    "capturedFrames": 25,
+    "sampledFrames": 10,
+    "startupCLS": 0
+  },
+  {
+    "theme": "dark",
+    "mode": "hard-refresh",
+    "status": "passed",
+    "capturedFrames": 28,
+    "sampledFrames": 7,
+    "startupCLS": 0
+  },
+  {
+    "theme": "dark",
+    "mode": "cached",
+    "status": "passed",
+    "capturedFrames": 30,
+    "sampledFrames": 8,
+    "startupCLS": 0
+  },
+  {
+    "theme": "dark",
+    "mode": "slow-network",
+    "status": "passed",
+    "capturedFrames": 32,
+    "sampledFrames": 231,
+    "startupCLS": 0
+  },
+  {
+    "theme": "dark",
+    "mode": "cpu-throttled",
+    "status": "passed",
+    "capturedFrames": 38,
+    "sampledFrames": 9,
+    "startupCLS": 0
+  },
+  {
+    "mode": "no-js",
+    "status": "passed"
+  },
+  {
+    "mode": "module-failure",
+    "status": "passed"
+  },
+  {
+    "mode": "webgl-failure",
+    "status": "passed"
+  },
+  {
+    "mode": "early-fallback",
+    "status": "passed"
+  },
+  {
+    "mode": "react-failure",
+    "status": "passed"
+  }
+]

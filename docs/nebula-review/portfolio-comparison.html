@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dmn.dev · Integrated nebula comparison</title>
+<style>
+  :root { color-scheme: dark; background: #0e1118; color: #eef0f6; font: 15px/1.5 system-ui, sans-serif; }
+  body { margin: 24px; }
+  section { margin-block: 24px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  figure { margin: 0; }
+  img { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: 5px; }
+  a { color: #a6d3fc; }
+  select { font: inherit; padding: 5px; }
+  .mobile img { max-height: 540px; width: auto; max-width: 100%; margin: auto; }
+  @media (max-width: 660px) { body { margin: 14px; } .grid { gap: 6px; } }
+</style>
+<h1>dmn.dev portfolio nebula</h1>
+<p><a href="README.md">Implementation and validation report</a></p>
+<label>Browser viewport
+  <select id="device"><option value="desktop">Desktop</option><option value="mobile">Mobile</option></select>
+</label>
+<label>Rendered comparison
+  <select id="revision">
+    <option value="portfolio-final">Final portfolio</option>
+    <option value="portfolio-baseline">Portfolio baseline</option>
+    <option value="portfolio-iteration-1">First integration</option>
+    <option value="portfolio-iteration-2">Second integration</option>
+    <option value="portfolio-iteration-3">Third integration</option>
+    <option value="portfolio-iteration-4">Fourth integration</option>
+    <option value="portfolio-rear-treatment">Rear dust trial</option>
+    <option value="portfolio-dust-ridge">Thin dust ridge trial</option>
+  </select>
+</label>
+<section>
+  <h2>References</h2>
+  <div class="grid" id="references"></div>
+</section>
+<section>
+  <h2 id="stage"></h2>
+  <div class="grid" id="captures"></div>
+</section>
+<script>
+const references = document.querySelector('#references');
+const captures = document.querySelector('#captures');
+const device = document.querySelector('#device');
+const revision = document.querySelector('#revision');
+
+function figure(src, label) {
+  const element = document.createElement('figure');
+  const link = document.createElement('a');
+  const picture = document.createElement('img');
+  const caption = document.createElement('figcaption');
+  link.href = picture.src = src;
+  picture.alt = caption.textContent = label;
+  link.append(picture);
+  element.append(link, caption);
+  return element;
+}
+
+const originalDirectory = '../../../.vercel/references/nabula/';
+references.append(
+  figure(originalDirectory + 'target-01.webp', 'Target 01 · Green emission and dark cavities'),
+  figure(originalDirectory + 'target-02.jpeg', 'Target 02 · Blue cavity and obscuring pillars'),
+  figure(originalDirectory + 'target-03.webp', 'Target 03 · Bright rims and layered clouds')
+);
+function show() {
+  captures.classList.toggle('mobile', device.value === 'mobile');
+  document.querySelector('#stage').textContent = revision.selectedOptions[0].text + ' · ' + device.selectedOptions[0].text;
+  captures.replaceChildren(...[['green', 'Early emission'], ['cavity', 'Blue cavity'], ['rim', 'Rear rims']].map(([stage, caption]) =>
+    figure(revision.value + '/' + device.value + '-' + stage + '.jpg', caption)
+  ));
+}
+const params = new URLSearchParams(location.search);
+for (const control of [device, revision]) {
+  const chosen = params.get(control.id);
+  if ([...control.options].some(option => option.value === chosen)) control.value = chosen;
+  control.addEventListener('change', show);
+}
+show();
+</script>
+</html>

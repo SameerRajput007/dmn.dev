@@ -1,3 +1,4 @@
+import { nebulaStart, nebulaEnd } from "./scene/nebula/journeyWindow.js";
 import { useEffect, useRef } from "react";
 
 export default function WorldScene({ progress, motionOn, mobile = false }) {
@@ -77,6 +78,12 @@ export default function WorldScene({ progress, motionOn, mobile = false }) {
       failToPoster();
     };
 
+    const handleContextRestored = () => {
+      if (!scene) return;
+      canvas.parentElement?.classList.remove("scene-failed");
+      requestRender();
+    };
+
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible) requestRender();
@@ -88,6 +95,7 @@ export default function WorldScene({ progress, motionOn, mobile = false }) {
     observer.observe(canvas.parentElement);
 
     canvas.addEventListener("webglcontextlost", handleContextLost, false);
+    canvas.addEventListener("webglcontextrestored", handleContextRestored);
     canvas.parentElement.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", requestRender);
@@ -96,7 +104,7 @@ export default function WorldScene({ progress, motionOn, mobile = false }) {
       .then(({ createJourneyScene }) => {
         if (disposed) return;
         try {
-          scene = createJourneyScene(canvas, failToPoster, { mobile });
+          scene = createJourneyScene(canvas, failToPoster, { mobile, requestRender });
           sceneRef.current = scene;
           resize();
           requestRender();
@@ -112,6 +120,7 @@ export default function WorldScene({ progress, motionOn, mobile = false }) {
       cancelAnimationFrame(frame);
       observer.disconnect();
       canvas.removeEventListener("webglcontextlost", handleContextLost);
+      canvas.removeEventListener("webglcontextrestored", handleContextRestored);
       canvas.parentElement?.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", requestRender);
@@ -120,10 +129,18 @@ export default function WorldScene({ progress, motionOn, mobile = false }) {
     };
   }, [mobile]);
 
+  const showNebula = progress > nebulaStart && progress < nebulaEnd;
   return (
-    <div className="world-scene" aria-hidden="true">
-      <img className="world-scene__fallback" src="/images/portrait-front.png" alt="" />
-      <canvas ref={canvasRef} />
-    </div>
+    <>
+      <div className="world-scene" data-nebula={showNebula ? "" : undefined} aria-hidden="true">
+        <img className="world-scene__fallback" src="/images/portrait-front.png" alt="" />
+        <canvas ref={canvasRef} />
+      </div>
+      {showNebula && (
+        <a className="nebula-detail-credit" href="https://www.eso.org/public/images/eso0926a/" target="_blank" rel="noreferrer">
+          Dust detail: ESO · adapted
+        </a>
+      )}
+    </>
   );
 }

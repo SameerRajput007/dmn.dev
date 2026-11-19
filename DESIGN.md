@@ -165,3 +165,11 @@ The user approved physical desktop/mobile verification and the final production 
 ## Production release completed — 2026-11-17
 
 Official production now serves application dae00f2818f373cf8a966b6688fa0943f75aa05f at deployment dpl_FBJLuBCgVTKReQBns4ZJ6doKZPYf. All 21 final live checks, four real APIs, Production SITE_URL/SEO/sitemap/security and approved static assets pass. An initial automated Arcadia focus timeout triggered immediate verified bde9baa rollback; repeated baseline/candidate checks and fresh-browser full suites then passed without application changes, and the same candidate was successfully released. The old dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP remains READY for immediate rollback. Only the official alias moved; no merge, credential/configuration change or additional cleanup. All external/Cortana/recovery assets remain preserved. Final receipt: docs/production-release.md.
+
+## Astronomical nebula passage — 2026-11-18
+
+The portfolio at `/` flies through one continuous green nebula during the existing arrival scroll. Its emerald gas, gold emission knots, opaque dust folds, and dark cavities share a single world-space density field. The field integrates directional scattering and extinction along each view ray. Foreground banks occlude distant gas and move past the viewer through perspective, while the flow remains subtle and respects reduced motion.
+
+The renderer uses a dedicated viewpoint within the effect so the portfolio camera, encounter positions, and chapter timing retain their established paths. The Adrian visual lab preserves its initial cloud layers and fly-through, then enters the same green volume renderer. See the [single-volume review](docs/nebula-review/single-volume/README.md) for the desktop and mobile recordings and validation.
+
+The current reconstruction separates ionized gas, opaque dust, narrow filaments, and source excitation into four material channels. A small band-pass ESO detail sample erodes the volume at bake time, and the visible star field is attenuated by the dust. See the [astronomical reconstruction review](docs/nebula-review/astronomical/README.md).

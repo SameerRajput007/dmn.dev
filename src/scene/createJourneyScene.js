@@ -1,3 +1,4 @@
+import { createJourneyNebula } from "./nebula/journeyNebula.js";
 import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
 import * as THREE from "three";
 import { createSpaceDestinations } from './spaceDestinations.js';
@@ -568,7 +569,7 @@ export function createParticleAstronaut(compact) {
   }};
 }
 
-export function createJourneyScene(canvas, onAssetError = () => {}, { mobile = false } = {}) {
+export function createJourneyScene(canvas, onAssetError = () => {}, { mobile = false, requestRender = () => {} } = {}) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,
@@ -639,6 +640,11 @@ export function createJourneyScene(canvas, onAssetError = () => {}, { mobile = f
     loopGroup.add(ring);
   }
   camera.add(loopGroup);
+
+  if (!camera.parent) scene.add(camera);
+
+  const nebula = createJourneyNebula(scene, renderer, mobile, requestRender);
+
   const debris = new THREE.Group();
   let rockSeed = 813;
   const rockRandom = () => { rockSeed = rockSeed * 16807 % 2147483647; return (rockSeed-1)/2147483646; };
@@ -797,6 +803,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}, { mobile = f
   let lastFrame = [0, { x: 0, y: 0 }, 0, false];
   const draw = (progress, pointer = { x: 0, y: 0 }, time = 0, reducedMotion = false) => {
     lastFrame = [progress, { ...pointer }, time, reducedMotion];
+    if (renderer.getContext().isContextLost()) return;
     const p = THREE.MathUtils.clamp(progress, 0, 1);
     uniforms.progress.value = p;
     uniforms.pointer.value.set(pointer.x, pointer.y);
@@ -813,7 +820,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}, { mobile = f
 
     starfield.points.rotation.z = -p * 0.28;
     // Opening arrival only: finish fading before the About beat (1/22).
-    const openingEnd = 1 / 22;
+    const openingEnd = 0.015;
     const openingAlpha = 1 - THREE.MathUtils.smoothstep(p, openingEnd * 0.65, openingEnd);
     loopGroup.visible = openingAlpha > 0;
     const darkTheme = document.documentElement.dataset.theme === 'dark';
@@ -1000,6 +1007,9 @@ export function createJourneyScene(canvas, onAssetError = () => {}, { mobile = f
       stage.style.setProperty("--explore-x", x + "%");
       stage.style.setProperty("--explore-y", y + "%");
     }
+    const light = document.documentElement.dataset.theme === "light";
+    nebula.update(p, time, camera, light, reducedMotion);
+
     renderer.render(scene, camera);
   };
 
@@ -1012,6 +1022,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}, { mobile = f
       disposed = true;
       ship.cancelLoading();
       astronaut.cancel();
+      nebula.dispose();
       scene.traverse((item) => {
         if (item.geometry) item.geometry.dispose();
         if (item.material) {

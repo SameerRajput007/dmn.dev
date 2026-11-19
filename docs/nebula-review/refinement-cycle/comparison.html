@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dmn.dev nebula refinement</title>
+<style>
+  :root { color-scheme: dark; background: #11151c; color: #f0f3f7; font: 15px/1.5 system-ui, sans-serif; }
+  body { margin: 22px; }
+  a { color: #a8d5ff; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  figure { margin: 0; }
+  img { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: 6px; }
+  .mobile img { width: auto; max-width: 100%; max-height: 510px; margin-inline: auto; }
+</style>
+<h1>dmn.dev nebula refinement</h1>
+<p><a href="README.md">Technical and visual validation</a></p>
+<label>Viewport <select id="device"><option value="desktop">Desktop</option><option value="mobile">Mobile</option></select></label>
+<label>Render <select id="version">
+  <option value="pass-4">Current portfolio</option>
+  <option value="baseline">Prior portfolio</option>
+  <option value="pass-1">Pass 1</option><option value="pass-2">Pass 2</option><option value="pass-3">Pass 3</option>
+</select></label>
+<h2>Original references</h2>
+<div class="grid" id="targets"></div>
+<h2 id="caption">Portfolio render</h2>
+<div class="grid" id="renders"></div>
+<script>
+const device = document.querySelector('#device');
+const version = document.querySelector('#version');
+const renders = document.querySelector('#renders');
+
+function image(src, description) {
+  const figure = document.createElement('figure');
+  const link = document.createElement('a');
+  const img = document.createElement('img');
+  const caption = document.createElement('figcaption');
+  link.href = img.src = src;
+  img.alt = caption.textContent = description;
+  link.append(img);
+  figure.append(link, caption);
+  return figure;
+}
+
+const source = '../../../../.vercel/references/nabula/';
+document.querySelector('#targets').append(
+  image(source + 'target-01.webp', 'Target 01 · Emission knots and dark cavities'),
+  image(source + 'target-02.jpeg', 'Target 02 · Blue cavity and pillars'),
+  image(source + 'target-03.webp', 'Target 03 · Opaque folds and bright edges')
+);
+
+function render() {
+  renders.classList.toggle('mobile', device.value === 'mobile');
+  document.querySelector('#caption').textContent = version.selectedOptions[0].text + ' · ' + device.selectedOptions[0].text;
+  renders.replaceChildren(...[
+    ['green', 'Emission and dust lanes'], ['cavity', 'Blue cavity'], ['rim', 'Backlit dust folds']
+  ].map(([stage, label]) => image(version.value + '/' + device.value + '-' + stage + '.jpg', label)));
+}
+const query = new URLSearchParams(location.search);
+for (const select of [device, version]) {
+  const value = query.get(select.id);
+  if ([...select.options].some(option => option.value === value)) select.value = value;
+  select.addEventListener('change', render);
+}
+render();
+</script>

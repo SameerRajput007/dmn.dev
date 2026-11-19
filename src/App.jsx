@@ -17,12 +17,12 @@ import { chapters, profile, projects, services, skills } from "./content/portfol
 // Physical scroll distance is weighted toward active scene transitions.
 // Keep scene progress intact so spacecraft choreography and content cues stay aligned.
 const scrollStops = [
-  [0, 0], [0.045, 2], [0.09, 3], [0.17, 6],
-  [0.20, 6.75], [0.24, 8.35], [0.25, 8.60],
-  [0.34, 12.60], [0.37, 13.2666666667], [0.42, 14.9777777778],
-  [0.43, 15.20], [0.52, 19.20], [0.61, 22.20],
-  [0.70, 26.20], [0.78, 28.20], [0.88, 32.20], [0.91, 33.20],
-  [0.985, 36.20], [1, 37.20],
+  [0, 0], [0.015, 2], [0.040, 5], [0.045, 5.5], [0.09, 6.5], [0.17, 9.5],
+  [0.20, 10.25], [0.24, 11.85], [0.25, 12.1],
+  [0.34, 16.1], [0.37, 16.76666667], [0.42, 18.47777778],
+  [0.43, 18.7], [0.52, 22.7], [0.61, 25.7],
+  [0.70, 29.7], [0.78, 31.7], [0.88, 35.7], [0.91, 36.7],
+  [0.985, 39.7], [1, 40.7],
 ];
 const scrollUnits = scrollStops.at(-1)[1];
 function mapScroll(value, inverse = false) {
@@ -309,7 +309,7 @@ export default function App() {
     const index = beats.findIndex((beat) => beat.id === id);
     const element = journeyRef.current;
     if (index < 0 || !element) return;
-    const top = element.offsetTop + (element.offsetHeight - window.innerHeight) * mapScroll(index / (beats.length - 1), true);
+    const top = element.offsetTop + (element.offsetHeight - window.innerHeight) * mapScroll(index === 0 ? 0.041 : index / (beats.length - 1), true);
     window.scrollTo({ top, behavior: motionOn && !reducedPreference ? "smooth" : "auto" });
   };
 
@@ -317,6 +317,10 @@ export default function App() {
     const target = beats.find((beat) => beat.nav === chapterIndex);
     if (target) goToBeat(target.id);
   };
+
+  // ASTROPHAGE_OPENING_V1
+  const openingCinematic =
+    motionOn && !reducedPreference && progress < 0.040;
 
   const beat = beats[activeBeat];
   const nextBeat = beats[Math.min(beats.length - 1, activeBeat + 1)];
@@ -350,7 +354,7 @@ export default function App() {
             {entered && progress > .69 && progress < .77 && <button ref={exploreButton} className="planet-hotspot horizon-hotspot" style={{left:"var(--horizon-x, 0%)",top:"var(--horizon-y, 0%)",transform:"translate(-14.65%,-85.35%)",animation:"none",opacity:"var(--horizon-alpha, 0)"}} onClick={()=>setExploring("horizon")}>04 / EVENT HORIZON · EXPLORE ↗</button>}
             {entered && ((progress > .10 && progress < .20) || (progress > .425 && progress < .485) || (progress > .57 && progress < .63) || (progress > .77 && progress < .83) || (progress > .83 && progress < .89)) && <button ref={exploreButton} className="planet-hotspot" onClick={()=>setExploring(progress > .83 ? "equinox" : progress > .77 ? "arcadia" : progress > .57 ? "moonfall" : progress < .20 ? "inkfall" : "aetheris")}>{progress > .83 ? "06 / EQUINOX" : progress > .77 ? "05 / ARCADIA" : progress > .57 ? "03 / MOONFALL" : progress < .20 ? "01 / INKFALL" : "02 / AETHERIS"} · EXPLORE WORLD ↗</button>}
             <div className="scene-vignette" aria-hidden="true" />
-            <article className="stage-copy" key={beat.id} data-beat-id={beat.id} aria-labelledby={`beat-title-${beat.id}`}>
+            <article hidden={openingCinematic} style={openingCinematic ? { display: "none" } : undefined} className="stage-copy" key={beat.id} data-beat-id={beat.id} aria-labelledby={`beat-title-${beat.id}`}>
               <SectionLabel number={beat.number}>{beat.eyebrow}</SectionLabel>
               <h1 id={`beat-title-${beat.id}`} className="sr-only" aria-live="polite">{beat.headline.replace("\n", " ")}</h1>
               <div className="stage-copy__body">{beat.content}</div>
@@ -358,7 +362,7 @@ export default function App() {
                 <span>{activeBeat === beats.length - 1 ? "JOURNEY COMPLETE" : "CONTINUE THE JOURNEY"}</span><span aria-hidden="true">↓</span>
               </button>
             </article>
-            {beat.id === "about" && <aside className="stage-otis-panel" aria-label="Meet Otis"><OtisPortrait /></aside>}
+            {!openingCinematic && beat.id === "about" && <aside className="stage-otis-panel" aria-label="Meet Otis"><OtisPortrait /></aside>}
             <div className="stage-coordinate" aria-hidden="true">SCROLL PROGRESS / CONTENT IN MOTION</div>
           </section>
 
