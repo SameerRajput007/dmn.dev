@@ -1,48 +1,102 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import "./SecretUniverse.css";
+
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const smooth = (v) => { const t = clamp(v); return t * t * (3 - 2 * t); };
 
 export default function SecretUniverse({ onClose, motionOn = true }) {
   const canvasRef = useRef(null);
+  const [arrived, setArrived] = useState(!motionOn);
   useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
+    const ctx = canvas?.getContext("2d", { alpha: false });
     if (!ctx) return;
-    let frame = 0, active = true, width = 0, height = 0;
-    const stars = Array.from({ length: 220 }, () => ({ x: Math.random(), y: Math.random(), size: .4 + Math.random() * 1.5, speed: .1 + Math.random() * .6 }));
+    let raf = 0, active = true, w = 0, h = 0, ratio = 1;
     const start = performance.now();
+    const duration = motionOn ? 6100 : 0;
+    const stars = Array.from({ length: 320 }, (_, i) => {
+      const a = i * 2.399963229728653;
+      const r = Math.sqrt((i + .5) / 320);
+      return { x: Math.cos(a) * r, y: Math.sin(a) * r, depth: .2 + ((i * 97) % 311) / 311, size: .4 + ((i * 13) % 17) / 17 };
+    });
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      width = rect.width; height = rect.height;
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.max(1, Math.round(width * ratio));
-      canvas.height = Math.max(1, Math.round(height * ratio));
+      w = rect.width; h = rect.height;
+      ratio = Math.min(devicePixelRatio || 1, 1.5);
+      canvas.width = Math.max(1, Math.round(w * ratio));
+      canvas.height = Math.max(1, Math.round(h * ratio));
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     };
-    const draw = (time) => {
+    const paint = (now) => {
       if (!active) return;
-      const t = motionOn ? (time - start) / 1000 : 0;
-      ctx.fillStyle = "#02020b";
-      ctx.fillRect(0, 0, width, height);
-      for (let i = 0; i < 7; i++) {
-        const x = width * (.5 + Math.sin(i * 2.8 + t * .06) * .24);
-        const y = height * (.5 + Math.cos(i * 1.9 + t * .04) * .2);
-        const radius = Math.max(width, height) * (.24 + i * .06);
-        const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
-        gradient.addColorStop(0, i % 2 ? "rgba(65,95,230,.22)" : "rgba(170,50,210,.23)");
-        gradient.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = gradient;
-        ctx.fillRect(x-radius, y-radius, radius*2, radius*2);
+      const elapsed = now - start;
+      const p = duration ? clamp(elapsed / duration) : 1;
+      const approach = smooth(p / .52);
+      const crossing = smooth((p - .43) / .24);
+      const reveal = smooth((p - .64) / .36);
+      const cx = w * .5, cy = h * .5;
+      const scale = Math.max(w, h);
+      ctx.fillStyle = "#010107";
+      ctx.fillRect(0, 0, w, h);
+
+      // The nebula is painted beneath the horizon so it emerges without a scene cut.
+      if (reveal > 0) {
+        for (let i = 0; i < 8; i++) {
+          const x = cx + Math.sin(i * 2.73 + now * .000018) * w * .27;
+          const y = cy + Math.cos(i * 1.83 + now * .000014) * h * .24;
+          const radius = scale * (.22 + i * .055);
+          const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+          g.addColorStop(0, i % 2 ? `rgba(64,103,230,${.20 * reveal})` : `rgba(174,56,208,${.22 * reveal})`);
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(x-radius, y-radius, radius*2, radius*2);
+        }
       }
-      for (const star of stars) {
-        const x = ((star.x + t * star.speed * .006) % 1) * width;
-        ctx.fillStyle = "rgba(225,235,255,.75)";
-        ctx.beginPath(); ctx.arc(x, star.y * height, star.size, 0, Math.PI*2); ctx.fill();
+
+      // Perspective expansion and tangential bending evoke a falling camera.
+      const velocity = 1 + approach * 13;
+      for (const s of stars) {
+        const z = ((s.depth + elapsed * .000035 * velocity) % 1);
+        const magnification = .14 + Math.pow(z, 2.6) * 2.4;
+        const r = Math.hypot(s.x, s.y);
+        const bend = 1 + (1 - crossing) * approach * .22 / Math.max(.18, r);
+        const x = cx + s.x * w * magnification * bend;
+        const y = cy + s.y * h * magnification * bend;
+        if (x < 0 || x > w || y < 0 || y > h) continue;
+        ctx.globalAlpha = (.25 + z * .65) * (1 - crossing * .97) + reveal * .55;
+        ctx.strokeStyle = "#c5d6ff";
+        ctx.lineWidth = Math.max(.5, s.size * z);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + s.x * velocity * (1 - crossing) * 2.5, y + s.y * velocity * (1 - crossing) * 2.5);
+        ctx.stroke();
       }
-      frame = requestAnimationFrame(draw);
+      ctx.globalAlpha = 1;
+
+      if (crossing < 1) {
+        const radius = scale * (.055 + approach * .87);
+        const glow = ctx.createRadialGradient(cx, cy, radius * .65, cx, cy, radius * 1.35);
+        glow.addColorStop(0, "rgba(0,0,0,0)");
+        glow.addColorStop(.64, `rgba(238,164,114,${.32 * (1-crossing)})`);
+        glow.addColorStop(.79, `rgba(105,132,255,${.26 * (1-crossing)})`);
+        glow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+        ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = "#000005"; ctx.fill();
+        ctx.strokeStyle = `rgba(235,189,151,${.65 * (1-crossing)})`;
+        ctx.lineWidth = Math.max(1, 3 * (1 - crossing));
+        ctx.stroke();
+      }
+      if (p >= 1 && !arrived) setArrived(true);
+      raf = requestAnimationFrame(paint);
     };
-    resize(); frame = requestAnimationFrame(draw);
+    resize();
+    raf = requestAnimationFrame(paint);
     window.addEventListener("resize", resize);
-    return () => { active = false; cancelAnimationFrame(frame); window.removeEventListener("resize", resize); };
+    return () => { active = false; cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
   }, [motionOn]);
+
   useEffect(() => {
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -50,9 +104,10 @@ export default function SecretUniverse({ onClose, motionOn = true }) {
     window.addEventListener("keydown", escape);
     return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", escape); };
   }, [onClose]);
-  return <section role="dialog" aria-modal="true" aria-label="The Uncharted hidden universe" style={{ position:"fixed",inset:0,zIndex:9999,background:"#02020b",color:"#fff" }}>
-    <canvas ref={canvasRef} aria-hidden="true" style={{width:"100%",height:"100%",display:"block"}} />
-    <div style={{position:"absolute",top:"8%",left:"8%",pointerEvents:"none",letterSpacing:".3em",fontSize:12}}>THE UNCHARTED / HIDDEN SPACE</div>
-    <button type="button" autoFocus onClick={onClose} style={{position:"absolute",right:24,bottom:24,padding:"12px 18px",border:"1px solid #999",background:"#101022",color:"white",borderRadius:28,cursor:"pointer"}}>RETURN TO ORBIT ↗</button>
+
+  return <section className="secret-universe" role="dialog" aria-modal="true" aria-label="The Uncharted hidden universe">
+    <canvas ref={canvasRef} aria-hidden="true" className="secret-universe__canvas" />
+    <div className="secret-universe__label" data-arrived={arrived}>THE UNCHARTED / HIDDEN SPACE</div>
+    <button className="secret-universe__return" type="button" onClick={onClose}>RETURN TO ORBIT ↗</button>
   </section>;
 }
