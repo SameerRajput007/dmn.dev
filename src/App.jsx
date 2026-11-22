@@ -148,6 +148,7 @@ export default function App() {
   const [secretOpen, setSecretOpen] = useState(false);
   const [secretGlimpse, setSecretGlimpse] = useState(false);
   const secretGlimpseTimer = useRef(null);
+  const horizonClickTimer = useRef(null);
   useEffect(() => {
     if (!exploring) return;
     const previous = document.body.style.overflow;
@@ -185,7 +186,7 @@ export default function App() {
         clearTimeout(secretGlimpseTimer.current);
         secretGlimpseTimer.current = setTimeout(() => setSecretGlimpse(false), durationMs);
       },
-      onEnter: () => setSecretOpen(true),
+      onEnter: () => { clearTimeout(horizonClickTimer.current); setSecretOpen(true); },
     });
     return () => { dispose(); clearTimeout(secretGlimpseTimer.current); };
   }, [entered, exploring, secretOpen, progress > .69 && progress < .77]);
@@ -272,7 +273,7 @@ export default function App() {
         <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": (scrollUnits + 1) / 1.25 }}>
           <section className="journey-stage" aria-label="dmn.dev portfolio journey">
             <WorldScene progress={progress} motionOn={motionOn && !reducedPreference && !exploring} />
-            {entered && progress > .69 && progress < .77 && <button ref={horizonRef} className="planet-hotspot horizon-hotspot" style={{left:"var(--horizon-x, 0%)",top:"var(--horizon-y, 0%)",transform:"translate(-14.65%,-85.35%)",animation:"none",opacity:"var(--horizon-alpha, 0)"}} onClick={()=>setExploring("horizon")}>04 / EVENT HORIZON · EXPLORE ↗</button>}
+            {entered && progress > .69 && progress < .77 && <button ref={horizonRef} className="planet-hotspot horizon-hotspot" style={{left:"var(--horizon-x, 0%)",top:"var(--horizon-y, 0%)",transform:"translate(-14.65%,-85.35%)",animation:"none",opacity:"var(--horizon-alpha, 0)"}} onClick={()=>{ clearTimeout(horizonClickTimer.current); horizonClickTimer.current = setTimeout(() => setExploring("horizon"), 380); }}>04 / EVENT HORIZON · EXPLORE ↗</button>}
             {entered && ((progress > .10 && progress < .20) || (progress > .425 && progress < .485) || (progress > .57 && progress < .63) || (progress > .77 && progress < .83) || (progress > .83 && progress < .89)) && <button ref={exploreButton} className="planet-hotspot" onClick={()=>setExploring(progress > .83 ? "equinox" : progress > .77 ? "arcadia" : progress > .57 ? "moonfall" : progress < .20 ? "inkfall" : "aetheris")}>{progress > .83 ? "06 / EQUINOX" : progress > .77 ? "05 / ARCADIA" : progress > .57 ? "03 / MOONFALL" : progress < .20 ? "01 / INKFALL" : "02 / AETHERIS"} · EXPLORE WORLD ↗</button>}
             {secretGlimpse && <div aria-hidden="true" style={{position:"absolute",inset:0,pointerEvents:"none",zIndex:7,background:"radial-gradient(ellipse at var(--horizon-x,50%) var(--horizon-y,50%),rgba(130,65,215,.35),transparent 36%)",mixBlendMode:"screen"}} />}
             <div className="scene-vignette" aria-hidden="true" />
