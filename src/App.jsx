@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import WorldScene from "./WorldScene.jsx";
+import { attachBlackHoleSecret } from "./utils/blackHoleSecret.js";
+import SecretUniverse from "./components/SecretUniverse.jsx";
 import "./exploration/exploration.css";
 const HorizonExplorer = lazy(() => import("./exploration/HorizonExplorer.jsx"));
 const PlanetExplorer = lazy(() => import("./exploration/CommandCenter.jsx"));
@@ -141,6 +143,11 @@ export default function App() {
   const [entered, setEntered] = useState(false);
   const [exploring, setExploring] = useState(false);
   const exploreButton = useRef(null);
+  const horizonRef = useRef(null);
+  const progressRef = useRef(0);
+  const [secretOpen, setSecretOpen] = useState(false);
+  const [secretGlimpse, setSecretGlimpse] = useState(false);
+  const secretGlimpseTimer = useRef(null);
   useEffect(() => {
     if (!exploring) return;
     const previous = document.body.style.overflow;
@@ -166,6 +173,22 @@ export default function App() {
   });
   const [reducedPreference, setReducedPreference] = useState(false);
   const journeyRef = useRef(null);
+  progressRef.current = progress;
+  useEffect(() => {
+    if (!entered || exploring || secretOpen || !horizonRef.current) return;
+    const dispose = attachBlackHoleSecret(horizonRef.current, {
+      getProgress: () => progressRef.current,
+      scrollThreshold: .73,
+      scrollTolerance: .04,
+      onGlimpse: ({ durationMs }) => {
+        setSecretGlimpse(true);
+        clearTimeout(secretGlimpseTimer.current);
+        secretGlimpseTimer.current = setTimeout(() => setSecretGlimpse(false), durationMs);
+      },
+      onEnter: () => setSecretOpen(true),
+    });
+    return () => { dispose(); clearTimeout(secretGlimpseTimer.current); };
+  }, [entered, exploring, secretOpen, progress > .69 && progress < .77]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -226,7 +249,7 @@ export default function App() {
   return (
     <>
       {!entered && <GalacticEye onEnter={() => { window.scrollTo(0, 0); setEntered(true); requestAnimationFrame(() => document.querySelector(".topbar .wordmark")?.focus()); }} />}
-      <div inert={!entered || exploring} aria-hidden={!entered || exploring ? true : undefined}>
+      <div inert={!entered || exploring || secretOpen} aria-hidden={!entered || exploring || secretOpen ? true : undefined}>
       <a className="skip-link" href="#arrival">Skip to content</a>
       <div className="site-shell" data-motion={motionOn && !reducedPreference ? "on" : "off"}>
         <header className="topbar">
@@ -249,8 +272,9 @@ export default function App() {
         <main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": (scrollUnits + 1) / 1.25 }}>
           <section className="journey-stage" aria-label="dmn.dev portfolio journey">
             <WorldScene progress={progress} motionOn={motionOn && !reducedPreference && !exploring} />
-            {entered && progress > .69 && progress < .77 && <button ref={exploreButton} className="planet-hotspot horizon-hotspot" style={{left:"var(--horizon-x, 0%)",top:"var(--horizon-y, 0%)",transform:"translate(-14.65%,-85.35%)",animation:"none",opacity:"var(--horizon-alpha, 0)"}} onClick={()=>setExploring("horizon")}>04 / EVENT HORIZON · EXPLORE ↗</button>}
+            {entered && progress > .69 && progress < .77 && <button ref={horizonRef} className="planet-hotspot horizon-hotspot" style={{left:"var(--horizon-x, 0%)",top:"var(--horizon-y, 0%)",transform:"translate(-14.65%,-85.35%)",animation:"none",opacity:"var(--horizon-alpha, 0)"}} onClick={()=>setExploring("horizon")}>04 / EVENT HORIZON · EXPLORE ↗</button>}
             {entered && ((progress > .10 && progress < .20) || (progress > .425 && progress < .485) || (progress > .57 && progress < .63) || (progress > .77 && progress < .83) || (progress > .83 && progress < .89)) && <button ref={exploreButton} className="planet-hotspot" onClick={()=>setExploring(progress > .83 ? "equinox" : progress > .77 ? "arcadia" : progress > .57 ? "moonfall" : progress < .20 ? "inkfall" : "aetheris")}>{progress > .83 ? "06 / EQUINOX" : progress > .77 ? "05 / ARCADIA" : progress > .57 ? "03 / MOONFALL" : progress < .20 ? "01 / INKFALL" : "02 / AETHERIS"} · EXPLORE WORLD ↗</button>}
+            {secretGlimpse && <div aria-hidden="true" style={{position:"absolute",inset:0,pointerEvents:"none",zIndex:7,background:"radial-gradient(ellipse at var(--horizon-x,50%) var(--horizon-y,50%),rgba(130,65,215,.35),transparent 36%)",mixBlendMode:"screen"}} />}
             <div className="scene-vignette" aria-hidden="true" />
             <article className="stage-copy" key={beat.id} data-beat-id={beat.id} aria-labelledby={`beat-title-${beat.id}`}>
               <SectionLabel number={beat.number}>{beat.eyebrow}</SectionLabel>
@@ -273,6 +297,7 @@ export default function App() {
         <div className="scene-status" aria-hidden="true"><span className="scene-status__light" /> WORLD SYSTEMS ONLINE <span className="scene-status__separator">/</span> {chapters[activeChapter].eyebrow.toUpperCase()}</div>
       </div>
       </div>
+      {secretOpen && <SecretUniverse onClose={() => setSecretOpen(false)} motionOn={motionOn && !reducedPreference} />}
       {exploring && <Suspense fallback={<section className="planet-explorer" role="dialog" aria-label="Loading planet"><header>ENTERING {exploring.toUpperCase()}… <button onClick={()=>setExploring(false)}>RETURN TO ORBIT</button></header></section>}>{exploring === "horizon" ? <HorizonExplorer motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} /> : <PlanetExplorer planet={exploring} motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} />}</Suspense>}
     </>
   );
