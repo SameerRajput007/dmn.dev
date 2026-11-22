@@ -19,7 +19,7 @@ export function attachBlackHoleSecret(target, {
   let lastTouch = -Infinity;
   let entered = false;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const onPointerEnter = (e) => { if (e.pointerType !== "touch") hovering = true; };
+  const onPointerEnter = (e) => { if (e.pointerType !== "touch") { hovering = true; onScroll(); } };
   const onPointerLeave = () => { hovering = false; };
   const onScroll = () => {
     if (disposed || entered || !hovering || reducedMotion.matches) return;
@@ -28,7 +28,7 @@ export function attachBlackHoleSecret(target, {
     const now = performance.now();
     if (now - lastGlimpse < glimpseCooldownMs) return;
     lastGlimpse = now;
-    onGlimpse({ durationMs: 280 });
+    onGlimpse({ durationMs: 480 });
   };
   const enter = () => {
     if (entered || disposed) return;
