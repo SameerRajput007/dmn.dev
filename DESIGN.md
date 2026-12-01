@@ -173,3 +173,53 @@ The portfolio at `/` flies through one continuous green nebula during the existi
 The renderer uses a dedicated viewpoint within the effect so the portfolio camera, encounter positions, and chapter timing retain their established paths. The Adrian visual lab preserves its initial cloud layers and fly-through, then enters the same green volume renderer. See the [single-volume review](docs/nebula-review/single-volume/README.md) for the desktop and mobile recordings and validation.
 
 The current reconstruction separates ionized gas, opaque dust, narrow filaments, and source excitation into four material channels. A small band-pass ESO detail sample erodes the volume at bake time, and the visible star field is attenuated by the dust. See the [astronomical reconstruction review](docs/nebula-review/astronomical/README.md).
+
+## The Uncharted entrance
+
+An unlabelled diamond sits beside the dmn.dev wordmark, with “Follow the unidentified signal” as its accessible name. The title is revealed inside the fullscreen passage. The signal fades into the existing opening gates, followed by a continuous scroll through the green volume and out to the starfield. The passage offers touch scroll, a keyboard-adjustable progress control, and return at any point. Reduced motion presents a still view inside the volume.
+
+### Discovery and return
+
+Activation briefly lights the existing diamond while the portfolio remains on screen. The opening gates fade in once the real frame is ready. The visitor can cancel preparation with the same signal, Escape, or browser Back. The explicit return fades over the restored portfolio frame. Browser Back uses the same fade after discovery and cancels immediately during preparation.
+
+### Hosted passage review
+
+Review the hosted opening, diamond, green-volume travel, and restoration in the production build’s desktop and mobile layouts. The standalone Adrian lab keeps its existing local review path. [Preview receipt and evidence](docs/uncharted/phase-4.md)
+
+### Stabilized interaction checks
+
+The approved camera path and green volume carry through the stabilized preview. Mobile Otis exposes its touch opt-in and follows the motion preference. The existing local Adrian encounter keeps its animations and control.
+
+### Qualification scope
+
+The protected qualification build preserves the discreet diamond, reference-derived green volume, camera, and existing return interaction. Physical-device reviewers can use [the owner checklist](docs/uncharted/phase-4.2.md#owner-device-checklist).
+
+
+### Complete hidden universe
+
+The opening clouds retain the original authored star, dust, and depth-layer framing. Adrian becomes interactive near 37–43% of the hidden runway, then grows across the frame before the camera clears the limb. The authored flight transitions beyond Adrian at 64% into the green spatial volume and finishes in a dark star field. The old opening reference texture fades fully by 40%. The late passage uses the ray-marched field and stars. The reduced-motion default is a still within the green volume. The normal portfolio begins with Galactic Eye, dotted approach rings, and the original Petrova Line.
+
+
+### The Petrova Connection
+
+Petrova first appears as a faint broken chain of warm points. It grazes Adrian’s silhouette, then disappears into dusty folds and reappears through cavities. Its last visible stretch bends into open space. Preserve the crimson cores and emerald environment, and keep the approved camera and encounter timing.
+
+
+### Petrova fidelity and the Armada
+
+Petrova uses the established crimson layers, warm cores and animated particle motion. Past the emerald volume, distant silhouettes give way to a plated flagship and coordinated craft at staggered depths. Keep lighting restrained and the final heading unexplained.
+
+
+### Armada expansion
+
+A circular-spine flagship anchors separate capital and battleship groups, tall-finned interceptors, compact fighters, and four-engine transports at different depths.
+
+
+### Armada ship inspection
+
+Use layered armor, aft propulsion, restrained emissions and variable metallic roughness. Keep embedded fleet controls minimal and use a dedicated inspection view for full orbit.
+
+
+### Blender spacecraft design — 2026-11-21
+
+Flagship: open layered ring forward (outer armored band, truss band, habitat ring, collar, spoked hub), three splayed armored booms with swept dorsal blades joined by X-braced truss pylons, central spine, engine cluster aft. Interceptor: wedge fuselage, framed canopy, tall swept vertical wings with layered panels and tip cannons, twin nacelles. Palette is restrained gunmetal with sparing bronze accents, warm window light and cool cyan strips. Avoid neon, heavy bloom and flat plastic shading.

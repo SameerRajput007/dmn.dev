@@ -746,3 +746,49 @@ h2 em { color: rgba(245,242,237,.55); font-style: normal; }
   .journey-rail .chapter-nav__dot { display: grid; place-items: center; width: 12px; height: 12px; border-radius: 0; transform: rotate(45deg); }
   .journey-rail .chapter-nav__dot > span { display: none; }
 }
+
+/* An off-axis signal within the existing identity cluster. */
+.topbar__identity { display: flex; align-items: center; }
+.topbar__signal {
+  display: grid;
+  width: 44px;
+  min-height: 44px;
+  place-items: center;
+  color: var(--paper);
+}
+.topbar__signal span {
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border: 1px solid currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 12%, transparent);
+}
+.topbar__signal:hover span, .topbar__signal:focus-visible span, .topbar__signal[data-preparing] span {
+  background: currentColor;
+  box-shadow: 0 0 9px currentColor;
+}
+.passage-failure {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  background: #080e0d;
+  color: #eef7f1;
+}
+.passage-failure button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid currentColor;
+  background: transparent;
+  cursor: pointer;
+}
+
+.passage-failure[open] { display: grid; }

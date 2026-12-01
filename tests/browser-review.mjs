@@ -1,3 +1,4 @@
+import { chapter } from './portfolio-journey-fixture.mjs';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -13,8 +14,13 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = [];
+  let losingContext = false;
   page.on('pageerror', e => errors.push(e.message));
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('console', message => {
+    if (message.type() !== 'error') return;
+    if (losingContext && /^(THREE\.WebGLRenderer: )?Context Lost\.?$/i.test(message.text())) return;
+    errors.push(message.text());
+  });
   await page.goto(process.env.REVIEW_URL || 'http://localhost:5173');
   // Enter through the current opening using its keyboard-accessible control.
   const entry = page.getByRole('button', { name: 'Enter the website' });
@@ -43,7 +49,7 @@ try {
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await page.screenshot({ path: `${output}/dark.png` });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.mobile-journey').waitFor();
+  await page.locator('.journey-stage .world-scene canvas').waitFor();
   await scrollTo(0.25);
   await page.screenshot({ path: `${output}/mobile.png` });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
@@ -58,14 +64,17 @@ try {
   await page.getByRole('button', { name: 'Motion on', exact: true }).click();
   assert.equal(await page.locator('.site-shell').getAttribute('data-motion'), 'on');
   // Context loss must retain readable DOM content and show the poster fallback.
-  await page.locator('.mobile-encounter').first().scrollIntoViewIfNeeded();
-  await page.locator('.mobile-planet-scene canvas').first().waitFor();
-  await page.locator('.mobile-planet-scene canvas').first().evaluate(canvas => {
+  const canvas = page.locator('.journey-stage .world-scene canvas');
+  await canvas.waitFor();
+  losingContext = true;
+  await canvas.evaluate(canvas => {
     canvas.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext();
   });
-  await page.waitForTimeout(300);
-  assert.ok(await page.locator('.mobile-scene-fallback').first().isVisible());
-  await page.locator('#skills').scrollIntoViewIfNeeded();
+  const fallback = page.locator('.world-scene.scene-failed .world-scene__fallback');
+  await fallback.waitFor();
+  await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.world-scene__fallback')).opacity) > 0);
+  losingContext = false;
+  await chapter(page, 'skills');
   assert.ok(await page.getByText('A practical toolkit, growing with every project.').isVisible());
   assert.deepEqual(errors, []);
   console.log('Passed: desktop/reverse scroll, dark theme, mobile overflow, keyboard motion toggle, reduced motion, context-loss fallback; no browser errors.');

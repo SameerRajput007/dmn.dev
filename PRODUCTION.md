@@ -42,3 +42,11 @@ Physical desktop/mobile and hosted Preview verification are accepted. Production
 ## Completed production receipt — 2026-11-17
 
 Production dpl_FBJLuBCgVTKReQBns4ZJ6doKZPYf / application dae00f2 is live at https://dmn-dev.vercel.app. Final staged/live gates pass. Immediate rollback remains https://dmn-ht06xozda-daemon21.vercel.app (bde9baa). See docs/production-release.md for exact tests, initial rollback incident and final receipt. No merges or unverified application changes.
+
+## The Uncharted stabilization gate — 2026-11-19
+
+The protected candidate passes the current regression suite. Keep production on its prior deployment while transport tails, emulated-mobile frame pacing, and native Safari and physical mobile evidence remain open. [Stabilization assessment](docs/uncharted/phase-4.1.md)
+
+## The Uncharted final qualification — 2026-11-19
+
+Continue the production hold pending the owner’s native and physical-device checklist and explicit release approval. See [the qualification report](docs/uncharted/phase-4.2.md) for measured frame timing, protected Preview and the staged promotion and rollback plan.

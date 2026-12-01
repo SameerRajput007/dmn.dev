@@ -1,3 +1,4 @@
+import { encounter } from './portfolio-journey-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
@@ -13,14 +14,9 @@ try {
  await page.getByRole('button',{name:'Enter the website'}).focus();
  await page.keyboard.press('Enter');
  await page.locator('.galactic-eye').waitFor({state:'detached',timeout:30000});
- const worlds=[['inkfall',5.25/37.2,6],['aetheris',16.0888889/37.2,8],['moonfall',21.8666667/37.2,6],['arcadia',29/37.2,7],['equinox',31.4/37.2,8]];
- for(const [name,fraction,count] of worlds){
-  await page.evaluate(fraction=>{
-   document.documentElement.style.scrollBehavior='auto';
-   const el=document.querySelector('.journey');
-   window.scrollTo(0,el.offsetTop+fraction*(el.offsetHeight-innerHeight));
-  },fraction);
-  const entry=page.getByRole('button',{name:new RegExp(name+' · EXPLORE WORLD','i')});
+ const worlds=[['inkfall',6],['aetheris',8],['moonfall',6],['arcadia',7],['equinox',8]];
+ for(const [name,count] of worlds){
+  const entry=await encounter(page,name);
   await entry.waitFor({state:'visible',timeout:30000});
   await entry.focus();await page.keyboard.press('Enter');
   const dialog=page.getByRole('dialog',{name:'Planetary command center'});

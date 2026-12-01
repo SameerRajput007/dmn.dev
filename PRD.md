@@ -176,3 +176,49 @@ The user approved physical desktop/mobile verification and the final production 
 ## Production release completed — 2026-11-17
 
 Official production now serves application dae00f2818f373cf8a966b6688fa0943f75aa05f at deployment dpl_FBJLuBCgVTKReQBns4ZJ6doKZPYf. All 21 final live checks, four real APIs, Production SITE_URL/SEO/sitemap/security and approved static assets pass. An initial automated Arcadia focus timeout triggered immediate verified bde9baa rollback; repeated baseline/candidate checks and fresh-browser full suites then passed without application changes, and the same candidate was successfully released. The old dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP remains READY for immediate rollback. Only the official alias moved; no merge, credential/configuration change or additional cleanup. All external/Cortana/recovery assets remain preserved. Final receipt: docs/production-release.md.
+
+## The Uncharted
+
+The portfolio offers an unlabelled, keyboard- and touch-accessible signal beside the wordmark. Discovery opens a fullscreen passage through the same green volumetric environment. The portfolio remains visible while the passage prepares. Return restores the portfolio’s scroll position, theme, focus, and application state. Reduced motion presents a composed still inside the nebula.
+
+### Protected Preview review
+
+Review the hidden passage in the existing dmn.dev project’s authenticated, non-indexed Preview. Its diamond remains the discovery point. Real-device sign-off and any production release require their own evidence and approval.
+
+### Production readiness stabilization
+
+The protected review keeps the hidden passage, renderer ownership, and scroll-state contract. Production readiness includes reproducible transport diagnostics, current journey regression coverage, and native desktop and physical mobile evidence.
+
+### Final release qualification
+
+The owner review covers native Safari and physical iPhone and Android behavior, including sustained travel, return and thermal stability. Release remains gated on that evidence and explicit approval of the protected qualification build.
+
+
+### Complete hidden universe
+
+The diamond opens the recovered astronomical flight from the first star and cloud approach through Adrian's animated encounter and limb flyby, then on through the green volume and out into clear space. The main portfolio retains its own Galactic Eye, Petrova Line, planets, rings, navigation, and scroll choreography. Entry requires intentional activation. Return restores the previous portfolio location, theme, state, and focus. Any future Petrova connection requires owner approval.
+
+
+### The Petrova Connection
+
+The Petrova Line continues from the known portfolio universe into the hidden flight. The signal appears in the approach clouds, passes near Adrian, crosses the green volume and fades toward an unexplored region. The owner reviews this local chapter before any Armada work.
+
+
+### Petrova fidelity and the Armada
+
+The approved hidden flight now continues past the nebula to the Armada. Petrova retains the original portfolio appearance and leads through the formation. Preserve the earlier chapters and leave the group’s purpose open.
+
+
+### Armada expansion
+
+The final Armada chapter presents at least 20 distinguishable 3D spacecraft from six classes. The complete formation must be visible on desktop and mobile.
+
+
+### Armada ship inspection
+
+The 20-ship Armada includes direct 3D selection and a keyboard-accessible selector. The inspector opens a separately framed 3D view and returns to the same fleet scroll point.
+
+
+### Blender spacecraft requirement — 2026-11-21
+
+The Armada ships must be genuinely detailed, original, Blender-authored geometry that stays convincing in the 360-degree inspector, including close-up mechanical detail. Acceptance for the first stage: flagship ring faces the viewer in the final formation, interceptor reads correctly from every side, no regression to the portfolio, passage, Adrian, nebula, fleet interactions or return behaviour, and owner visual approval before the remaining 18 ships are rebuilt.

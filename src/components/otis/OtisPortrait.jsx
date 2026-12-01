@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react'
+import { memo, useRef, useState } from 'react'
 import { FaceCanvas } from './face/FaceCanvas'
 import { faces } from './content'
 import './otis.css'
 
-export default function OtisPortrait({ mobile = false, reducedMotion = false }) {
+export default memo(function OtisPortrait({ mobile = false, reducedMotion = false, paused = false }) {
   const [touchEnabled, setTouchEnabled] = useState(false)
   const stageRef = useRef(null)
   const [mood, setMood] = useState({ face: 'base', patience: 100, pulls: 0 })
@@ -14,7 +14,7 @@ export default function OtisPortrait({ mobile = false, reducedMotion = false }) 
       <div className="otis-playground">
         <div ref={stageRef} className="otis-stage" />
         
-        <FaceCanvas reducedMotion={reducedMotion} touchEnabled={!mobile || touchEnabled} stageRef={stageRef} discColor="#2f4bf0" onMood={setMood} />
+        <FaceCanvas mobile={mobile} paused={paused} reducedMotion={reducedMotion} touchEnabled={!mobile || touchEnabled} stageRef={stageRef} discColor="#2f4bf0" onMood={setMood} />
       </div>
       {mobile && <button type="button" className="mobile-otis-toggle" aria-pressed={touchEnabled} onClick={() => setTouchEnabled(v => !v)}>{touchEnabled ? "Touch stretching on · tap to scroll" : "Enable touch stretching"}</button>}
       <div className="otis-caption">
@@ -23,4 +23,4 @@ export default function OtisPortrait({ mobile = false, reducedMotion = false }) 
       </div>
     </div>
   )
-}
+})

@@ -13,16 +13,16 @@ export function makeNoiseLattice() {
 
 export const dustDetailSize = 256;
 
-export function bakeDensity(detail) {
-  const sampleDetail = detail ? (u, v) => {
-    // Mirroring preserves continuity at the tile border. The two oblique
-    // directions and the preceding 3D warp break up repeated motifs.
-    const mirror = n => {
-      const p = n - 2 * Math.floor(n / 2);
-      return Math.floor((p <= 1 ? p : 2 - p) * (dustDetailSize - 1));
-    };
-    return detail[mirror(v) * dustDetailSize + mirror(u)] / 255 - 0.5;
-  } : () => 0;
+function* densitySlices(detail) {
+  // Mirroring preserves continuity at the tile border. Two oblique
+  // directions and the preceding 3D warp break up repeated motifs.
+  const mirror = n => {
+    const p = n - 2 * Math.floor(n / 2);
+    return Math.floor((p <= 1 ? p : 2 - p) * (dustDetailSize - 1));
+  };
+  const sampleDetail = detail
+    ? (u, v) => detail[mirror(v) * dustDetailSize + mirror(u)] / 255 - 0.5
+    : () => 0;
   const lattice = makeNoiseLattice();
   const lerp = (a, b, t) => a + (b - a) * t;
   const smoothstep = (a, b, x) => {
@@ -54,13 +54,17 @@ export function bakeDensity(detail) {
   }
   const [width, height, depth] = fieldSize;
   const voxels = new Uint8Array(width * height * depth * 4);
+  const xPositions = Float64Array.from({ length: width }, (_, i) => ((i + 0.5) / width * 2 - 1) * fieldExtent[0]);
+  const xEnvelope = xPositions.map(x => 1 - smoothstep(1.29, 1.90, Math.abs(x)));
   let offset = 0;
   for (let iz = 0; iz < depth; iz++) {
     const z = ((iz + 0.5) / depth * 2 - 1) * fieldExtent[2];
+    const zEnvelope = 1 - smoothstep(0.86, 1.16, Math.abs(z));
     for (let iy = 0; iy < height; iy++) {
       const y = ((iy + 0.5) / height * 2 - 1) * fieldExtent[1];
+      const yEnvelope = 1 - smoothstep(0.96, 1.60, Math.abs(y));
       for (let ix = 0; ix < width; ix++) {
-        const x = ((ix + 0.5) / width * 2 - 1) * fieldExtent[0];
+        const x = xPositions[ix];
         const qx = x + (noise(x * 1.8 + 13.8, y * 1.8 + 2.1, z * 1.8 + 5.2) - 0.5) * 0.80;
         const qy = y + (noise(x * 2.2 + 3.2, y * 2.2 + 17.1, z * 2.2 + 9.7) - 0.5) * 0.80;
         const qz = z + (noise(x * 1.6 + 8.3, y * 1.6 + 4.2, z * 1.6 + 21.7) - 0.5) * 0.80;
@@ -85,8 +89,10 @@ export function bakeDensity(detail) {
         const frontMask = smoothstep(-0.07, 0.51, Math.abs(qx + 0.15));
         const bank = Math.max(curtain, lowerFold, upperFold, shelf * frontMask - (1 - frontMask) * 0.16);
 
-        const leftVoid = Math.hypot((qx + 0.43 - 0.31 * qz) * 1.68,
-          (qy + 0.06 + 0.37 * qx) * 2.52, (qz + 0.11) * 0.72);
+        const cavityX = (qx + 0.43 - 0.31 * qz) * 1.68;
+        const cavityY = (qy + 0.06 + 0.37 * qx) * 2.52;
+        const cavityZ = (qz + 0.11) * 0.72;
+        const leftVoid = Math.sqrt(cavityX * cavityX + cavityY * cavityY + cavityZ * cavityZ);
         const canyon = qy + 0.19 + 0.34 * qx - 0.23 * qz
           + Math.sin(qx * 3.7 + qz * 1.5) * 0.17 + (fold - 0.5) * 0.39;
         const neck = 0.10 + 0.13 * body + 0.035 * Math.cos(qx * 9.0 + qz * 3.0);
@@ -98,9 +104,7 @@ export function bakeDensity(detail) {
         const branching = (1 - smoothstep(0.015, 0.084, seam))
           * smoothstep(0.39, 0.76, fold) * (1 - smoothstep(-0.05, 0.42, qx));
 
-        const envelope = (1 - smoothstep(0.86, 1.16, Math.abs(z)))
-          * (1 - smoothstep(1.29, 1.90, Math.abs(x)))
-          * (1 - smoothstep(0.96, 1.60, Math.abs(y)));
+        const envelope = zEnvelope * xEnvelope[ix] * yEnvelope;
         const gas = smoothstep(0.014, 0.235, edge) * envelope;
         const ridge = smoothstep(0.61, 0.96, strand) * smoothstep(0.26, 0.68, fold);
         // Filaments have their own channel instead of sharing the broad gas threshold.
@@ -119,6 +123,26 @@ export function bakeDensity(detail) {
         voxels[offset++] = Math.round(ionization * 255);
       }
     }
+    yield;
   }
   return voxels;
+}
+
+export function bakeDensity(detail) {
+  const slices = densitySlices(detail);
+  let slice = slices.next();
+  while (!slice.done) slice = slices.next();
+  return slice.value;
+}
+
+export async function bakeDensityAsync(active) {
+  const slices = densitySlices();
+  while (active()) {
+    const deadline = performance.now() + 6;
+    do {
+      const slice = slices.next();
+      if (slice.done) return slice.value;
+    } while (performance.now() < deadline);
+    await new Promise(resolve => setTimeout(resolve, 0));
+  }
 }

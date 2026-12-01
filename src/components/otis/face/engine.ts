@@ -269,15 +269,21 @@ export class FaceEngine {
 
   /** Upload the remaining expressions one per idle slot so the first swap never hitches. */
   warm() {
+    if (this.warmTimer !== undefined) return;
     const keys = [...this.images.keys()].filter((k) => !this.textures.has(k));
     const next = () => {
       if (this.destroyed) return;
       const k = keys.shift();
-      if (!k) return;
+      if (!k) { this.warmTimer = undefined; return; }
       this.texture(k);
       this.warmTimer = setTimeout(next, 30);
     };
-    next();
+    this.warmTimer = setTimeout(next, 30);
+  }
+
+  stopWarming() {
+    clearTimeout(this.warmTimer);
+    this.warmTimer = undefined;
   }
 
   resize(w: number, h: number, dpr: number) {
@@ -479,7 +485,7 @@ export class FaceEngine {
 
   destroy() {
     this.destroyed = true;
-    clearTimeout(this.warmTimer);
+    this.stopWarming();
     this.stop();
     this.gl.getExtension('WEBGL_lose_context')?.loseContext();
   }

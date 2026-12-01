@@ -1,3 +1,4 @@
+import { encounter } from './portfolio-journey-fixture.mjs';
 import { chromium } from 'playwright';
 import { createRequire } from 'node:module';
 import { writeFile } from 'node:fs/promises';
@@ -12,7 +13,7 @@ try {
  const audit=async name=>{await page.evaluate(axe.source);const r=await page.evaluate(()=>window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}}));results.push({name,violations:r.violations});console.log(name,JSON.stringify(r.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)}))));};
  await audit('Mobile light portfolio');
  await page.getByRole('button',{name:'Switch to dark theme'}).click();await audit('Mobile dark portfolio');
- await page.getByRole('button',{name:'Explore equinox'}).click();
+ await (await encounter(page,'equinox')).click();
  const dialog=page.getByRole('dialog',{name:'Planetary command center'});await dialog.waitFor();
  await dialog.getByRole('button',{name:/Frozen Expanse/}).click();
  await dialog.locator('.mobile-camera-viewport').scrollIntoViewIfNeeded();

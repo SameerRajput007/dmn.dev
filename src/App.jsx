@@ -1,10 +1,11 @@
 import MissionControl from "./components/MissionControl.jsx";
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import useMobile from "./mobile/useMobile.js";
-import WorldScene from "./WorldScene.jsx";
+import WorldScene, { loadPassageScene } from "./WorldScene.jsx";
 import "./exploration/exploration.css";
 const HorizonExplorer = lazy(() => import("./exploration/HorizonExplorer.jsx"));
 const PlanetExplorer = lazy(() => import("./exploration/CommandCenter.jsx"));
+const Uncharted = lazy(() => import("./uncharted/Uncharted.jsx"));
 import GalacticEye from "./components/GalacticEye.jsx";
 import ChapterNav from "./components/ChapterNav.jsx";
 import SectionLabel from "./components/SectionLabel.jsx";
@@ -140,9 +141,36 @@ function makeBeats() {
 
 function readNavigation() {
   const params = new URLSearchParams(window.location.search);
+  if (params.get("experience") === "uncharted") return { uncharted: true };
   const planet = params.get("world");
   if (!["inkfall", "aetheris", "moonfall", "arcadia", "equinox", "horizon"].includes(planet)) return {};
   return { planet, camera: planet !== "horizon" && params.get("view") === "camera" };
+}
+
+function PassageFailure({ onClose }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog ref={ref} className="passage-failure" aria-label="Signal unavailable"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}>
+      <p>The signal is unavailable.</p>
+      <button type="button" autoFocus onClick={onClose}>Return to portfolio</button>
+    </dialog>
+  );
+}
+
+class PassageBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    return this.state.failed
+      ? <PassageFailure onClose={this.props.onClose} />
+      : this.props.children;
+  }
 }
 
 export default function App() {
@@ -154,12 +182,13 @@ export default function App() {
   const mobile = useMobile();
   // DMN_SESSION_NAVIGATION
   const [entered, setEntered] = useState(() => {
+    const { planet, uncharted } = readNavigation();
     try {
-      return Boolean(readNavigation().planet)
+      return Boolean(planet || uncharted)
         || sessionStorage.getItem("dmn-entered") === "1"
         || sessionStorage.getItem("dmn-returning") === "1";
     } catch {
-      return Boolean(readNavigation().planet);
+      return Boolean(planet || uncharted);
     }
   });
 
@@ -172,15 +201,26 @@ export default function App() {
   }, [entered]);
 
   useEffect(() => {
-    if (!entered) return;
+    if (!entered || readNavigation().uncharted) return;
     // Focus only after the portfolio is committed and visible.
     const frame = requestAnimationFrame(() => document.querySelector(".topbar .wordmark")?.focus());
     return () => cancelAnimationFrame(frame);
   }, [entered]);
   const [navigation, setNavigation] = useState(readNavigation);
   const exploring = navigation.planet || false;
+  const { uncharted } = navigation;
+  const [portfolioVisited, setPortfolioVisited] = useState(!uncharted);
+  const signalRef = useRef(null);
+  const sharedSurface = useRef(null);
+  const historyExit = useRef(null);
+  const [passageKey, setPassageKey] = useState(0);
+  const portfolioMobile = useRef(mobile);
+  const [passageRevealed, setPassageRevealed] = useState(false);
+  const portfolioY = useRef(0);
   const navigate = (next, replace = false) => {
     const url = new URL(window.location.href);
+    if (next.uncharted) url.searchParams.set("experience", "uncharted");
+    else url.searchParams.delete("experience");
     if (next.planet) url.searchParams.set("world", next.planet);
     else url.searchParams.delete("world");
     if (next.camera) url.searchParams.set("view", "camera");
@@ -190,6 +230,50 @@ export default function App() {
     else window.history.pushState(state, "", url);
     setNavigation(next);
   };
+  const openUncharted = (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (uncharted) closeUncharted();
+    else navigate({ uncharted: true });
+  };
+  const closeUncharted = () => {
+    if (window.history.state?.dmnOwned && window.history.state?.dmnNavigation?.uncharted) window.history.back();
+    else navigate({}, true);
+  };
+  useLayoutEffect(() => {
+    if (!uncharted) {
+      setPortfolioVisited(true);
+      setPassageRevealed(false);
+      return;
+    }
+    portfolioY.current = window.scrollY;
+    const overflow = document.body.style.overflow;
+    const restoration = window.history.scrollRestoration;
+    document.body.style.overflow = "hidden";
+    window.history.scrollRestoration = "manual";
+    return () => {
+      document.body.style.overflow = overflow;
+      window.history.scrollRestoration = restoration;
+      window.scrollTo({ top: portfolioY.current, behavior: "instant" });
+      requestAnimationFrame(() => {
+        if (!readNavigation().uncharted) signalRef.current?.focus({ preventScroll: true });
+      });
+    };
+  }, [uncharted]);
+
+  useEffect(() => {
+    if (!uncharted) return;
+    void loadPassageScene().catch(() => {});
+    const cancelPreparation = (event) => {
+      if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector(".uncharted[open], .passage-failure[open]")) {
+        event.preventDefault();
+        closeUncharted();
+      }
+    };
+    window.addEventListener("keydown", cancelPreparation);
+    return () => window.removeEventListener("keydown", cancelPreparation);
+  }, [uncharted]);
+
   const setExploring = (planet) => {
     if (planet) navigate({ planet });
     else if (window.history.state?.dmnOwned) window.history.back();
@@ -201,10 +285,24 @@ export default function App() {
     else navigate({ planet: exploring }, true);
   };
   useEffect(() => {
-    const onPop = () => setNavigation(readNavigation());
+    const onPop = () => {
+      const next = readNavigation();
+      if (!uncharted || !historyExit.current) {
+        setNavigation(next);
+      } else if (next.uncharted) {
+        // Forward can arrive before the outgoing fade has finished.
+        if (historyExit.current.leaving()) {
+          setPassageRevealed(false);
+          setPassageKey((key) => key + 1);
+        }
+        setNavigation(next);
+      } else {
+        historyExit.current.leave(() => setNavigation(readNavigation()));
+      }
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  }, [uncharted]);
   const exploreButton = useRef(null);
   useEffect(() => {
     if (!exploring) return;
@@ -220,20 +318,22 @@ export default function App() {
     window.scrollTo(0, 0);
     return () => { document.body.style.overflow = previous; };
   }, [entered]);
-  const [activeBeat, setActiveBeat] = useState(0);
-  const [activeChapter, setActiveChapter] = useState(0);
-  const [progress, setProgress] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const progress = mapScroll(scrollProgress);
+  const activeBeat = Math.round(progress * (beats.length - 1));
+  const activeChapter = beats[activeBeat].nav;
+  const chapterPositions = useMemo(() => chapters.map((_, index) =>
+    mapScroll(beats.findIndex((item) => item.nav === index) / (beats.length - 1), true)), [beats]);
   const [motionOn, setMotionOn] = useState(true);
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem("dmn-scroll-theme") === "dark" ? "dark" : "light"; }
     catch { return "light"; }
   });
-  const [reducedPreference, setReducedPreference] = useState(false);
+  const [reducedPreference, setReducedPreference] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const journeyRef = useRef(null);
 
   useLayoutEffect(() => {
-    if (!entered || exploring) return;
+    if (!entered || exploring || uncharted) return;
 
     let frame = 0;
 
@@ -261,7 +361,7 @@ export default function App() {
 
     return () => cancelAnimationFrame(frame);
 
-  }, [entered, exploring]);
+  }, [entered, exploring, uncharted]);
 
 
 
@@ -279,31 +379,36 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (uncharted) return;
+    const element = journeyRef.current;
+    if (!element) return;
     let frame = 0;
+    let top = 0;
+    let maxScroll = 1;
     const update = () => {
-      cancelAnimationFrame(frame);
+      if (frame) return;
       frame = requestAnimationFrame(() => {
-        const element = journeyRef.current;
-        if (!element) return;
-        const maxScroll = Math.max(1, element.offsetHeight - window.innerHeight);
-        const physicalProgress = Math.min(1, Math.max(0, (window.scrollY - element.offsetTop) / maxScroll));
-        const nextProgress = mapScroll(physicalProgress);
-        setScrollProgress(physicalProgress);
-        const beatIndex = Math.min(beats.length - 1, Math.round(nextProgress * (beats.length - 1)));
-        setProgress(nextProgress);
-        setActiveBeat(beatIndex);
-        setActiveChapter(beats[beatIndex].nav);
+        frame = 0;
+        setScrollProgress(Math.min(1, Math.max(0, (window.scrollY - top) / maxScroll)));
       });
     };
-    update();
+    const measure = () => {
+      top = element.offsetTop;
+      maxScroll = Math.max(1, element.offsetHeight - window.innerHeight);
+      update();
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    measure();
     window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    window.addEventListener("resize", measure);
     return () => {
       cancelAnimationFrame(frame);
+      observer.disconnect();
       window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      window.removeEventListener("resize", measure);
     };
-  }, [beats]);
+  }, [uncharted]);
 
   const goToBeat = (id) => {
     const index = beats.findIndex((beat) => beat.id === id);
@@ -322,19 +427,25 @@ export default function App() {
   const openingCinematic =
     motionOn && !reducedPreference && progress < 0.040;
 
+  if (!uncharted) portfolioMobile.current = mobile;
+
   const beat = beats[activeBeat];
   const nextBeat = beats[Math.min(beats.length - 1, activeBeat + 1)];
 
   return (
     <>
       {!entered && <GalacticEye onEnter={() => { window.history.replaceState({ ...window.history.state, dmnNavigation: {}, dmnOwned: false }, "", window.location.href); window.scrollTo(0, 0); setEntered(true); }} />}
-      <div style={{ opacity: entered ? 1 : 0, transitionProperty: "none" }} data-entrance-pending={!entered ? "" : undefined} inert={!entered || exploring} aria-hidden={!entered || exploring ? true : undefined}>
+      <div style={{ opacity: entered ? 1 : 0, transitionProperty: "none" }} data-entrance-pending={!entered ? "" : undefined} inert={!entered || exploring || passageRevealed} aria-hidden={!entered || exploring || passageRevealed ? true : undefined}>
       <a className="skip-link" href="#arrival">Skip to content</a>
       <div className="site-shell" data-motion={motionOn && !reducedPreference ? "on" : "off"}>
         <header className="topbar">
-          <a className="wordmark" href="#arrival" aria-label="d. dmn.dev, back to the beginning" onClick={(event) => { event.preventDefault(); goToBeat("arrival"); }}>
-            <span className="wordmark__mark" aria-hidden="true">d<span>.</span></span><span className="wordmark__name">dmn.dev</span>
-          </a>
+          <div className="topbar__identity">
+            <a className="wordmark" href="#arrival" aria-label="d. dmn.dev, back to the beginning" onClick={(event) => { event.preventDefault(); goToBeat("arrival"); }}>
+              <span className="wordmark__mark" aria-hidden="true">d<span>.</span></span><span className="wordmark__name">dmn.dev</span>
+            </a>
+            <a className="topbar__signal" href="?experience=uncharted" ref={signalRef}
+              aria-label="Follow the unidentified signal" data-preparing={uncharted && !passageRevealed || undefined} onClick={openUncharted}><span aria-hidden="true" /></a>
+          </div>
           <div className="topbar__right">
             <span className="topbar__status"><span /> {profile.availability.toUpperCase()}</span>
             <button className="motion-toggle" type="button" aria-pressed={!motionOn} onClick={() => setMotionOn((value) => !value)}>
@@ -346,11 +457,12 @@ export default function App() {
           </div>
         </header>
 
-        <ChapterNav chapters={chapters} active={activeChapter} progress={scrollProgress} positions={chapters.map((_, index) => mapScroll(beats.findIndex((item) => item.nav === index) / (beats.length - 1), true))} onSelect={goToChapter} />
+        <ChapterNav chapters={chapters} active={activeChapter} progress={scrollProgress} positions={chapterPositions} onSelect={goToChapter} />
 
         {<main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": (scrollUnits + 1) / 1.25 }}>
           <section className="journey-stage" aria-label="dmn.dev portfolio journey">
-            <WorldScene mobile={mobile} progress={progress} motionOn={motionOn && !reducedPreference && !exploring} />
+            {portfolioVisited && <WorldScene mobile={portfolioMobile.current} progress={progress}
+              surface={sharedSurface} motionOn={motionOn && !reducedPreference && !exploring} />}
             {entered && progress > .69 && progress < .77 && <button ref={exploreButton} className="planet-hotspot horizon-hotspot" style={{left:"var(--horizon-x, 0%)",top:"var(--horizon-y, 0%)",transform:"translate(-14.65%,-85.35%)",animation:"none",opacity:"var(--horizon-alpha, 0)"}} onClick={()=>setExploring("horizon")}>04 / EVENT HORIZON · EXPLORE ↗</button>}
             {entered && ((progress > .10 && progress < .20) || (progress > .425 && progress < .485) || (progress > .57 && progress < .63) || (progress > .77 && progress < .83) || (progress > .83 && progress < .89)) && <button ref={exploreButton} className="planet-hotspot" onClick={()=>setExploring(progress > .83 ? "equinox" : progress > .77 ? "arcadia" : progress > .57 ? "moonfall" : progress < .20 ? "inkfall" : "aetheris")}>{progress > .83 ? "06 / EQUINOX" : progress > .77 ? "05 / ARCADIA" : progress > .57 ? "03 / MOONFALL" : progress < .20 ? "01 / INKFALL" : "02 / AETHERIS"} · EXPLORE WORLD ↗</button>}
             <div className="scene-vignette" aria-hidden="true" />
@@ -362,7 +474,7 @@ export default function App() {
                 <span>{activeBeat === beats.length - 1 ? "JOURNEY COMPLETE" : "CONTINUE THE JOURNEY"}</span><span aria-hidden="true">↓</span>
               </button>
             </article>
-            {!openingCinematic && beat.id === "about" && <aside className="stage-otis-panel" aria-label="Meet Otis"><OtisPortrait /></aside>}
+            {!openingCinematic && beat.id === "about" && <aside className="stage-otis-panel" aria-label="Meet Otis"><OtisPortrait mobile={mobile} reducedMotion={!motionOn || reducedPreference} paused={uncharted} /></aside>}
             <div className="stage-coordinate" aria-hidden="true">SCROLL PROGRESS / CONTENT IN MOTION</div>
           </section>
 
@@ -376,6 +488,12 @@ export default function App() {
         <div className="scene-status" aria-hidden="true"><span className="scene-status__light" /> WORLD SYSTEMS ONLINE <span className="scene-status__separator">/</span> {chapters[activeChapter].eyebrow.toUpperCase()}</div>
       </div>
       </div>
+      {uncharted && <PassageBoundary key={passageKey} onClose={closeUncharted}>
+        <Suspense fallback={null}>
+          <Uncharted mobile={mobile} motionOn={motionOn && !reducedPreference} onClose={closeUncharted}
+            surface={portfolioVisited ? sharedSurface : undefined} onReveal={setPassageRevealed} historyExit={historyExit} />
+        </Suspense>
+      </PassageBoundary>}
       {exploring && <Suspense fallback={<section className="planet-explorer" role="dialog" aria-label="Loading planet"><header>ENTERING {exploring.toUpperCase()}… <button onClick={()=>setExploring(false)}>RETURN TO ORBIT</button></header></section>}>{exploring === "horizon" ? <HorizonExplorer mobile={mobile} motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} /> : <PlanetExplorer cameraView={Boolean(navigation.camera)} onCameraView={setCameraView} planet={exploring} theme={theme} onThemeChange={() => setTheme(v => v === "dark" ? "light" : "dark")} motionOn={motionOn && !reducedPreference} onClose={()=>setExploring(false)} />}</Suspense>}
     </>
   );

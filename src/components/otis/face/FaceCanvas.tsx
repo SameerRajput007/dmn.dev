@@ -9,6 +9,8 @@ type Props = {
   stageRef: RefObject<HTMLDivElement | null>;
   touchEnabled?: boolean;
   reducedMotion?: boolean;
+  paused?: boolean;
+  mobile?: boolean;
   discColor: string;
   onMood: (m: Mood) => void;
 };
@@ -39,7 +41,7 @@ function grabFace(u: number, v: number): FaceKey {
  * pointer events, so the stretched face can spill over the copy without
  * blocking it; grabs only start on opaque pixels of the cut-out.
  */
-export function FaceCanvas({stageRef, discColor, onMood, touchEnabled = true, reducedMotion = false}: Props) {
+export function FaceCanvas({stageRef, discColor, onMood, touchEnabled = true, reducedMotion = false, paused = false, mobile = false}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hitRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
@@ -48,6 +50,21 @@ export function FaceCanvas({stageRef, discColor, onMood, touchEnabled = true, re
   const touchRef = useRef(touchEnabled);
   touchRef.current = touchEnabled;
   const [failed, setFailed] = useState(false);
+  const pausedRef = useRef(paused);
+  const mobileRef = useRef(mobile);
+  mobileRef.current = mobile;
+  const warmAfterScroll = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (!mobile) return;
+    const onScroll = () => warmAfterScroll.current?.();
+    window.addEventListener('scroll', onScroll, {passive: true});
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [mobile]);
+  const syncActivity = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    pausedRef.current = paused;
+    syncActivity.current?.();
+  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current!;
@@ -55,6 +72,31 @@ export function FaceCanvas({stageRef, discColor, onMood, touchEnabled = true, re
     const ring = ringRef.current!;
     let engine: FaceEngine | null = null;
     let disposed = false;
+    let visible = true;
+    let quietTimer: ReturnType<typeof setTimeout> | undefined;
+    const active = () => visible && !pausedRef.current && !document.hidden;
+    // The neutral texture is available immediately. Speculative expression uploads
+    // wait for a gap in touch scrolling, and explicit expressions can still draw on demand.
+    const scheduleWarm = () => {
+      clearTimeout(quietTimer);
+      if (!active() || !engine) return;
+      engine.stopWarming();
+      quietTimer = setTimeout(() => { if (active()) engine?.warm(); }, 180);
+    };
+    warmAfterScroll.current = scheduleWarm;
+    const updateActivity = () => {
+      if (!engine) return;
+      if (active()) {
+        engine.start();
+        if (mobileRef.current) scheduleWarm();
+        else engine.warm();
+      } else {
+        clearTimeout(quietTimer);
+        engine.stop();
+        engine.stopWarming();
+      }
+    };
+    syncActivity.current = updateActivity;
     const cleanups: (() => void)[] = [];
 
     const stage = {x: 0, y: 0, size: 1};
@@ -80,6 +122,8 @@ export function FaceCanvas({stageRef, discColor, onMood, touchEnabled = true, re
       if (disposed) return;
       const base = loaded[0];
       if (!base) return setFailed(true);
+      await base.decode().catch(() => {});
+      if (disposed) return;
       // Expressions that fail to load fall back to the base face.
       const images = new Map<string, HTMLImageElement>();
       const available = new Set<FaceKey>();
@@ -95,8 +139,7 @@ export function FaceCanvas({stageRef, discColor, onMood, touchEnabled = true, re
       }
       const e = engine;
       layout();
-      e.start();
-      e.warm();
+      updateActivity();
 
       // --- director -------------------------------------------------------
       let face: FaceKey = 'base';
@@ -211,7 +254,7 @@ export function FaceCanvas({stageRef, discColor, onMood, touchEnabled = true, re
       };
 
       const onWindowMove = (ev: PointerEvent) => {
-        if (ev.pointerType !== 'mouse') return;
+        if (pausedRef.current || ev.pointerType !== 'mouse') return;
         cursor = local(ev);
         if (mode === 'neutral') {
           const n = neutralFace();
@@ -239,8 +282,18 @@ export function FaceCanvas({stageRef, discColor, onMood, touchEnabled = true, re
       hit.addEventListener('touchstart', onTouchStart, {passive: false});
       window.addEventListener('pointermove', onWindowMove, {passive: true});
 
+      let pausedAt = 0;
       const timer = window.setInterval(() => {
-        if (mode === 'after' && !e.held && performance.now() - afterAt > HOLD_MS) {
+        const now = performance.now();
+        if (pausedRef.current) {
+          pausedAt ||= now;
+          return;
+        }
+        if (pausedAt) {
+          afterAt += now - pausedAt;
+          pausedAt = 0;
+        }
+        if (mode === 'after' && !e.held && now - afterAt > HOLD_MS) {
           mode = 'neutral';
           show(neutralFace());
         }
@@ -248,7 +301,11 @@ export function FaceCanvas({stageRef, discColor, onMood, touchEnabled = true, re
       }, 120);
 
       // Only run the loop while the hero is on screen.
-      const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? e.start() : e.stop()));
+      const io = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        updateActivity();
+      });
+      document.addEventListener('visibilitychange', updateActivity);
       io.observe(canvas);
 
       cleanups.push(() => {
@@ -262,6 +319,8 @@ export function FaceCanvas({stageRef, discColor, onMood, touchEnabled = true, re
         window.removeEventListener('pointermove', onWindowMove);
         window.clearInterval(timer);
         io.disconnect();
+        document.removeEventListener('visibilitychange', updateActivity);
+        clearTimeout(quietTimer);
         e.destroy();
       });
     })();
@@ -273,6 +332,8 @@ export function FaceCanvas({stageRef, discColor, onMood, touchEnabled = true, re
 
     return () => {
       disposed = true;
+      syncActivity.current = null;
+      warmAfterScroll.current = null;
       ro.disconnect();
       cleanups.forEach((f) => f());
     };

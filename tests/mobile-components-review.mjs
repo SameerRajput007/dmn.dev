@@ -1,3 +1,4 @@
+import { encounter, chapter } from './portfolio-journey-fixture.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 const browser=await chromium.launch({headless:true,args:['--enable-unsafe-swiftshader']});
@@ -7,14 +8,14 @@ try {
  await page.goto(process.env.REVIEW_URL||'http://127.0.0.1:4173');
  await page.getByRole('button',{name:'Enter the website'}).tap();
  await page.locator('.galactic-eye').waitFor({state:'detached'});
- await page.locator('#arrival').scrollIntoViewIfNeeded();await page.screenshot({path:'work/mobile-review/390-arrival.png'});
- await page.locator('#about').scrollIntoViewIfNeeded();
+ await chapter(page,'arrival');await page.screenshot({path:'work/mobile-review/390-arrival.png'});
+ await chapter(page,'about');
  const touch=page.locator('.mobile-otis-toggle');
  await touch.tap();assert.equal(await touch.getAttribute('aria-pressed'),'true');
  await touch.tap();assert.equal(await touch.getAttribute('aria-pressed'),'false');
  await page.getByRole('button',{name:'Otis. Grab and stretch his face to change his expression.'}).focus();
  await page.keyboard.press('Enter');
- await page.locator('#project-02').scrollIntoViewIfNeeded();
+ await chapter(page,'project-02');
  await page.getByRole('textbox',{name:'Add a task',exact:true}).fill('Mobile validation task');
  await page.getByRole('button',{name:'Add task',exact:true}).tap();
  await page.getByRole('checkbox',{name:'Mobile validation task',exact:true}).check();
@@ -22,9 +23,9 @@ try {
  assert.ok(await page.getByText('Mobile validation task',{exact:true}).isVisible());
  await page.getByRole('button',{name:'Remove Mobile validation task',exact:true}).tap();
  assert.equal(await page.getByText('Mobile validation task',{exact:true}).count(),0);
- await page.locator('#project-03').scrollIntoViewIfNeeded();await page.screenshot({path:'work/mobile-review/390-portrait-lab.png'});
+ await chapter(page,'project-03');await page.screenshot({path:'work/mobile-review/390-portrait-lab.png'});
  for(const planet of ['inkfall','aetheris','moonfall','arcadia','equinox']){
-  await page.getByRole('button',{name:`Explore ${planet}`}).tap();
+  await (await encounter(page,planet)).tap();
   const dialog=page.getByRole('dialog',{name:'Planetary command center'});await dialog.waitFor();
   await dialog.getByRole('group',{name:'Geographical regions'}).locator('button').first().tap();
   await dialog.locator('.mobile-camera-viewport').scrollIntoViewIfNeeded();
@@ -34,7 +35,7 @@ try {
   if(planet==='equinox')await page.screenshot({path:'work/mobile-review/390-equinox-light.png'});
   await dialog.getByRole('button',{name:'Return to orbit'}).tap();await dialog.waitFor({state:'detached'});
  }
- await page.getByRole('button',{name:'Explore Event Horizon'}).tap();
+ await (await encounter(page,'horizon')).tap();
  const horizon=page.getByRole('dialog',{name:'Event Horizon Observatory'});await horizon.waitFor();
  await horizon.getByRole('button',{name:/Photon ring/}).tap();
  await horizon.getByLabel('Horizon approach').fill('40');
@@ -44,8 +45,8 @@ try {
  await horizon.getByLabel('360° touch look').uncheck();
  await horizon.getByRole('button',{name:'Return to orbit'}).tap();
  await page.getByRole('button',{name:'Switch to dark theme'}).tap();
- await page.locator('[data-planet="equinox"]').scrollIntoViewIfNeeded();
- await page.locator('[data-planet="equinox"] canvas').waitFor();
+ await encounter(page,'equinox');
+ await page.locator('.journey-stage .world-scene canvas').waitFor();
  await page.waitForTimeout(700);await page.screenshot({path:'work/mobile-review/390-equinox-orbit-dark.png'});
  await page.getByRole('button',{name:'Switch to light theme'}).tap();
  await page.waitForTimeout(700);await page.screenshot({path:'work/mobile-review/390-equinox-orbit-light.png'});

@@ -1,4 +1,5 @@
-import { createJourneyNebula } from "./nebula/journeyNebula.js";
+import { createAstrophageEnvironment } from "./astrophageEnvironment.js";
+import { createJourneyOpening } from "./journeyOpening.js";
 import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
 import * as THREE from "three";
 import { createSpaceDestinations } from './spaceDestinations.js';
@@ -79,38 +80,6 @@ const fragmentShader = `
     gl_FragColor = vec4(ink, alpha);
   }
 `;
-
-function createStars(count) {
-  let seed = 71;
-  const random = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
-  const positions = new Float32Array(count * 3);
-  const colors = new Float32Array(count * 3);
-  for (let i = 0; i < count; i += 1) {
-    const angle = random() * Math.PI * 2;
-    const radius = 3.0 + random() * 14;
-    positions[i * 3] = Math.cos(angle) * radius;
-    positions[i * 3 + 1] = Math.sin(angle) * radius;
-    positions[i * 3 + 2] = 2 - random() * 74;
-    const ember = random() > 0.77;
-    colors.set(ember ? [1, 0.18, 0.09] : [0.42, 0.58, 0.72], i * 3);
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-  const material = new THREE.PointsMaterial({
-    size: 0.04,
-    vertexColors: true,
-    transparent: true,
-    opacity: 0.9,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    sizeAttenuation: true,
-  });
-  return { points: new THREE.Points(geometry, material), geometry, material };
-}
 
 function makePointCloud(positions, colors, size = 0.035) {
   const geometry = new THREE.BufferGeometry();
@@ -479,52 +448,8 @@ function smoothWindow(progress, start, end, fade = 0.05) {
   return entering * leaving;
 }
 
-const cameraStops = [
-  { p: 0.00, x: 0, y: 0, z: 10, tx: 0, ty: 0, tz: -6, roll: 0, fov: 50 },
-  { p: 0.09, x: 0, y: 0, z: 10, tx: 0, ty: 0, tz: -6, roll: 0, fov: 50 },
-  { p: 0.17, x: -1.1, y: 0.5, z: 2, tx: 2.7, ty: 0.1, tz: -12, roll: -0.014, fov: 43 },
-  { p: 0.25, x: -1.1, y: 0.5, z: 2, tx: 2.7, ty: 0.1, tz: -12, roll: -0.014, fov: 43 },
-  { p: 0.34, x: 1.1, y: -0.3, z: -8, tx: -1.0, ty: 0, tz: -22, roll: 0.012, fov: 51 },
-  { p: 0.43, x: 1.1, y: -0.3, z: -8, tx: -1.0, ty: 0, tz: -22, roll: 0.012, fov: 51 },
-  { p: 0.52, x: -0.8, y: 0.5, z: -20, tx: 0, ty: 0.4, tz: -33, roll: -0.018, fov: 44 },
-  { p: 0.61, x: -0.8, y: 0.5, z: -20, tx: 0, ty: 0.4, tz: -33, roll: -0.018, fov: 44 },
-  { p: 0.70, x: 0.7, y: 0.2, z: -31, tx: 0, ty: 0, tz: -42, roll: 0.012, fov: 51 },
-  { p: 0.78, x: 0.7, y: 0.2, z: -31, tx: 0, ty: 0, tz: -42, roll: 0.012, fov: 51 },
-  { p: 0.88, x: 0, y: 0.1, z: -42, tx: 0, ty: 0, tz: -51, roll: 0, fov: 45 },
-  { p: 1.00, x: 0, y: 0.1, z: -42, tx: 0, ty: 0, tz: -51, roll: 0, fov: 45 },
-];
-
-function catmullRom(a, b, c, d, t) {
-  const t2 = t * t;
-  const t3 = t2 * t;
-  return 0.5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
-}
-
-function cameraAt(progress) {
-  let index = 0;
-  while (index < cameraStops.length - 1 && progress > cameraStops[index + 1].p) index += 1;
-  if (index === cameraStops.length - 1) {
-    const last = cameraStops[index];
-    return { position: new THREE.Vector3(last.x, last.y, last.z), target: new THREE.Vector3(last.tx, last.ty, last.tz), roll: last.roll, fov: last.fov };
-  }
-  const a = cameraStops[index];
-  const b = cameraStops[index + 1];
-  const linear = THREE.MathUtils.clamp((progress - a.p) / Math.max(b.p - a.p, 0.0001), 0, 1);
-  const t = THREE.MathUtils.smoothstep(linear, 0, 1);
-  const before = cameraStops[Math.max(0, index - 1)];
-  const after = cameraStops[Math.min(cameraStops.length - 1, index + 2)];
-  const mix = (key) => Math.abs(b[key] - a[key]) < 0.0001 ? a[key] : catmullRom(before[key], a[key], b[key], after[key], t);
-  return {
-    position: new THREE.Vector3(mix("x"), mix("y"), mix("z")),
-    target: new THREE.Vector3(mix("tx"), mix("ty"), mix("tz")),
-    roll: THREE.MathUtils.clamp(mix("roll"), -0.035, 0.035),
-    fov: THREE.MathUtils.clamp(mix("fov"), 42, 52),
-  };
-}
-
-
 // NASA/Michael D. Carbajal EMU surface, sampled into particles only.
-export function createParticleAstronaut(compact) {
+export function createParticleAstronaut(compact, onReady) {
   const group=new THREE.Group();group.visible=false;
   const geometry=new THREE.BufferGeometry();
   const material=new THREE.ShaderMaterial({vertexColors:true,transparent:true,depthWrite:false,uniforms:{alpha:{value:0},spread:{value:0},pixelRatio:{value:1}},vertexShader:`
@@ -536,22 +461,102 @@ export function createParticleAstronaut(compact) {
     }`});
   const points=new THREE.Points(geometry,material);points.frustumCulled=false;group.add(points);
   let ready=false,disposed=false;
-  const bake=(gltf)=>{
-    if(disposed)return;
-    const root=gltf.scene;root.updateMatrixWorld(true);
-    const bounds=new THREE.Box3().setFromObject(root),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());
-    const scale=8/Math.max(size.y,size.x,size.z,.001);
-    const surfaces=[];let area=0;
-    root.traverse(m=>{if(!m.isMesh||!m.geometry.attributes.position)return;const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrixWorld);const p=g.attributes.position,A=new THREE.Vector3(),B=new THREE.Vector3(),C=new THREE.Vector3();let weight=0;for(let i=0;i+2<p.count;i+=3){A.fromBufferAttribute(p,i);B.fromBufferAttribute(p,i+1);C.fromBufferAttribute(p,i+2);weight+=B.sub(A).cross(C.sub(A)).length()*.5;}if(weight>0){area+=weight;surfaces.push({g,weight});}else g.dispose();});
-    let seed=193;const rand=()=>{seed=seed*16807%2147483647;return(seed-1)/2147483646;};
-    const xyz=[],rgb=[],details=[],v=new THREE.Vector3(),normal=new THREE.Vector3(),blue=new THREE.Color('#487cc1'),gold=new THREE.Color('#e6b432'),red=new THREE.Color('#e15c50');
-    for(const {g,weight} of surfaces){const mesh=new THREE.Mesh(g);const sampler=new MeshSurfaceSampler(mesh).setRandomGenerator(rand).build();const n=Math.round((compact?65000:180000)*weight/area);for(let i=0;i<n;i++){sampler.sample(v,normal);v.sub(center).multiplyScalar(scale);xyz.push(v.x,v.y,v.z);const heat=THREE.MathUtils.smoothstep(-v.x-v.y*.65,-.8,3);const light=.65+.35*Math.abs(normal.dot(new THREE.Vector3(-.4,.7,.6).normalize()));const c=blue.clone().lerp(red,heat*.8).lerp(gold,heat**3).multiplyScalar(light*(.95+rand()*.25));rgb.push(c.r,c.g,c.b);details.push(rand());}g.dispose();mesh.material.dispose();}
-    geometry.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));geometry.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));geometry.setAttribute('aSeed',new THREE.Float32BufferAttribute(details,1));ready=xyz.length>0;
-    root.traverse(m=>{if(m.isMesh){m.geometry.dispose();for(const mat of (Array.isArray(m.material)?m.material:[m.material])){for(const value of Object.values(mat))if(value?.isTexture)value.dispose();mat.dispose();}}});
+  const bake = async (gltf) => {
+    const root = gltf.scene;
+    const surfaces = [];
+    try {
+      if (disposed) return;
+      root.updateMatrixWorld(true);
+      const bounds = new THREE.Box3().setFromObject(root);
+      const center = bounds.getCenter(new THREE.Vector3());
+      const size = bounds.getSize(new THREE.Vector3());
+      const scale = 8 / Math.max(size.y, size.x, size.z, 0.001);
+      const a = new THREE.Vector3();
+      const b = new THREE.Vector3();
+      const c = new THREE.Vector3();
+      let area = 0;
+      root.traverse(mesh => {
+        if (!mesh.isMesh || !mesh.geometry.attributes.position) return;
+        const copy = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+        copy.applyMatrix4(mesh.matrixWorld);
+        const positions = copy.attributes.position;
+        let weight = 0;
+        for (let i = 0; i + 2 < positions.count; i += 3) {
+          a.fromBufferAttribute(positions, i);
+          b.fromBufferAttribute(positions, i + 1);
+          c.fromBufferAttribute(positions, i + 2);
+          weight += b.sub(a).cross(c.sub(a)).length() * 0.5;
+        }
+        if (weight > 0) {
+          surfaces.push({ geometry: copy, weight });
+          area += weight;
+        } else copy.dispose();
+      });
+
+      const counts = surfaces.map(({ weight }) => Math.round((compact ? 65000 : 180000) * weight / area));
+      const count = counts.reduce((sum, n) => sum + n, 0);
+      const positions = new Float32Array(count * 3);
+      const colors = new Float32Array(count * 3);
+      const details = new Float32Array(count);
+      const position = new THREE.Vector3();
+      const normal = new THREE.Vector3();
+      const lightDirection = new THREE.Vector3(-0.4, 0.7, 0.6).normalize();
+      const blue = new THREE.Color("#487cc1");
+      const gold = new THREE.Color("#e6b432");
+      const red = new THREE.Color("#e15c50");
+      const color = new THREE.Color();
+      let seed = 193;
+      const random = () => {
+        seed = seed * 16807 % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+      let index = 0;
+      let deadline = performance.now() + 6;
+      for (const [surfaceIndex, surface] of surfaces.entries()) {
+        const sampler = new MeshSurfaceSampler({ geometry: surface.geometry }).setRandomGenerator(random).build();
+        for (let i = 0; i < counts[surfaceIndex]; i++) {
+          if (i % 256 === 0 && performance.now() > deadline) {
+            await new Promise(resolve => setTimeout(resolve, 0));
+            if (disposed) return;
+            deadline = performance.now() + 6;
+          }
+          sampler.sample(position, normal);
+          position.sub(center).multiplyScalar(scale);
+          position.toArray(positions, index * 3);
+          const heat = THREE.MathUtils.smoothstep(-position.x - position.y * 0.65, -0.8, 3);
+          const light = 0.65 + 0.35 * Math.abs(normal.dot(lightDirection));
+          color.copy(blue).lerp(red, heat * 0.8).lerp(gold, heat ** 3)
+            .multiplyScalar(light * (0.95 + random() * 0.25)).toArray(colors, index * 3);
+          details[index++] = random();
+        }
+      }
+      geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      geometry.setAttribute("aSeed", new THREE.BufferAttribute(details, 1));
+      ready = count > 0;
+      onReady?.();
+    } finally {
+      for (const surface of surfaces) surface.geometry.dispose();
+      root.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        mesh.geometry.dispose();
+        const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const material of materials) {
+          for (const value of Object.values(material)) if (value?.isTexture) value.dispose();
+          material.dispose();
+        }
+      });
+    }
   };
   const decoder=new DRACOLoader().setDecoderPath('/draco/');
   const loader=new GLTFLoader().setDRACOLoader(decoder);
-  loader.load('/models/astronaut-emu.glb',gltf=>{try{bake(gltf);}finally{decoder.dispose();}},undefined,e=>{decoder.dispose();console.error('Local astronaut model unavailable',e);});
+  loader.load("/models/astronaut-emu.glb", gltf => {
+    decoder.dispose();
+    void bake(gltf).catch(error => console.error("Local astronaut model unavailable", error));
+  }, undefined, error => {
+    decoder.dispose();
+    console.error("Local astronaut model unavailable", error);
+  });
   return {group,get ready(){return ready;},cancel(){disposed=true;},update(p,aspect,reduced,fov,pixelRatio){
     const t=THREE.MathUtils.clamp((p-.64)/.06,0,1),enter=THREE.MathUtils.smoothstep(t,0,.12),exit=THREE.MathUtils.smoothstep(t,.88,1);
     group.visible=ready&&p>.64&&p<.70;material.uniforms.alpha.value=enter*(1-exit);material.uniforms.spread.value=reduced?0:(1-enter)*.35+exit*2.2;material.uniforms.pixelRatio.value=pixelRatio;
@@ -570,80 +575,9 @@ export function createParticleAstronaut(compact) {
 }
 
 export function createJourneyScene(canvas, onAssetError = () => {}, { mobile = false, requestRender = () => {} } = {}) {
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    alpha: true,
-    antialias: false,
-    powerPreference: "low-power",
-  });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1 : window.innerWidth < 720 ? 1.25 : 1.6));
-  renderer.setClearColor(0x030406, 0);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-  const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x07090e, 0.012);
-  const camera = new THREE.PerspectiveCamera(49, 1, 0.1, 140);
-  camera.position.set(0, 0, 10);
-
-
-
-  scene.add(new THREE.HemisphereLight(0xbddcff, 0x15151c, 2.0));
-  const keyLight = new THREE.DirectionalLight(0xffe7d4, 2.1);
-  keyLight.position.set(-3, 5, 6);
-  scene.add(keyLight);
-
-  const starfield = createStars(window.innerWidth < 720 ? 1500 : 3000);
-  scene.add(starfield.points);
-
-  // Camera-relative dotted depth gates: scroll moves the viewer through
-  // concentric rings without changing the world camera or encounters.
-  const loopGroup = new THREE.Group();
-  const loopCount = 7;
-  const loopSpacing = 5.5;
-  const loopDots = 104;
-  const loopPositions = new Float32Array(loopDots * 3);
-  for (let i = 0; i < loopDots; i++) {
-    const angle = i / loopDots * Math.PI * 2;
-    loopPositions.set([Math.cos(angle) * 4.5, Math.sin(angle) * 4.5, 0], i * 3);
-  }
-  const loopGeometry = new THREE.BufferGeometry();
-  loopGeometry.setAttribute("position", new THREE.BufferAttribute(loopPositions, 3));
-  for (let i = 0; i < loopCount; i++) {
-    const material = new THREE.ShaderMaterial({
-      uniforms: {
-        alpha: { value: 0 },
-        pixelRatio: { value: renderer.getPixelRatio() },
-        tint: { value: new THREE.Color(0xff5034) },
-      },
-      vertexShader: `
-        uniform float pixelRatio;
-        void main() {
-          vec4 mv = modelViewMatrix * vec4(position, 1.0);
-          gl_Position = projectionMatrix * mv;
-          gl_PointSize = clamp(3.0 + 12.0 / max(1.0, -mv.z), 3.0, 5.5) * pixelRatio;
-        }
-      `,
-      fragmentShader: `
-        uniform float alpha;
-        uniform vec3 tint;
-        void main() {
-          float dotMask = 1.0 - smoothstep(0.34, 0.5, length(gl_PointCoord - 0.5));
-          gl_FragColor = vec4(tint, alpha * dotMask);
-          #include <colorspace_fragment>
-        }
-      `,
-      transparent: true,
-      depthWrite: false,
-    });
-    const ring = new THREE.Points(loopGeometry, material);
-    ring.frustumCulled = false;
-    loopGroup.add(ring);
-  }
-  camera.add(loopGroup);
-
-  if (!camera.parent) scene.add(camera);
-
-  const nebula = createJourneyNebula(scene, renderer, mobile, requestRender);
+  const { renderer, scene, camera, resizeCamera, drawOpening, disposeScene } =
+    createJourneyOpening(canvas, mobile);
+  const astrophage = createAstrophageEnvironment(camera, renderer, { mobile });
 
   const debris = new THREE.Group();
   let rockSeed = 813;
@@ -706,7 +640,7 @@ export function createJourneyScene(canvas, onAssetError = () => {}, { mobile = f
 
   const ship = createParticleSpacecraft(window.innerWidth < 720);
   camera.add(ship.group);
-  const astronaut=createParticleAstronaut(window.innerWidth<720);
+  const astronaut=createParticleAstronaut(window.innerWidth < 720, requestRender);
   camera.add(astronaut.group);
   const destinations = createSpaceDestinations(window.innerWidth < 720);
   camera.add(destinations.group);
@@ -794,47 +728,18 @@ export function createJourneyScene(canvas, onAssetError = () => {}, { mobile = f
   }).catch(onAssetError);
 
   const resize = (width, height) => {
-    renderer.setSize(width, height, false);
-    camera.aspect = width / Math.max(height, 1);
-    camera.updateProjectionMatrix();
-    uniforms.aspect.value = width / Math.max(height, 1);
+    resizeCamera(width, height);
+    uniforms.aspect.value = camera.aspect;
   };
 
-  let lastFrame = [0, { x: 0, y: 0 }, 0, false];
   const draw = (progress, pointer = { x: 0, y: 0 }, time = 0, reducedMotion = false) => {
-    lastFrame = [progress, { ...pointer }, time, reducedMotion];
     if (renderer.getContext().isContextLost()) return;
     const p = THREE.MathUtils.clamp(progress, 0, 1);
     uniforms.progress.value = p;
     uniforms.pointer.value.set(pointer.x, pointer.y);
     uniforms.time.value = time;
 
-    const pose = cameraAt(p);
-    camera.position.copy(pose.position);
-    camera.position.x += pointer.x * 0.18;
-    camera.position.y += pointer.y * 0.12;
-    camera.fov = pose.fov;
-    camera.updateProjectionMatrix();
-    camera.lookAt(pose.target);
-    camera.rotateZ(pose.roll + pointer.x * 0.003);
-
-    starfield.points.rotation.z = -p * 0.28;
-    // Opening arrival only: finish fading before the About beat (1/22).
-    const openingEnd = 0.015;
-    const openingAlpha = 1 - THREE.MathUtils.smoothstep(p, openingEnd * 0.65, openingEnd);
-    loopGroup.visible = openingAlpha > 0;
-    const darkTheme = document.documentElement.dataset.theme === 'dark';
-    const loopTravel = reducedMotion ? 0 : Math.min(p / openingEnd, 1) * 16;
-    const loopSpan = loopCount * loopSpacing;
-    loopGroup.children.forEach((ring, i) => {
-      const depth = 1 + ((i * loopSpacing + 9 - loopTravel) % loopSpan + loopSpan) % loopSpan;
-      ring.position.z = -depth;
-      const near = THREE.MathUtils.smoothstep(depth, 2.5, 6);
-      const far = 1 - THREE.MathUtils.smoothstep(depth, 25, 36);
-      ring.material.uniforms.tint.value.setHex(darkTheme ? 0xff795e : 0x9b382b);
-      ring.material.uniforms.alpha.value = 0.92 * near * far * openingAlpha;
-      ring.material.uniforms.pixelRatio.value = renderer.getPixelRatio();
-    });
+    drawOpening(p, pointer, reducedMotion);
     worlds.forEach(({ group, spec }, index) => {
       group.rotation.y = p * (index % 2 === 0 ? 0.34 : -0.3) + time * 0.012;
       group.rotation.x = 0.08 * Math.sin(time * 0.12 + index);
@@ -952,7 +857,6 @@ export function createJourneyScene(canvas, onAssetError = () => {}, { mobile = f
       rock.material.opacity = dust * 0.95 * THREE.MathUtils.smoothstep(depth,3.5,8) * (1-THREE.MathUtils.smoothstep(depth,30,40));
       rock.visible = rock.material.opacity > 0;
     });
-    starfield.points.material.opacity = 0.9 * THREE.MathUtils.smoothstep(p,0.005,0.065);
 
     avatarStage.rotation.y = -0.12 + Math.sin(p * 4) * 0.1;
     setSceneOpacity(avatarStage, smoothWindow(p, 0.91, 1.05, 0.05));
@@ -1008,29 +912,22 @@ export function createJourneyScene(canvas, onAssetError = () => {}, { mobile = f
       stage.style.setProperty("--explore-y", y + "%");
     }
     const light = document.documentElement.dataset.theme === "light";
-    nebula.update(p, time, camera, light, reducedMotion);
+    astrophage.update(p, time, reducedMotion, light);
 
     renderer.render(scene, camera);
   };
 
-  ship.ready.then(() => { if (!disposed) draw(...lastFrame); });
+  ship.ready.then(() => { if (!disposed) requestRender(); });
 
   return {
+    renderer,
     resize,
     draw,
     dispose() {
       disposed = true;
       ship.cancelLoading();
       astronaut.cancel();
-      nebula.dispose();
-      scene.traverse((item) => {
-        if (item.geometry) item.geometry.dispose();
-        if (item.material) {
-          const materials = Array.isArray(item.material) ? item.material : [item.material];
-          materials.forEach((material) => material.dispose());
-        }
-      });
-      renderer.dispose();
+      disposeScene();
     },
   };
 }

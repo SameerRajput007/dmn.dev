@@ -1,3 +1,4 @@
+import { encounter } from './portfolio-journey-fixture.mjs';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium, firefox, webkit } from 'playwright';
@@ -28,8 +29,7 @@ for(const [name,engine] of Object.entries({chromium,firefox,webkit}).filter(([na
    },fraction);
    await page.waitForTimeout(700);
   };
-  await scroll(16.0888889/37.2);
-  const entry=page.getByRole('button',{name:/aetheris · EXPLORE WORLD/i});
+  const entry=await encounter(page,'aetheris');
   await entry.focus();await page.keyboard.press('Enter');
   const dialog=page.getByRole('dialog',{name:'Planetary command center'});
   await dialog.waitFor({timeout:30000});
@@ -47,7 +47,7 @@ for(const [name,engine] of Object.entries({chromium,firefox,webkit}).filter(([na
   await dialog.getByRole('button',{name:/RETURN TO ORBIT/}).click();
   await dialog.waitFor({state:'detached'});
   await page.setViewportSize({width:390,height:844});
-  await page.locator('.mobile-journey').waitFor();
+  await page.locator('.journey-stage .world-scene canvas').waitFor();
   await scroll(.25);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.emulateMedia({reducedMotion:'reduce'});

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-import { bakeDensity, fieldExtent, fieldSize, makeNoiseLattice } from "./nebulaDensity.js";
+import { bakeDensityAsync, fieldExtent, fieldSize, makeNoiseLattice } from "./nebulaDensity.js";
 
 function createNoiseTexture() {
   const texture = new THREE.Data3DTexture(makeNoiseLattice(), 32, 32, 32);
@@ -150,12 +150,101 @@ const volumeFragment = /* glsl */`
   }
 `;
 
-export function createNebulaVolume(scene, renderer, mobile, onReady) {
-  const noise = createNoiseTexture();
-  const density = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1);
-  density.format = THREE.RGBAFormat;
-  density.minFilter = density.magFilter = THREE.LinearFilter;
-  density.needsUpdate = true;
+const fields = new WeakMap();
+
+export function disposeNebulaField(renderer) {
+  fields.get(renderer)?.dispose();
+}
+
+function acquireField(renderer, notify) {
+  let field = fields.get(renderer);
+  if (!field) {
+    const noise = createNoiseTexture();
+    const density = new THREE.Data3DTexture(new Uint8Array(4), 1, 1, 1);
+    density.format = THREE.RGBAFormat;
+    density.minFilter = density.magFilter = THREE.LinearFilter;
+    density.needsUpdate = true;
+    const users = new Set();
+    let worker;
+    let timer;
+    let disposed = false;
+    field = {
+      noise, density, users, ready: false, failed: false,
+      retain() { clearTimeout(timer); },
+      release() {
+        if (disposed || users.size) return;
+        if (field.ready) timer = setTimeout(field.dispose, 20_000);
+        else field.dispose();
+      },
+      dispose() {
+        disposed = true;
+        clearTimeout(timer);
+        worker?.terminate();
+        users.clear();
+        noise.dispose();
+        density.dispose();
+        fields.delete(renderer);
+      },
+    };
+    fields.set(renderer, field);
+
+    const finish = (data) => {
+      if (disposed) return;
+      worker?.terminate();
+      worker = null;
+      field.ready = Boolean(data);
+      field.failed = !data;
+      if (data) {
+        const [width, height, depth] = fieldSize;
+        density.dispose();
+        density.image = { data, width, height, depth };
+        density.needsUpdate = true;
+      }
+      users.forEach((callback) => callback(field.ready));
+    };
+    const fallback = () => {
+      worker?.terminate();
+      worker = null;
+      void bakeDensityAsync(() => !disposed).then(finish, () => finish(null));
+    };
+    try {
+      worker = new Worker(new URL("./nebulaDensity.worker.js", import.meta.url), { type: "module" });
+      worker.onmessage = ({ data }) => finish(data);
+      worker.onerror = fallback;
+    } catch {
+      fallback();
+    }
+  }
+  field.retain();
+  field.users.add(notify);
+  if (field.ready || field.failed) queueMicrotask(() => {
+    if (field.users.has(notify)) notify(field.ready);
+  });
+  return field;
+}
+
+export function prepareNebulaField(renderer) {
+  // Hold a lease during intentional UI loading without allocating a render pass.
+  const notify = () => {};
+  const field = acquireField(renderer, notify);
+  return () => {
+    field.users.delete(notify);
+    field.release();
+  };
+}
+
+export function createNebulaVolume(scene, renderer, mobile, onReady, onDensityReady) {
+  const onField = (ready) => {
+    uniforms.uReady.value = Number(ready);
+    if (ready && onDensityReady && !renderer.getContext().isContextLost()) {
+      renderer.initTexture(density);
+      renderer.initTexture(noise);
+    }
+    invalidate();
+    onDensityReady?.(ready);
+  };
+  const field = acquireField(renderer, onField);
+  const { density, noise } = field;
   const targetOptions = {
     depthBuffer: false,
     stencilBuffer: false,
@@ -242,23 +331,18 @@ export function createNebulaVolume(scene, renderer, mobile, onReady) {
 
   const previousCamera = new THREE.Matrix4();
   let needsRender = true;
-  let worker;
-  function setDensity(data) {
-    const [width, height, depth] = fieldSize;
-    density.dispose();
-    density.image = { data, width, height, depth };
-    density.needsUpdate = true;
-    uniforms.uReady.value = 1;
-    invalidate();
-    worker?.terminate();
-    worker = null;
-  }
-  try {
-    worker = new Worker(new URL("./nebulaDensity.worker.js", import.meta.url), { type: "module" });
-    worker.onmessage = ({ data }) => setDensity(data);
-    worker.onerror = () => setDensity(bakeDensity());
-  } catch {
-    setDensity(bakeDensity());
+  // Submit the two nebula programs while the worker fills the density.
+  // compile() submits links without the polling lifetime of compileAsync().
+  if (renderer.extensions.has("KHR_parallel_shader_compile")) {
+    const previousTarget = renderer.getRenderTarget();
+    try {
+      renderer.setRenderTarget(target);
+      renderer.compile(offscreen, passCamera);
+      renderer.setRenderTarget(previousTarget);
+      renderer.compile(mesh, passCamera, scene);
+    } finally {
+      renderer.setRenderTarget(previousTarget);
+    }
   }
 
   function invalidate() {
@@ -268,22 +352,27 @@ export function createNebulaVolume(scene, renderer, mobile, onReady) {
   renderer.domElement.addEventListener("webglcontextrestored", invalidate);
 
   return {
-    update(time, camera, light, fade, quality) {
+    update(time, camera, light, fade, quality, resolution = 1) {
       mesh.visible = fade > 0 && camera.position.z > -702;
       if (!mesh.visible) return;
       composite.uniforms.uFade.value = fade;
-      const height = Math.max(1, Math.round(Math.min(
-        mobile ? 278 : 372, Math.sqrt(221000 / camera.aspect)
-      ) * quality));
-      const width = Math.max(1, Math.round(height * camera.aspect));
-      if (target.width !== width || target.height !== height) {
-        target.setSize(width, height);
+      const nativeHeight = Math.min(mobile ? 278 : 372, Math.sqrt(221000 / camera.aspect)) * quality;
+      const height = Math.max(1, Math.round(nativeHeight * resolution));
+      // A small deadband prevents reallocating targets for sub-pixel changes.
+      const targetHeight = Math.abs(height - target.height) < 12 && Math.abs(resolution - 1) > 0.0001
+        ? target.height : height;
+      const width = Math.max(1, Math.round(targetHeight * camera.aspect));
+      if (target.width !== width || target.height !== targetHeight) {
+        target.setSize(width, targetHeight);
         needsRender = true;
       }
       const lightMode = Number(light);
-      const moved = camera.matrixWorld.elements.some((value, index) =>
-        Math.abs(value - previousCamera.elements[index]) > (index >= 12 ? 0.08 : 0.001)
-      );
+      const currentMatrix = camera.matrixWorld.elements;
+      const cachedMatrix = previousCamera.elements;
+      let moved = false;
+      for (let index = 0; index < 15 && !moved; index++) {
+        moved = Math.abs(currentMatrix[index] - cachedMatrix[index]) > (index >= 12 ? 0.08 : 0.001);
+      }
       const tanFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const lensChanged = uniforms.uRayScale.value.x !== tanFov * camera.aspect
         || uniforms.uRayScale.value.y !== tanFov;
@@ -308,10 +397,12 @@ export function createNebulaVolume(scene, renderer, mobile, onReady) {
 
     dispose() {
       renderer.domElement.removeEventListener("webglcontextrestored", invalidate);
-      worker?.terminate();
+      field.users.delete(onField);
+      field.release();
+      scene.remove(mesh);
       target.dispose();
-      density.dispose();
-      noise.dispose();
+      geometry.dispose();
+      composite.dispose();
       pass.dispose();
     }
   };

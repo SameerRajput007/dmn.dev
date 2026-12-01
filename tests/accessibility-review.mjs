@@ -1,3 +1,4 @@
+import { encounter } from './portfolio-journey-fixture.mjs';
 import { chromium } from 'playwright';
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -21,8 +22,7 @@ try {
  await page.keyboard.press('Enter');
  await page.locator('.galactic-eye').waitFor({state:'detached',timeout:30000});
  await audit('Portfolio');
- await page.evaluate(()=>{const el=document.querySelector('.journey');document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,el.offsetTop+16.0888889/37.2*(el.offsetHeight-innerHeight));});
- const entry=page.getByRole('button',{name:/aetheris · EXPLORE WORLD/i});
+ const entry=await encounter(page,'aetheris');
  await entry.waitFor({state:'visible',timeout:30000});
  await entry.focus();await page.keyboard.press('Enter');
  const dialog=page.getByRole('dialog',{name:'Planetary command center'});

@@ -150,3 +150,15 @@ The user has now approved production release after physical verification. docs/p
 ## Completed current release — 2026-11-17
 
 Application dae00f2 is now live at dpl_FBJLuBCgVTKReQBns4ZJ6doKZPYf, official alias dmn-dev.vercel.app. The immediate previous rollback target remains dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP / https://dmn-ht06xozda-daemon21.vercel.app. Use the exact single-alias restoration in production-release.md. Historical targets earlier in this file are not the immediate rollback.
+
+## The Uncharted protected Preview — 2026-11-19
+
+The authorized phase used the existing project’s explicit Preview environment from a frozen runtime-source allowlist. The production alias was read on both sides of the upload and retained its existing deployment. See [the immutable Preview receipt](uncharted/phase-4.md) for the actual mapping, source digest, hosted evidence, and limits.
+
+## Phase 4.1 stabilization — 2026-11-19
+
+Use the [stabilization receipt](uncharted/phase-4.1.md) for the protected candidate and exact source digest. Native browser and physical device evidence remain release requirements. No production deployment or alias reassignment is authorized by this phase.
+
+## The Uncharted qualification — 2026-11-19
+
+The protected qualification receipt, device matrix and proposed staged promotion and rollback procedure are in [the Phase 4.2 report](uncharted/phase-4.2.md). The current production alias remains the rollback reference until it is re-read at an explicitly authorized release.

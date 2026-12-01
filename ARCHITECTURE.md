@@ -210,3 +210,55 @@ The user approved physical desktop/mobile verification and the final production 
 ## Production release completed — 2026-11-17
 
 Official production now serves application dae00f2818f373cf8a966b6688fa0943f75aa05f at deployment dpl_FBJLuBCgVTKReQBns4ZJ6doKZPYf. All 21 final live checks, four real APIs, Production SITE_URL/SEO/sitemap/security and approved static assets pass. An initial automated Arcadia focus timeout triggered immediate verified bde9baa rollback; repeated baseline/candidate checks and fresh-browser full suites then passed without application changes, and the same candidate was successfully released. The old dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP remains READY for immediate rollback. Only the official alias moved; no merge, credential/configuration change or additional cleanup. All external/Cortana/recovery assets remain preserved. Final receipt: docs/production-release.md.
+
+## The Uncharted
+
+The portfolio owns the discovery signal and history. An activated signal opens the lazily imported, fullscreen passage at `?experience=uncharted`. The passage uses its own scroll viewport and focus boundary. The portfolio canvas stays mounted and pauses while the passage is active. Return restores the original scroll offset and signal focus. A direct visit initializes the passage without mounting the portfolio renderer.
+
+`journeyOpening.js` shares the opening camera, gates, starfield, and nebula renderer between the portfolio scene and `createPassageScene.js`. A direct visit loads the latter without requesting the portfolio scene chunk or its model assets. Only the active passage initiates its density bake. Its camera stays at the threshold while density is prepared. The dark preset in the passage uses the existing volume appearance and leaves the visitor's portfolio theme setting intact.
+
+### Renderer handoff
+
+The portfolio owns one journey WebGL renderer. A discovered passage prepares its camera and volume on that renderer before borrowing its canvas. At handoff, a short-lived 2D still holds the outgoing frame and the incoming scene submits a frame before its reveal. An explicit return restores the live portfolio frame beneath the closing passage. Direct visits create a standalone passage renderer and release it before the portfolio starts. The renderer shares the density and noise textures across both scenes. A pending bake stops when its last consumer leaves, and an unused completed field expires after 20 seconds.
+
+### Preview isolation
+
+The existing dmn.dev Vercel project serves a frozen runtime-source allowlist with its Preview environment. Its authentication and Preview noindex response cover the regular portfolio and the query-based passage. Local experiments and validation media stay outside the deployable application. After intentional activation, code loading and a cancellable density-field lease run in parallel, and presentation still waits for the first frame.
+
+### Stabilization details
+
+The portfolio caches the scroll runway geometry and derives chapter and camera progress from one position. The shared opening reuses camera vectors. Adrian remains part of the standalone Astronomical Nebula lab, outside the portfolio build inputs.
+
+### Mobile upload scheduling
+
+Otis keeps its existing neutral draw and explicit expression path. Optional texture warming waits for a mobile scroll gap. The shared journey render context and its density initialization retain the existing lifecycle.
+
+
+### Complete hidden universe
+
+The portfolio and The Uncharted have separate Three.js scenes on a single borrowed renderer. Direct hidden entry creates its own renderer because the portfolio is dormant. The hidden scene is imported on activation and loads the original cloud detail and density worker in parallel. Shader preparation completes before canvas handoff. The authored flight, stars and dust, Adrian, and the post-flyby ray march live under `src/scene/hiddenJourney/`. Adrian mounts interactive controls inside the modal. Disposal releases the controls, geometry, textures, worker, and render targets. The standalone lab remains available locally as the original authoring source. The portfolio uses the original camera-relative Petrova renderer from `3579aad`.
+
+
+### The Petrova Connection
+
+The hidden passage adds one world-space point field behind the foreground clouds, with depth testing against Adrian. The point vertex shader shares the nebula’s cloud optics and density textures. The volume uses one nearby trail knot for local scattering. The shared renderer, lazy loading, existing adaptive volume targets and teardown contracts carry forward.
+
+
+### Petrova fidelity and the Armada
+
+The portfolio and hidden journey share the original Petrova geometry and shader source. The hidden path applies world-space placement and attenuation. Armada creates merged procedural hulls in the lazily loaded scene and uses an appended camera path on the existing shared renderer.
+
+
+### Armada expansion
+
+The final formation uses one batched mesh per ship, shared shading, frustum culling, and a mobile geometry budget. Its portrait projection widens only within the Armada chapter.
+
+
+### Armada ship inspection
+
+The hidden inspector reuses the passage renderer with a dedicated camera and lazy higher-detail hull. The modal owns orbit and zoom input and releases its geometry on each close or ship change.
+
+
+### Blender spacecraft assets — 2026-11-21
+
+`src/scene/hiddenJourney/armadaModels.js` loads Draco-compressed GLBs (shared atlas material plus glass), caches them, and returns instances with per-instance material clones. Tiers: `lod0` fleet, `lod1` medium, `lod2` inspection. `armada.js` attaches the fleet tier to the existing ship objects (hidden, still-raycastable procedural mesh stays for picking). `shipInspector.js` shows the procedural hull immediately, swaps in the model when loaded, and releases cloned materials on close. Full detail in [the Blender pipeline report](docs/uncharted/armada-blender.md).

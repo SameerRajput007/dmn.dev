@@ -279,3 +279,75 @@ The user approved physical desktop/mobile verification and the final production 
 ## Production release completed — 2026-11-17
 
 Official production now serves application dae00f2818f373cf8a966b6688fa0943f75aa05f at deployment dpl_FBJLuBCgVTKReQBns4ZJ6doKZPYf. All 21 final live checks, four real APIs, Production SITE_URL/SEO/sitemap/security and approved static assets pass. An initial automated Arcadia focus timeout triggered immediate verified bde9baa rollback; repeated baseline/candidate checks and fresh-browser full suites then passed without application changes, and the same candidate was successfully released. The old dpl_HA2HKnSvamXVgSFAx4eNqYvBp8VP remains READY for immediate rollback. Only the official alias moved; no merge, credential/configuration change or additional cleanup. All external/Cortana/recovery assets remain preserved. Final receipt: docs/production-release.md.
+
+## The Uncharted entrance
+
+- [x] Verify hidden signal discovery, forward and reverse passage, scroll and focus restoration, initialization and recovery fallbacks, and desktop/mobile visual continuity. [Local validation and captures](docs/uncharted/README.md)
+
+### Independent loading and cinematic handoff
+
+- [x] Share the portfolio renderer and the nebula field across the internal handoff.
+- [x] Gate passage visibility on its first rendered frame and keep preparation cancellable.
+- [x] Preserve the discovery signal, normal portfolio state, and existing motion and fallback paths.
+- See [Phase 3 validation](docs/uncharted/phase-3.md) for performance, recordings, and remaining limitations.
+
+### Hosted Preview review
+
+- [x] Freeze and audit the deployable runtime, verify the backup branch, and publish an authenticated Vercel Preview.
+- [x] Compare hosted loading, validate the final protected build, and capture hosted desktop and mobile recordings.
+- See the [Preview receipt and validation record](docs/uncharted/phase-4.md) for hosted results and production release limitations.
+
+### Phase 4.1 stabilization
+
+- [x] Reproduce the protected document timing outlier and compare production, anonymous Preview, and local timings.
+- [x] Reproduce seven old suite failures on the frozen baseline and pass all eight updated local suites.
+- [x] Preserve Adrian’s separate lab and record the protected stabilization deployment.
+- See [the stabilization review](docs/uncharted/phase-4.1.md) for the release verdict and hosted evidence.
+
+### Phase 4.2 final qualification
+
+- [x] Compare the four frozen mobile builds and isolate optional expression uploads during scroll.
+- [x] Qualify network timing with a bounded sample and prepare an owner device matrix.
+- [ ] Owner sign-off on native Safari, physical iPhone, and physical Android after sustained use.
+- See the [qualification report](docs/uncharted/phase-4.2.md) for the selected build, evidence and release plan.
+
+
+### Complete hidden universe
+
+- Recovered the original cloud passage, flight path, Adrian encounter and planet shaders, limb flyby, and green ray-marched departure behind the diamond.
+- Restored the original Petrova renderer in the normal portfolio. Ordinary scrolling stays in the portfolio.
+- Added desktop keyboard and emulated-mobile touch coverage for opening Adrian and returning to the encounter marker.
+- Review the local recordings and the proposed Petrova connection before expanding or releasing the experience. [Restoration report](docs/uncharted/complete-hidden-universe.md)
+
+
+### The Petrova Connection
+
+Implemented the on-demand Petrova continuation behind the existing diamond. The [validation report](docs/uncharted/petrova-connection.md) contains the approved checkpoint, local preview, visual comparisons, recordings, and measured pacing. Owner visual approval is pending.
+
+
+### Petrova fidelity and the Armada
+
+Completed the Petrova fidelity pass and appended the Armada reveal. Review the browser captures, videos, checkpoint and measured pacing. [Armada review](docs/uncharted/armada.md)
+
+
+### Armada expansion
+
+Review the 20-ship local expansion and its recordings. [Expansion evidence](docs/uncharted/armada-expansion.md)
+
+
+### Armada ship inspection
+
+Review direct selection, wraparound orbit and return in the [Armada inspection report](docs/uncharted/armada-inspection.md).
+
+
+## Blender spacecraft (flagship + interceptor) — 2026-11-21
+
+- [x] Non-destructive checkpoint, Blender capability audit, orientation verified against the exporter.
+- [x] Flagship and interceptor modeled, baked and exported (three detail tiers each, Draco GLB).
+- [x] Inspector loads the Blender model lazily, relaxes minimum zoom, keeps the procedural hull as fallback.
+- [x] Fleet view swaps in the fleet-tier models while preserving layout, picking and reverse scroll.
+- [ ] Owner visual approval of flagship and interceptor. Do not rebuild the other 18 ships before this.
+- [ ] Raise flagship close-range detail (texel density, panel-line geometry) if requested.
+- [ ] Extend the approved approach to capital ships, battleships, fighters and transports.
+
+Evidence and measurements: [Blender spacecraft pipeline](docs/uncharted/armada-blender.md).
