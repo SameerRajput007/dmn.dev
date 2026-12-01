@@ -47,13 +47,13 @@ function ProjectDetails({ project }) {
     <div className="stage-project">
       
       <p className="stage-project__description">{project.description}</p>
-      <ul className="tag-list" aria-label={`Technologies for ${project.title}`}>
+      <ul className="tag-list" aria-label={`Observation topics for ${project.title}`}>
         {project.stack.map((item) => <li key={item}>{item}</li>)}
       </ul>
       {project.demo === "task-manager" && <TaskManagerDemo />}
-      {project.title === "Interaction Lab" && <VisualLab />}
+      {project.number === "03" && <VisualLab />}
       {project.href && <a className="text-link" href={project.href} target="_blank" rel="noreferrer">{project.linkLabel} <Arrow diagonal /></a>}
-      {!project.href && <span className="project-status">IN PROGRESS</span>}
+      {!project.href && <span className="project-status">RECORD ACTIVE</span>}
     </div>
   );
 }
@@ -65,7 +65,7 @@ function makeBeats() {
     number: `0${index + 5}`,
     eyebrow: project.type,
     headline: project.title,
-    signal: "SELECTED WORK",
+    signal: "OBSERVATION RECORD",
     content: <ProjectDetails project={project} />,
   }));
 
@@ -87,48 +87,48 @@ function makeBeats() {
       </>,
     },
     {
-      id: "services", nav: 1, number: "03", eyebrow: "WHAT I CAN HELP WITH",
-      headline: "Building with\npurpose.",
-      signal: "Web development  ·  UI implementation  ·  responsive design",
+      id: "services", nav: 1, number: "03", eyebrow: "MISSION LOG / FLIGHT SYSTEMS · FICTION",
+      headline: "Flight\nsystems.",
+      signal: "FLIGHT SYSTEMS",
       content: <>
-        <p className="stage-lead">A thoughtful interface, built to work wherever it is used.</p>
+        <p className="stage-lead">Mission log: navigation, communications and life support standing by.</p>
         <div className="stage-service-list">{services.map((service) => <article key={service.number}><span>{service.number}</span><div><h3>{service.title}</h3><p>{service.text}</p></div></article>)}</div>
       </>,
     },
     {
-      id: "skills", nav: 2, number: "04", eyebrow: "SIGNAL / WHAT I WORK WITH",
-      headline: "Learn it. Build it.\nImprove it.",
+      id: "skills", nav: 2, number: "04", eyebrow: "SCIENCE BRIEFING / SPACEFLIGHT",
+      headline: "Principles of\nspaceflight.",
       signal: "TOOLS / CAPABILITIES",
       content: <>
-        <p className="stage-lead">A practical toolkit, growing with every project.</p>
+        <p className="stage-lead">The physics behind the expedition.</p>
         <div className="stage-skill-list">{skills.map((skill, index) => <div className="stage-skill" key={skill.name}><span>{String(index + 1).padStart(2, "0")}</span><strong>{skill.name}</strong><small>{skill.note}</small></div>)}</div>
-        <p className="stage-note">LEVELS ARE MY OWN CURRENT ESTIMATES</p>
+        <p className="stage-note">REAL SCIENCE / FUNDAMENTAL PRINCIPLES</p>
       </>,
     },
     ...projectBeats,
     {
-      id: "interaction-lab", nav: 3, number: "09", eyebrow: "FIELD NOTES / HOW THIS SITE WORKS",
-      headline: "Behind the\njourney.",
+      id: "interaction-lab", nav: 3, number: "09", eyebrow: "SCIENCE BRIEFING / GRAVITY",
+      headline: "Event\nHorizon.",
       signal: "SCENE ENGINEERING",
-      content: <><p className="stage-lead">The space journey is a real-time scene, not a prerecorded video.</p><p>Scroll position drives the camera through a Three.js world. Particle geometry creates the spacecraft and destinations, while React manages the chapter interface.</p><p>The motion control lets visitors reduce movement without losing access to the portfolio.</p></>,
+      content: <><p className="stage-lead">Mass curves spacetime, changing the paths of light.</p><p>Near a black hole, gravitational lensing can distort background stars. Clocks deeper in a gravitational field run slower relative to distant clocks.</p><p>An event horizon is a boundary beyond which signals cannot escape to distant observers.</p></>,
     },
     {
-      id: "resume", nav: 4, number: "10", eyebrow: "RECORD / THE SHORT VERSION",
-      headline: "A foundation\nin the making.",
+      id: "resume", nav: 4, number: "10", eyebrow: "MISSION LOG / ORBITAL RECORD · FICTION",
+      headline: "Orbital\nrecords.",
       signal: "DOCUMENT / SOURCE PROFILE",
       content: <>
-        <p className="stage-lead">For a more formal overview, open the printable resume or explore the source repositories on GitHub.</p>
-        <div className="stage-actions"><a className="button button--outline" href="/resume/">Open / print resume <Arrow diagonal /></a><a className="text-link" href={profile.github} target="_blank" rel="noreferrer">View GitHub profile <Arrow diagonal /></a></div>
+        <p className="stage-lead">Observation records archived. Explore the planetary monitoring systems.</p>
+        <div className="stage-actions"><a className="button button--outline" href="?world=arcadia">Arcadia observations <Arrow diagonal /></a><a className="text-link" href="?world=equinox">Equinox monitoring <Arrow diagonal /></a></div>
       </>,
     },
     {
-      id: "contact", nav: 5, number: "11", eyebrow: "NEXT / THE NEXT CHAPTER IS OPEN",
-      headline: "Have a good one\nin mind?",
+      id: "contact", nav: 5, number: "11", eyebrow: "MISSION LOG / COMMUNICATIONS · FICTION",
+      headline: "Open a\nchannel.",
       signal: "DIRECT MESSAGE",
-      content: <><p className="stage-lead">I’m open to opportunities, thoughtful collaborations, and conversations about making for the web.</p><ContactForm /></>,
+      content: <><p className="stage-lead">Communications channel available. Send feedback to the expedition creator.</p><ContactForm /></>,
     },
     {
-      id: "notes", nav: 5, number: "12", eyebrow: "A FEW NOTES / QUESTIONS, ANSWERED",
+      id: "notes", nav: 5, number: "12", eyebrow: "EXPEDITION / FIELD NOTES",
       headline: "Keep the signal\nclear.",
       signal: "Questions  ·  answers  ·  ways to connect",
       content: <>
@@ -158,7 +158,7 @@ function PassageFailure({ onClose }) {
     <dialog ref={ref} className="passage-failure" aria-label="Signal unavailable"
       onCancel={(event) => { event.preventDefault(); onClose(); }}>
       <p>The signal is unavailable.</p>
-      <button type="button" autoFocus onClick={onClose}>Return to portfolio</button>
+      <button type="button" autoFocus onClick={onClose}>Return to journey</button>
     </dialog>
   );
 }
@@ -460,7 +460,7 @@ export default function App() {
         <ChapterNav chapters={chapters} active={activeChapter} progress={scrollProgress} positions={chapterPositions} onSelect={goToChapter} />
 
         {<main id="main" ref={journeyRef} className="journey" style={{ "--beat-count": (scrollUnits + 1) / 1.25 }}>
-          <section className="journey-stage" aria-label="dmn.dev portfolio journey">
+          <section className="journey-stage" aria-label="dmn.dev deep space expedition">
             {portfolioVisited && <WorldScene mobile={portfolioMobile.current} progress={progress}
               surface={sharedSurface} motionOn={motionOn && !reducedPreference && !exploring} />}
             {entered && progress > .69 && progress < .77 && <button ref={exploreButton} className="planet-hotspot horizon-hotspot" style={{left:"var(--horizon-x, 0%)",top:"var(--horizon-y, 0%)",transform:"translate(-14.65%,-85.35%)",animation:"none",opacity:"var(--horizon-alpha, 0)"}} onClick={()=>setExploring("horizon")}>04 / EVENT HORIZON · EXPLORE ↗</button>}
