@@ -8,6 +8,7 @@ const PlanetExplorer = lazy(() => import("./exploration/CommandCenter.jsx"));
 const Uncharted = lazy(() => import("./uncharted/Uncharted.jsx"));
 import GalacticEye from "./components/GalacticEye.jsx";
 import ChapterNav from "./components/ChapterNav.jsx";
+import SectionLabel from "./components/SectionLabel.jsx";
 import ContactForm from "./components/ContactForm.jsx";
 import TaskManagerDemo from "./components/TaskManagerDemo.jsx";
 import VisualLab from "./components/VisualLab.jsx";
@@ -55,41 +56,6 @@ function ProjectDetails({ project }) {
       {!project.href && <span className="project-status">RECORD ACTIVE</span>}
     </div>
   );
-}
-
-function EncounterHUD({progress, beat, motion}) {
-  const p = Math.max(0, Math.min(1, progress));
-  const world = p > .83 && p < .89 ? "EQUINOX" : p > .77 && p <= .83 ? "ARCADIA" : p > .69 && p <= .77 ? "EVENT HORIZON" : p > .57 && p < .63 ? "MOONFALL" : p > .425 && p < .485 ? "AETHERIS" : p > .10 && p < .20 ? "INKFALL" : null;
-  const kind = world === "EVENT HORIZON" ? "gravity" : world ? "orbit" : beat.id === "about" ? "dock" : "route";
-  const title = world || (kind === "dock" ? "RENDEZVOUS" : beat.id === "arrival" ? "DEPARTURE" : beat.headline.replace("\n"," ").replace(/\.$/,"").toUpperCase());
-  const phase = Math.round(p * 100);
-  return <section className={`encounter-hud hud-${kind}${motion ? " hud-motion" : ""}`} key={title} aria-label={title}>
-    <style>{`
-      .encounter-hud{font-family:ui-monospace,monospace;display:grid;gap:12px;max-width:100%;color:inherit}
-      .hud-kicker,.hud-meta{display:flex;justify-content:space-between;gap:12px;font-size:10px;letter-spacing:.15em;text-transform:uppercase}
-      .hud-title{font-family:system-ui,sans-serif;font-size:clamp(26px,4.4vw,68px);font-weight:750;line-height:.88;letter-spacing:-.065em;overflow-wrap:anywhere;margin:0}
-      .hud-diagram{width:100%;max-height:150px;overflow:visible}
-      .hud-diagram path,.hud-diagram line,.hud-diagram circle,.hud-diagram ellipse,.hud-diagram rect{vector-effect:non-scaling-stroke}
-      .hud-readout{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid currentColor;padding-top:10px}
-      .hud-readout strong{display:block;font-size:clamp(22px,3vw,42px);font-weight:400;line-height:1}
-      .hud-readout small,.hud-record summary{font-size:10px;letter-spacing:.12em}
-      .hud-record{margin-top:12px}.hud-record summary{cursor:pointer;padding:8px 0}
-      .hud-gravity .hud-title{letter-spacing:-.045em}.hud-gravity .hud-diagram{max-height:110px}
-      .hud-dock .hud-title{font-weight:350;letter-spacing:-.04em}
-      .hud-motion .hud-title{animation:hud-reveal .65s cubic-bezier(.2,.8,.2,1) both}
-      .hud-motion .hud-diagram{animation:hud-reveal .85s .12s both}
-      @keyframes hud-reveal{from{opacity:0;transform:translateY(12px);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:translateY(0);clip-path:inset(0)}}
-      @media(prefers-reduced-motion:reduce){.hud-motion .hud-title,.hud-motion .hud-diagram{animation:none}}
-      @media(max-width:767px){.hud-diagram{max-height:85px}.encounter-hud{gap:8px}.hud-title{font-size:clamp(24px,7vw,42px)}}
-    `}</style>
-    <div className="hud-kicker"><span>EXPEDITION / {beat.number}</span><span>SIMULATION</span></div>
-    <div className="hud-title">{title}</div>
-    <svg className="hud-diagram" viewBox="0 0 320 112" fill="none" stroke="currentColor" strokeWidth=".8" aria-hidden="true">
-      {kind === "dock" ? <><rect x="136" y="27" width="48" height="58"/><path d="M160 8V104M70 56H250M105 36H136M184 36H215M105 76H136M184 76H215"/><rect x="70" y="32" width="35" height="48"/><rect x="215" y="32" width="35" height="48"/><path d="M12 12H45V28M308 100H275V84" strokeDasharray="3 4"/><circle cx="160" cy="56" r="17"/></> : kind === "orbit" ? <><circle cx="160" cy="56" r="36"/><ellipse cx="160" cy="56" rx="105" ry="24" transform="rotate(-18 160 56)" strokeDasharray="4 4"/><path d="M160 8V104M35 56H285" opacity=".35"/><circle cx="254" cy="29" r="4" fill="currentColor"/><path d="M254 29L280 10H310"/>{Array.from({length:24},(_,i)=><line key={i} x1={12+i*5} x2={12+i*5} y1="105" y2={105-((i*17)%22+4)} opacity=".65"/>)}</> : kind === "gravity" ? <>{Array.from({length:9},(_,i)=><path key={i} d={`M10 ${12+i*11} Q105 ${12+i*11} 160 ${56+(i-4)*3} T310 ${12+i*11}`} opacity=".55"/>)}<circle cx="160" cy="56" r="27" fill="none" strokeWidth="2"/><circle cx="160" cy="56" r="39" strokeDasharray="2 5"/></> : <><path d="M10 85L70 85 120 30 205 65 310 15" strokeDasharray="4 5"/>{[[10,85],[70,85],[120,30],[205,65],[310,15]].map(([x,y])=><circle key={x} cx={x} cy={y} r="4"/>)}<path d="M10 105H310" opacity=".4"/><path d={`M10 105H${10+300*p}`} strokeWidth="3"/></>}
-    </svg>
-    <div className="hud-meta"><span>{kind === "dock" ? "DOCKING GEOMETRY" : kind === "orbit" ? "ILLUSTRATIVE ORBIT / SPECTRUM" : kind === "gravity" ? "ILLUSTRATIVE SPACETIME GRID" : "EXPEDITION ROUTE"}</span><span>FIG. {beat.number}</span></div>
-    <div className="hud-readout"><div><small>ROUTE COMPLETION</small><strong>{String(phase).padStart(2,"0")}%</strong></div><div><small>{kind === "gravity" ? "OBSERVATION" : "FLIGHT PHASE"}</small><strong>{kind === "gravity" ? "LENS" : kind === "dock" ? "DOCK" : kind === "orbit" ? "SCAN" : "NAV"}</strong></div></div>
-  </section>;
 }
 
 function makeBeats(openPlanet) {
@@ -508,9 +474,17 @@ export default function App() {
             {entered && ((progress > .10 && progress < .20) || (progress > .425 && progress < .485) || (progress > .57 && progress < .63) || (progress > .77 && progress < .83) || (progress > .83 && progress < .89)) && <button ref={exploreButton} className="planet-hotspot" onClick={()=>setExploring(progress > .83 ? "equinox" : progress > .77 ? "arcadia" : progress > .57 ? "moonfall" : progress < .20 ? "inkfall" : "aetheris")}>{progress > .83 ? "06 / EQUINOX" : progress > .77 ? "05 / ARCADIA" : progress > .57 ? "03 / MOONFALL" : progress < .20 ? "01 / INKFALL" : "02 / AETHERIS"} · EXPLORE WORLD ↗</button>}
             <div className="scene-vignette" aria-hidden="true" />
             <article hidden={openingCinematic} style={openingCinematic ? { display: "none" } : undefined} className="stage-copy" key={beat.id} data-beat-id={beat.id} aria-labelledby={`beat-title-${beat.id}`}>
-              <h1 id={`beat-title-${beat.id}`} className="sr-only">{beat.headline.replace("\n", " ")}</h1>
-              <EncounterHUD progress={progress} beat={beat} motion={motionOn && !reducedPreference} />
-              {["projects","project-02","project-03","project-04","resume","contact","notes"].includes(beat.id) && <details className="hud-record"><summary>OPEN MISSION RECORD ↗</summary><div className="stage-copy__body">{beat.content}</div></details>}
+              <SectionLabel number={beat.number}>{beat.eyebrow}</SectionLabel>
+              <h1 id={`beat-title-${beat.id}`} className="sr-only" aria-live="polite">{beat.headline.replace("\n", " ")}</h1>
+              <div className="expedition-hud" style={{ display: "grid", gap: "0.65rem", marginBlock: "0.8rem 1.2rem", maxWidth: "100%" }}>
+                <div style={{ display: "flex", alignItems: "baseline", gap: "0.7rem", borderBottom: "1px solid currentColor", paddingBottom: "0.45rem" }}>
+                  <span aria-hidden="true" style={{ fontSize: "clamp(2rem, 5vw, 4rem)", fontWeight: 300, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{beat.number}</span>
+                  <span aria-hidden="true" style={{ fontSize: "clamp(1.15rem, 2.5vw, 2rem)", lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.025em" }}>{beat.headline.replace("\n", " ")}</span>
+                </div>
+                <div aria-hidden="true" style={{ display: "flex", gap: 4 }}>{beats.map((item, index) => <span key={item.id} style={{ flex: 1, height: 2, background: "currentColor", opacity: index <= activeBeat ? 0.85 : 0.18 }} />)}</div>
+                <small style={{ fontSize: "0.65rem", letterSpacing: "0.12em", textTransform: "uppercase" }}>Expedition sequence / {beat.number} of {beats.length}</small>
+              </div>
+              <div className="stage-copy__body">{beat.content}</div>
               <button className="stage-continue" type="button" onClick={() => goToBeat(nextBeat.id)} aria-label={activeBeat === beats.length - 1 ? "Journey complete" : `Continue the journey to ${nextBeat.eyebrow}`} disabled={activeBeat === beats.length - 1}>
                 <span>{activeBeat === beats.length - 1 ? "JOURNEY COMPLETE" : "CONTINUE THE JOURNEY"}</span><span aria-hidden="true">↓</span>
               </button>
