@@ -71,18 +71,18 @@ function makeBeats() {
 
   return [
     {
-      id: "arrival", nav: 0, number: "01", eyebrow: "A curious maker, finding his way through the web.",
-      headline: profile.name,
+      id: "arrival", nav: 0, number: "01", eyebrow: "MISSION LOG / DEPARTURE · FICTION",
+      headline: "Deep Space Expedition",
       signal: `${profile.role}  ·  ${profile.focus}`,
-      content: <><p className="stage-lead">{profile.role} <span>·</span> {profile.focus}</p><p className="stage-note">CURIOUS BY NATURE / BUILDING FOR THE WEB</p></>,
+      content: <><p className="stage-lead">Navigation systems online. Deep-space coordinates acquired.</p><p className="stage-note">REAL SCIENCE / DISTANT STARLIGHT REVEALS THE PAST</p></>,
     },
     {
-      id: "about", nav: 1, number: "02", eyebrow: "ORIENTATION / A LITTLE ABOUT ME",
-      headline: "Still learning.\nAlways making.",
-      signal: "Design minded  ·  code driven",
+      id: "about", nav: 1, number: "02", eyebrow: "MISSION LOG / FIRST CONTACT · FICTION",
+      headline: "Orbital\noperations.",
+      signal: "ORBITAL OPERATIONS · SIMULATION",
       content: <>
-        <p className="stage-lead">Curiosity is what draws me to the web: an idea can become something another person can actually explore.</p>
-        <p>I’m interested in the space between a static design and an interface that responds to someone’s actions. This portfolio is a place to explore that connection.</p>
+        <p className="stage-lead">Orbital infrastructure detected. Otis is monitoring the approach.</p>
+        <p>REAL SCIENCE / Space stations in orbit experience microgravity because they are in continuous free fall.</p>
 
       </>,
     },
