@@ -58,7 +58,7 @@ function ProjectDetails({ project }) {
   );
 }
 
-function makeBeats() {
+function makeBeats(openPlanet) {
   const projectBeats = projects.map((project, index) => ({
     id: index === 0 ? "projects" : `project-${project.number}`,
     nav: 3,
@@ -87,11 +87,11 @@ function makeBeats() {
       </>,
     },
     {
-      id: "services", nav: 1, number: "03", eyebrow: "MISSION LOG / FLIGHT SYSTEMS · FICTION",
+      id: "services", nav: 1, number: "03", eyebrow: "MISSION LOG / INKFALL · FICTION",
       headline: "Flight\nsystems.",
       signal: "FLIGHT SYSTEMS",
       content: <>
-        <p className="stage-lead">Mission log: navigation, communications and life support standing by.</p>
+        <p className="stage-lead">Inkfall survey: navigation and observation systems standing by.</p>
         <div className="stage-service-list">{services.map((service) => <article key={service.number}><span>{service.number}</span><div><h3>{service.title}</h3><p>{service.text}</p></div></article>)}</div>
       </>,
     },
@@ -118,7 +118,7 @@ function makeBeats() {
       signal: "DOCUMENT / SOURCE PROFILE",
       content: <>
         <p className="stage-lead">Observation records archived. Explore the planetary monitoring systems.</p>
-        <div className="stage-actions"><a className="button button--outline" href="?world=arcadia">Arcadia observations <Arrow diagonal /></a><a className="text-link" href="?world=equinox">Equinox monitoring <Arrow diagonal /></a></div>
+        <div className="stage-actions"><a className="button button--outline" href="?world=arcadia" onClick={(event) => openPlanet(event, "arcadia")}>Arcadia observations <Arrow diagonal /></a><a className="text-link" href="?world=equinox" onClick={(event) => openPlanet(event, "equinox")}>Equinox monitoring <Arrow diagonal /></a></div>
       </>,
     },
     {
@@ -178,7 +178,14 @@ export default function App() {
     // Commit-time handoff: the opaque React entrance exists before removing HTML cover.
     document.getElementById("startup-entrance")?.remove();
   }, []);
-  const beats = useMemo(makeBeats, []);
+  const beats = useMemo(() => makeBeats((event, planet) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const url = new URL(window.location.href);
+    url.searchParams.set("world", planet);
+    window.history.pushState({ ...window.history.state, dmnOwned: true, dmnNavigation: { planet } }, "", url);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  }), []);
   const mobile = useMobile();
   // DMN_SESSION_NAVIGATION
   const [entered, setEntered] = useState(() => {
