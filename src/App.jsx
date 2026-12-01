@@ -74,14 +74,14 @@ function makeBeats(openPlanet) {
       id: "arrival", nav: 0, number: "01", eyebrow: "MISSION LOG / DEPARTURE · FICTION",
       headline: "Deep Space Expedition",
       signal: `${profile.role}  ·  ${profile.focus}`,
-      content: <><p className="stage-lead">Navigation systems online. Deep-space coordinates acquired.</p><p className="stage-note">REAL SCIENCE / DISTANT STARLIGHT REVEALS THE PAST</p></>,
+      content: <><p className="stage-lead">Departure confirmed. Our course leads beyond the familiar stars.</p><p className="stage-note">REAL SCIENCE / DISTANT STARLIGHT REVEALS THE PAST</p></>,
     },
     {
       id: "about", nav: 1, number: "02", eyebrow: "MISSION LOG / FIRST CONTACT · FICTION",
       headline: "Orbital\noperations.",
       signal: "ORBITAL OPERATIONS · SIMULATION",
       content: <>
-        <p className="stage-lead">Orbital infrastructure detected. Otis is monitoring the approach.</p>
+        <p className="stage-lead">Station beacon acquired. Otis is tracking our approach.</p>
         <p>REAL SCIENCE / Space stations in orbit experience microgravity because they are in continuous free fall.</p>
 
       </>,
@@ -91,7 +91,7 @@ function makeBeats(openPlanet) {
       headline: "Flight\nsystems.",
       signal: "FLIGHT SYSTEMS",
       content: <>
-        <p className="stage-lead">Inkfall survey: navigation and observation systems standing by.</p>
+        <p className="stage-lead">Inkfall ahead. Instruments ready for the orbital pass.</p>
         <div className="stage-service-list">{services.map((service) => <article key={service.number}><span>{service.number}</span><div><h3>{service.title}</h3><p>{service.text}</p></div></article>)}</div>
       </>,
     },
@@ -100,7 +100,7 @@ function makeBeats(openPlanet) {
       headline: "Principles of\nspaceflight.",
       signal: "TOOLS / CAPABILITIES",
       content: <>
-        <p className="stage-lead">The physics behind the expedition.</p>
+        <p className="stage-lead">Cruise phase. Monitoring the forces that shape our trajectory.</p>
         <div className="stage-skill-list">{skills.map((skill, index) => <div className="stage-skill" key={skill.name}><span>{String(index + 1).padStart(2, "0")}</span><strong>{skill.name}</strong><small>{skill.note}</small></div>)}</div>
         <p className="stage-note">REAL SCIENCE / FUNDAMENTAL PRINCIPLES</p>
       </>,
@@ -110,14 +110,14 @@ function makeBeats(openPlanet) {
       id: "interaction-lab", nav: 3, number: "09", eyebrow: "SCIENCE BRIEFING / GRAVITY",
       headline: "Event\nHorizon.",
       signal: "SCENE ENGINEERING",
-      content: <><p className="stage-lead">Mass curves spacetime, changing the paths of light.</p><p>Near a black hole, gravitational lensing can distort background stars. Clocks deeper in a gravitational field run slower relative to distant clocks.</p><p>An event horizon is a boundary beyond which signals cannot escape to distant observers.</p></>,
+      content: <><p className="stage-lead">Background starlight is bending. We are approaching a region of extreme gravity.</p><p>Near a black hole, gravitational lensing can distort background stars. Clocks deeper in a gravitational field run slower relative to distant clocks.</p><p>An event horizon is a boundary beyond which signals cannot escape to distant observers.</p></>,
     },
     {
       id: "resume", nav: 4, number: "10", eyebrow: "MISSION LOG / ORBITAL RECORD · FICTION",
       headline: "Orbital\nrecords.",
       signal: "DOCUMENT / SOURCE PROFILE",
       content: <>
-        <p className="stage-lead">Observation records archived. Explore the planetary monitoring systems.</p>
+        <p className="stage-lead">Orbital survey complete. Select a world to examine its observation record.</p>
         <div className="stage-actions"><a className="button button--outline" href="?world=arcadia" onClick={(event) => openPlanet(event, "arcadia")}>Arcadia observations <Arrow diagonal /></a><a className="text-link" href="?world=equinox" onClick={(event) => openPlanet(event, "equinox")}>Equinox monitoring <Arrow diagonal /></a></div>
       </>,
     },
@@ -476,6 +476,14 @@ export default function App() {
             <article hidden={openingCinematic} style={openingCinematic ? { display: "none" } : undefined} className="stage-copy" key={beat.id} data-beat-id={beat.id} aria-labelledby={`beat-title-${beat.id}`}>
               <SectionLabel number={beat.number}>{beat.eyebrow}</SectionLabel>
               <h1 id={`beat-title-${beat.id}`} className="sr-only" aria-live="polite">{beat.headline.replace("\n", " ")}</h1>
+              <div className="expedition-hud" style={{ display: "grid", gap: "0.65rem", marginBlock: "0.8rem 1.2rem", maxWidth: "100%" }}>
+                <div style={{ display: "flex", alignItems: "baseline", gap: "0.7rem", borderBottom: "1px solid currentColor", paddingBottom: "0.45rem" }}>
+                  <span aria-hidden="true" style={{ fontSize: "clamp(2rem, 5vw, 4rem)", fontWeight: 300, lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>{beat.number}</span>
+                  <span aria-hidden="true" style={{ fontSize: "clamp(1.15rem, 2.5vw, 2rem)", lineHeight: 1.1, fontWeight: 500, letterSpacing: "-0.025em" }}>{beat.headline.replace("\n", " ")}</span>
+                </div>
+                <div aria-hidden="true" style={{ display: "flex", gap: 4 }}>{beats.map((item, index) => <span key={item.id} style={{ flex: 1, height: 2, background: "currentColor", opacity: index <= activeBeat ? 0.85 : 0.18 }} />)}</div>
+                <small style={{ fontSize: "0.65rem", letterSpacing: "0.12em", textTransform: "uppercase" }}>Expedition sequence / {beat.number} of {beats.length}</small>
+              </div>
               <div className="stage-copy__body">{beat.content}</div>
               <button className="stage-continue" type="button" onClick={() => goToBeat(nextBeat.id)} aria-label={activeBeat === beats.length - 1 ? "Journey complete" : `Continue the journey to ${nextBeat.eyebrow}`} disabled={activeBeat === beats.length - 1}>
                 <span>{activeBeat === beats.length - 1 ? "JOURNEY COMPLETE" : "CONTINUE THE JOURNEY"}</span><span aria-hidden="true">↓</span>
